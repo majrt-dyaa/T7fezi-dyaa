@@ -835,7 +835,7 @@ function vTl(v){
   <details class="ed tlimp"><summary>📋 إضافة جدول يوم كامل دفعة وحدة</summary><form class="frm" data-a="tl-imp"><label class="mu">اليوم<input type="date" name="dd" required value="${today()}"></label><textarea class="wide" name="tx" rows="8" required placeholder="كل فقرة في سطر بنظام 24 ساعة:&#10;04:00-06:00 | المرور والانطلاقة | ملاحظة اختيارية&#10;14:00-16:00 | كشتة"></textarea><label class="mu"><input type="checkbox" name="rp" checked> احذف فقرات هذا اليوم القديمة أول (عشان ما تتكرر)</label><button class="primary">إضافة الجدول</button></form></details>
   <button class="tlpt flt ed ${FX.tlp?'on':''}">${FX.tlp?'🔔 تنبيه الطلاب قبل كل فقرة بـ 5 دقائق: مفعّل · اضغط للإيقاف':'🔕 تنبيه الطلاب قبل كل فقرة بـ 5 دقائق: متوقف · اضغط للتفعيل'}</button>
   <div class="row ed" style="align-items:center"><label class="mu">دقائق التقديم/التأخير <input id="shm" type="number" min="1" max="600" value="15" style="width:80px"></label><label><input type="checkbox" id="sa" ${shiftAll?'checked':''}> طبّقه على الأنشطة اللاحقة أيضًا</label></div>
-  ${days.map(d=>`<h3>${dfmt(d)}</h3>`+L.filter(a=>a.s.slice(0,10)===d).map(a=>{const st=actSt(a,now),S=STL[st],s=+new Date(a.s),en=+new Date(a.e),pct=st==='live'?Math.min(100,Math.max(0,(now-s)/(en-s)*100)):0;
+  ${days.map(d=>`<h3>${dfmt(d)} <button class="ed small" data-a="tl-dday" data-id="${d}" title="حذف كل فقرات هذا اليوم">🗑 حذف اليوم</button></h3>`+L.filter(a=>a.s.slice(0,10)===d).map(a=>{const st=actSt(a,now),S=STL[st],s=+new Date(a.s),en=+new Date(a.e),pct=st==='live'?Math.min(100,Math.max(0,(now-s)/(en-s)*100)):0;
     return `<div class="ar ${st==='done'?'dn':''}" style="--c:${S[1]}"><span class="tm">${hfmt(s)} – ${hfmt(en)}</span><div class="ti"><b>${esc(a.t)}</b>${a.n?`<br><small class="mu">${esc(a.n)}</small>`:''}${st==='soon'?`<br><small class="tcd">⏳ باقي <b data-cd="${s}">${cd(s-now)}</b></small>`:st==='live'?`<br><small class="tcd lv">● ينتهي بعد <b data-cd="${en}">${cd(en-now)}</b></small>`:''}</div><span class="bdg" style="--b:${S[1]}">${S[0]}</span><span class="ed"><button data-a="tl-sh" data-d="-1" data-id="${a.id}" title="تقديم">⏪</button><button data-a="tl-sh" data-d="1" data-id="${a.id}" title="تأخير">⏩</button><button data-a="tl-done" data-id="${a.id}" title="${a.dn?'إعادة فتح':'إنهاء الآن'}">${a.dn?'↺':'✔'}</button><button data-a="tl-edit" data-id="${a.id}">✎</button><button data-a="tl-del" data-id="${a.id}">✕</button></span>${st==='live'?`<div class="pb"><i style="width:${pct}%"></i></div>`:''}</div>`}).join('')).join('')||EMP('⏱','الجدول فاضي للحين',ro?'بتظهر فقرات البرنامج هنا مع عدّاد للفقرة الحالية والتالية':'أضف الفقرات من النموذج فوق، ويظهر للطلاب «الآن والتالي» في الرئيسية')}`;
 }
 
@@ -1651,6 +1651,7 @@ $('pv').onclick=e=>{
         saveIdx();const d=lsGet(DK(cur));if(d)apply(d);
       }else if(!apply(o.s||o))throw 0;
     }catch(x){say('نص النسخة غير صالح','err');return}
+    if(window.__BKPH&&DB){window.__BKPH.forEach(x=>{if(x&&x.id&&x.d){PH[x.id]=x.d;DB.doc('ph/'+x.id).set({d:x.d,t:x.t||Date.now()}).catch(()=>{})}});window.__BKPH=null}
     save();drawV();render();say('✔ تمت الاستعادة');return}
   if(a==='ann-edit'||a==='ach-edit'||a==='tl-edit'){view.e=A(a==='ann-edit'?ann:a==='ach-edit'?ach:tl);drawV();return}
   else if(a==='ann-pin'){const x=A(ann);x.pin=!x.pin}
@@ -1661,6 +1662,7 @@ $('pv').onclick=e=>{
   else if(a==='aw-del')FAM[view.i].aw=FAM[view.i].aw.filter(x=>x.id!==id);
   else if(a==='fh-del'){const x=A(fh);if(x)logAdd({k:'fld',x:Object.assign({},x),h:hs.find(y=>y.id===id)||null});if(x)FAM[x.f].fl=Math.max(0,FAM[x.f].fl-1);fh=fh.filter(y=>y.id!==id);hs=hs.filter(y=>y.id!==id)}
   else if(a==='tl-del')tl=tl.filter(x=>x.id!==id);
+  else if(a==='tl-dday'){if(!conf2(b,'تأكيد حذف اليوم؟'))return;tl=tl.filter(x=>x.s.slice(0,10)!==id)}
   else if(a==='tl-done'){const x=A(tl);x.dn=!x.dn}
   else if(a==='tl-sh'){
     const x=A(tl),m=Math.min(600,Math.max(1,Math.abs(+($('shm')||{}).value||15)))*(+b.dataset.d)*6e4,s0=+new Date(x.s);
@@ -1705,15 +1707,16 @@ $('pv').onsubmit=async e=>{
   else if(a==='fl-add'){fh.push({id:uid(),d:d.d||today(),f:+d.f});FAM[+d.f].fl++}
   else if(a==='tl-imp'){
     const dg=s=>s.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c));
-    const P=n=>String(n).padStart(2,'0'),D=d.dd,nx=new Date(D+'T12:00');nx.setDate(nx.getDate()+1);const D2=nx.getFullYear()+'-'+P(nx.getMonth()+1)+'-'+P(nx.getDate());
+    const dm=dg(d.tx||'').match(/(20\d\d)[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+    const P=n=>String(n).padStart(2,'0'),D=dm?dm[1]+'-'+P(+dm[2])+'-'+P(+dm[3]):d.dd,nx=new Date(D+'T12:00');nx.setDate(nx.getDate()+1);const D2=nx.getFullYear()+'-'+P(nx.getMonth()+1)+'-'+P(nx.getDate());
     const out=[],bad=[];
-    dg(d.tx||'').split(/\n/).map(x=>x.trim()).filter(Boolean).forEach(ln=>{const m=ln.match(/^(\d{1,2})(?:[:.](\d{2}))?\s*[-–—→←]\s*(\d{1,2})(?:[:.](\d{2}))?\s*[|،,:]?\s*(.+)$/);
+    dg(d.tx||'').split(/\n/).map(x=>x.trim()).filter(x=>x&&!/^(اليوم|التاريخ)?\s*[:：]?\s*(20\d\d)[-\/.]/.test(x)&&!/^#/.test(x)).forEach(ln=>{const m=ln.match(/^(\d{1,2})(?:[:.](\d{2}))?\s*[-–—→←]\s*(\d{1,2})(?:[:.](\d{2}))?\s*[|،,:]?\s*(.+)$/);
       if(!m||+m[1]>23||+m[3]>24){bad.push(ln);return}const [t,n]=m[5].split('|').map(x=>x.trim());if(!t){bad.push(ln);return}
       const s=P(+m[1])+':'+(m[2]||'00'),e=(+m[3]===24?'23:59':P(+m[3])+':'+(m[4]||'00'));
       out.push({id:uid(),t:t.slice(0,80),s:D+'T'+s,e:(e<=s?D2:D)+'T'+e,n:(n||'').slice(0,120),dn:false,pu:''})});
     if(!out.length){say('ما فهمت ولا سطر. اكتب كل فقرة كذا: 04:00-06:00 | اسم الفقرة','err');return}
     if(d.rp)tl=tl.filter(x=>x.s.slice(0,10)!==D);tl=[...tl,...out];
-    msg='✔ انضاف '+out.length+' فقرة'+(bad.length?' · ما فهمت '+bad.length+' سطر: '+bad[0]:'');if(bad.length)msg='⚠️ '+msg}
+    msg='✔ انضاف '+out.length+' فقرة ليوم '+dfmt(D)+(bad.length?' · ما فهمت '+bad.length+' سطر: '+bad[0]:'');if(bad.length)msg='⚠️ '+msg}
   else if(a==='tl-save'){
     if(!d.s||!d.e||d.e<=d.s){say('وقت نهاية النشاط يجب أن يكون بعد بدايته','err');return}
     const o={id:ed?ed.id:uid(),t:d.t.trim(),s:d.s,e:d.e,n:(d.n||'').trim(),dn:ed?!!ed.dn:false,pu:ed&&ed.s===d.s?(ed.pu||''):''};tl=ed?tl.map(x=>x.id===ed.id?o:x):[...tl,o]}
@@ -1804,7 +1807,7 @@ function onIdx(s){
   }
 }
 /* شبكة أمان للمشاهد: سحب دوري للبيانات حتى لو انقطع البث المباشر */
-const BUILD='GH39';
+const BUILD='GH40';
 function synMsg(m,bad){const e=$('syn');if(!e)return;e.textContent=m;e.classList.toggle('bad',!!bad)}
 const hhmm=()=>new Date().toLocaleTimeString('en-GB');
 async function pullNow(force){
@@ -1879,7 +1882,9 @@ async function cloudDump(){
     for(const c of CATS){const x=await FB.get('prog/'+p.id+'/g/'+c.k).catch(()=>null);if(x)g[c.k]=x}
     const full=Object.assign({},m||{});if(Object.keys(g).length){full.items={};full.gr={};CATS.forEach(c=>{if(g[c.k]){full.items[c.k]=g[c.k].items||[];Object.assign(full.gr,g[c.k].gr||{})}})}
     o.prog[p.id]=full}
-  for(const c of ['log','visitors','sg','fb','rec','inbox'])try{o.col[c]=await FB.list(c)}catch(e){}
+  for(const c of ['log','visitors','sg','fb','rec','inbox','ph'])try{o.col[c]=await FB.list(c)}catch(e){}
+  /* لو النت مقطوع لا ننزّل ملف فاضي */
+  if(!Object.keys(o.prog).some(k=>Object.keys(o.prog[k]||{}).length))throw new Error('empty');
   return o}
 function dlFile(name,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 async function cloudBackup(){say('⏳ جارٍ تجهيز النسخة الكاملة…');const o=await cloudDump();const d=new Date().toISOString().slice(0,10);
@@ -1888,9 +1893,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a="b
   const a=b.dataset.a;
   if(a==='bk-file'){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;
       try{const t=await f.text();const o=JSON.parse(t);
-        if(o.v===8&&o.prog){const progs=(o.state&&o.state.v7&&o.state.v7.progs)||[];$('bk').value=JSON.stringify({v:7,progs,data:o.prog});}
+        if(o.v===8&&o.prog){window.__BKPH=(o.col&&o.col.ph)||null;const progs=(o.state&&o.state.v7&&o.state.v7.progs)||[];$('bk').value=JSON.stringify({v:7,progs,data:o.prog});}
         else $('bk').value=t;say('✔ الملف جاهز في المربع. اضغط «استعادة من النص» مرتين للتأكيد')}catch(x){say('الملف غير صالح','err')}};i.click();return}
-  if(a==='bk-cloud'){try{await cloudBackup();say('✔ نزل ملف النسخة الكاملة على جهازك. احفظه في مكان آمن')}catch(x){say('تعذّر أخذ النسخة','err')}return}
+  if(a==='bk-cloud'){try{const o=await cloudBackup();say('✔ نزل ملف النسخة الكاملة على جهازك'+((o.col.ph||[]).length?' (مع '+o.col.ph.length+' صورة)':'')+'. احفظه في مكان آمن')}catch(x){say(x&&x.message==='empty'?'⚠️ ما قدرنا نجيب البيانات من السحابة. تأكد من النت وجرب مرة ثانية':'تعذّر أخذ النسخة','err')}return}
   if(a==='bk-season'){if(!conf2(b,'متأكد؟ بننزّل نسخة ثم نأرشف كل البرامج'))return;
     try{await cloudBackup()}catch(x){say('تعذّر أخذ النسخة، ما أرشفنا شي','err');return}
     let n=0;PROGS.forEach(p=>{if(!p.arch){p.arch=true;n++}});saveIdx();renderHead();render();
