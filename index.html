@@ -1326,7 +1326,7 @@ async function certBlob(name,f,badges){
   x.textAlign='center';x.direction='rtl';
   x.fillStyle='#2b1d10';x.font='700 96px SST,sans-serif';x.fillText('شهادة شكر وتقدير',W2/2,420);
   x.fillStyle='#E08A5C';x.fillRect(W2/2-160,450,320,5);
-  x.fillStyle='#5b4632';x.font='500 44px SST,sans-serif';x.fillText('تتشرّف لجنة التحفيزية والمتابعة في فريق ضياء بتقديم هذه الشهادة إلى',W2/2,550);
+  x.fillStyle='#5b4632';x.font='500 44px SST,sans-serif';x.fillText('تتشرّف لجنة مجرّة في فريق ضياء بتقديم هذه الشهادة إلى',W2/2,550);
   let fs=128;x.font=`700 ${fs}px SST,sans-serif`;while(x.measureText(name).width>W2-360&&fs>70){fs-=6;x.font=`700 ${fs}px SST,sans-serif`}
   const dk=shade(col,-.38);x.save();x.fillStyle=dk;x.shadowColor=col+'66';x.shadowBlur=18;x.fillText(name,W2/2,700);x.restore();
   x.fillStyle='#5b4632';x.font='500 46px SST,sans-serif';
@@ -1807,7 +1807,7 @@ function onIdx(s){
   }
 }
 /* شبكة أمان للمشاهد: سحب دوري للبيانات حتى لو انقطع البث المباشر */
-const BUILD='GH40';
+const BUILD='GH41';
 function synMsg(m,bad){const e=$('syn');if(!e)return;e.textContent=m;e.classList.toggle('bad',!!bad)}
 const hhmm=()=>new Date().toLocaleTimeString('en-GB');
 async function pullNow(force){
