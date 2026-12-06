@@ -67,7 +67,7 @@ body{background:transparent;color:var(--ink);font-family:SST,"Segoe UI",Tahoma,s
 #splash .sp-title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;opacity:0;pointer-events:none}
 #splash.ttl .sp-title{opacity:1;transition:opacity .6s}
 #splash .sp-title .bs{font-size:14px;color:#cfe8e4}
-#splash .sp-title h1{font:700 clamp(46px,11vw,96px) SST,sans-serif;line-height:1.1;background:linear-gradient(90deg,#9ff1e6,#fff 45%,#ffd2b0);-webkit-background-clip:text;background-clip:text;color:transparent}
+#splash .sp-title h1{font:700 clamp(46px,11vw,96px) SST,sans-serif;line-height:1.5;padding:0 .12em .2em;background:linear-gradient(90deg,#9ff1e6,#fff 45%,#ffd2b0);-webkit-background-clip:text;background-clip:text;color:transparent}
 #splash.ttl .sp-title h1{animation:pop2 1s cubic-bezier(.2,1.3,.3,1) both}
 #splash .sp-title p{margin:0;color:#e9e4ff;font-size:19px}
 #splash .sp-skip{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));inset-inline-start:18px;background:#ffffff1f;border-color:#ffffff40;border-radius:99px;font-size:13px;z-index:2}
@@ -161,7 +161,7 @@ h1,h2,h3,h4{font-family:SST,sans-serif;margin:0}
 header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px;background:linear-gradient(#14284af0,#17305ad9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header img{height:38px;mix-blend-mode:screen}
 header .ttl{flex:1;min-width:0}
-header h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.7;padding-bottom:2px}
 header p{margin:0;color:var(--mute);font-size:12px}
 #who{display:flex;align-items:center;gap:6px;font-size:13px;border-radius:99px;padding:5px 12px}
 #who{max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
@@ -174,7 +174,7 @@ header p{margin:0;color:var(--mute);font-size:12px}
 @media (max-width:860px){#topnav{display:none}#botnav{display:flex}header h1{font-size:16px}}
 main{max-width:1100px;margin:0 auto;padding:18px 16px 30px}
 .vh{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.vh h2{font-size:28px;line-height:1.2}
+.vh h2{font-size:28px;line-height:1.45}
 .vh .k{font-size:12px;color:#9ff1e6;letter-spacing:.5px}
 .vh .sp{flex:1}
 .card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px}
@@ -305,7 +305,7 @@ svg.planet{overflow:visible;display:block}
 #show canvas{position:absolute;inset:0;width:100%;height:100%}
 #show .sl{position:relative;display:flex;flex-direction:column;align-items:center;gap:2vh;text-align:center;padding:4vh 5vw;width:100%}
 #show .k{font-size:2.2vh;color:var(--teal);letter-spacing:1px}
-#show h2{font-size:7vh;line-height:1.15}
+#show h2{font-size:7vh;line-height:1.5}
 #show .big{font:700 12vh SST,sans-serif;font-variant-numeric:tabular-nums;color:var(--gold);line-height:1}
 #show .sub{font-size:3vh;color:var(--mute)}
 #show .stamp{font:700 6vh SST,sans-serif;padding:1vh 4vh;border:.5vh solid var(--c);color:var(--c);border-radius:2vh;transform:rotate(-4deg);animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both}
@@ -411,6 +411,7 @@ const BASE_ORBIT=5;
 const COLORS=['#4FB3AE','#E08A5C','#E8C07A','#7FB7D9','#B79CE0','#D6665A','#8BC48A','#E58FB4','#6FA8DC','#F2B36B','#9AD1C8','#C9A0FF'];
 const EMOJI=['🪐','🌙','⭐','☄️','🌍','🚀','🌟','💫','🛰️','🔭','🌌','☀️'];
 const WALL_CATS=['درس علمي','رحلة قائد','مع العتيق (الديوانية)','فائدة عامة'];
+const WC=()=>{const m=S.raw.meta||{};return Array.isArray(m.wallCats)&&m.wallCats.length?m.wallCats:WALL_CATS};
 const shopItem=(t,k)=>(SHOP[t]&&SHOP[t].items.find(i=>i.k===k))||{n:k,e:'✦',v:0};
 
 function seed(){
@@ -793,7 +794,7 @@ function vWall(){
   const L=LES().filter(l=>(!l.hide||isStaff())&&(!wallCat||l.cat===wallCat)).sort((a,b)=>b.at-a.at);
   const feat=S.ben.filter(b=>b.feat&&!b.hide).sort((a,b)=>b.at-a.at);
   return `<div class="vh"><div><div class="k">الجدارية</div><h2>📌 سبورات الدروس</h2><div class="mu">اختر السبورة، اقرأ فوائد إخوانك، وشارك بفائدتك: لك ${AR(M().benBonus||1)} نقطة عن كل فائدة، و${AR(M().featBonus||3)} إذا اختيرت من المميزة ⭐</div></div></div>
-  <div class="tabs"><button data-wc="" aria-current="${!wallCat}">الكل</button>${WALL_CATS.map(c=>`<button data-wc="${esc(c)}" aria-current="${wallCat===c}">${esc(c)}</button>`).join('')}</div>
+  <div class="tabs"><button data-wc="" aria-current="${!wallCat}">الكل</button>${WC().map(c=>`<button data-wc="${esc(c)}" aria-current="${wallCat===c}">${esc(c)}</button>`).join('')}</div>
   ${L.length?`<div class="boards stag">${L.map(l=>{const n=S.ben.filter(b=>b.l===l.id&&!b.hide).length;return`<article class="board ${l.hide?'dim':''}" data-go="lesson/${l.id}" tabindex="0"><h4>${esc(l.t)}</h4><div class="row" style="justify-content:center"><span class="chip">${esc(l.cat||'')}</span><span class="chip">💬 ${AR(n)} فائدة</span>${l.hide?'<span class="chip">مخفية</span>':''}</div></article>`}).join('')}</div>`:'<div class="empty"><b>📌</b>ما فيه سبورات بعد</div>'}
   ${feat.length?`<h3 style="margin:26px 0 10px">⭐ الفوائد المميزة</h3><div class="grid2">${feat.slice(0,8).map(b=>benCard(b,1)).join('')}</div>`:''}`}
 function benCard(b,showL){const l=showL&&LES().find(x=>x.id===b.l),g=gOf(b.g);
@@ -1079,11 +1080,21 @@ async function autoResolve(){if(!isAdmin()||autoBusy)return;const due=AUC().filt
 
 /* --- الجدارية (إدارة) --- */
 function aWall(){
-  return `<div class="card"><b>سبورة جديدة</b><div class="frm"><label class="wide">اسم السبورة (عنوان الدرس)<input id="wT" maxlength="80"></label><label>التصنيف<select id="wC">${WALL_CATS.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label></div><button class="primary" id="wAdd">إضافة السبورة</button></div>
-  <h3 style="margin:18px 0 8px">السبورات</h3><div class="tw"><table><thead><tr><th>السبورة</th><th>التصنيف</th><th>الفوائد</th><th></th></tr></thead><tbody>
-  ${LES().slice().sort((a,b)=>b.at-a.at).map(l=>`<tr class="${l.hide?'dim':''}"><td><a href="#lesson/${l.id}" style="color:var(--ink)">${esc(l.t)}</a></td><td class="mu">${esc(l.cat)}</td><td>${AR(S.ben.filter(b=>b.l===l.id).length)}</td><td class="row" style="flex-wrap:nowrap"><button class="sm" data-lhide="${l.id}">${l.hide?'إظهار':'إخفاء'}</button><button class="sm danger" data-ldel="${l.id}">حذف</button></td></tr>`).join('')||'<tr><td colspan="4" class="mu">ما فيه سبورات</td></tr>'}</tbody></table></div>
+  const cats=WC(),opts=c=>cats.concat(cats.includes(c)?[]:[c]).map(x=>`<option ${x===c?'selected':''}>${esc(x)}</option>`).join('');
+  return `<div class="card"><b>🏷 تصنيفات الجدارية</b><p class="note">كل تصنيف في سطر. تظهر للطلاب كأزرار فلترة فوق السبورات. إذا غيّرت اسم تصنيف، السبورات اللي عليه تنتقل للاسم الجديد تلقائيًا (نفس الترتيب).</p>
+  <textarea id="wCats" style="min-height:110px">${esc(cats.join('\n'))}</textarea><div class="row" style="margin-top:8px"><button class="teal" id="wCatsS">حفظ التصنيفات</button><button class="sm ghost" id="wCatsR">رجوع للتصنيفات الأصلية</button></div></div>
+  <div class="card" style="margin-top:12px"><b>سبورة جديدة</b><div class="frm"><label class="wide">اسم السبورة (عنوان الدرس)<input id="wT" maxlength="80"></label><label>التصنيف<select id="wC">${opts(cats[0])}</select></label></div><button class="primary" id="wAdd">إضافة السبورة</button></div>
+  <h3 style="margin:18px 0 8px">السبورات</h3><div class="tw"><table><thead><tr><th>اسم السبورة</th><th>التصنيف</th><th>الفوائد</th><th></th></tr></thead><tbody>
+  ${LES().slice().sort((a,b)=>b.at-a.at).map(l=>`<tr class="${l.hide?'dim':''}"><td><input data-lt="${l.id}" value="${esc(l.t)}" maxlength="80"></td><td><select data-lc="${l.id}" style="width:auto">${opts(l.cat)}</select></td><td><a href="#lesson/${l.id}" style="color:#9ff1e6">${AR(S.ben.filter(b=>b.l===l.id).length)} ←</a></td><td class="row" style="flex-wrap:nowrap"><button class="sm teal" data-lsave="${l.id}">حفظ</button><button class="sm" data-lhide="${l.id}">${l.hide?'إظهار':'إخفاء'}</button><button class="sm danger" data-ldel="${l.id}">حذف</button></td></tr>`).join('')||'<tr><td colspan="4" class="mu">ما فيه سبورات</td></tr>'}</tbody></table></div>
   <p class="note">تمييز الفوائد وإخفاؤها يكون من داخل كل سبورة. الإخفاء يلغي بونص الفائدة، والتمييز يضيف ${AR(M().featBonus||3)} نقاط لصاحبها تلقائيًا.</p>`}
 window.after_wall=()=>{const a=$('#wAdd');if(!a)return;const save=L=>Store.put('wall',{list:L});
+  $('#wCatsS').onclick=async()=>{const old=WC(),nw=[...new Set($('#wCats').value.split('\n').map(x=>x.trim()).filter(Boolean))].slice(0,12);if(!nw.length)return toast('اكتب تصنيف واحد على الأقل',1);
+    const map={};old.forEach((c,i)=>{if(nw[i]&&!nw.includes(c)&&!old.includes(nw[i]))map[c]=nw[i]});
+    await Store.merge('meta',{wallCats:null});await Store.merge('meta',{wallCats:nw});
+    if(Object.keys(map).length)await save(LES().map(l=>map[l.cat]?Object.assign({},l,{cat:map[l.cat]}):l));
+    if(map[wallCat])wallCat=map[wallCat];document.activeElement.blur();toast('✔ حُفظت التصنيفات')};
+  $('#wCatsR').onclick=async()=>{await Store.merge('meta',{wallCats:null});toast('↺ رجعت التصنيفات الأصلية')};
+  $$('[data-lsave]').forEach(b=>b.onclick=async()=>{const id=b.dataset.lsave,t=$(`[data-lt="${id}"]`).value.trim();if(!t)return toast('اكتب اسم السبورة',1);await save(LES().map(l=>l.id===id?Object.assign({},l,{t,cat:$(`[data-lc="${id}"]`).value}):l));document.activeElement.blur();toast('✔ حُفظت السبورة')});
   a.onclick=async()=>{const t=$('#wT').value.trim();if(!t)return toast('اكتب اسم السبورة',1);await save(LES().concat([{id:'l'+uid(),t,cat:$('#wC').value,at:Date.now()}]));$('#wT').value='';toast('✔ أُضيفت السبورة')};
   $$('[data-lhide]').forEach(b=>b.onclick=()=>save(LES().map(l=>l.id===b.dataset.lhide?Object.assign({},l,{hide:!l.hide}):l)));
   $$('[data-ldel]').forEach(b=>b.onclick=async()=>{if(!confirm('حذف السبورة وفوائدها؟'))return;const id=b.dataset.ldel;await save(LES().filter(l=>l.id!==id));S.ben.filter(x=>x.l===id).forEach(x=>Store.delBen(x.id).catch(()=>{}));toast('حُذفت')})};
