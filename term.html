@@ -98,7 +98,7 @@ body{background:transparent;color:var(--ink);font-family:SST,"Segoe UI",Tahoma,s
 .band .ba .av{width:32px;height:32px;font-size:13px;box-shadow:0 0 0 2px #ffffff22;transition:transform .2s}.band .ba .av:hover{transform:scale(1.2)}
 .band .ba .av.you{box-shadow:0 0 0 3px #fff,0 0 16px #fff}
 .band.summit{border-color:var(--gold);background:radial-gradient(circle at 90% 50%,#E8C07A33,transparent 60%),linear-gradient(90deg,transparent,#E8C07A14)}
-@media (max-width:600px){.band{grid-template-columns:104px 1fr}}
+@media (max-width:600px){.band{grid-template-columns:104px 1fr}.repc{padding:12px}.repc table{font-size:11px}.repc th,.repc td{padding:4px}}
 /* المنظومة المدارية (غير مستخدمة) */
 .orbit{position:relative;border-radius:28px;overflow:hidden;margin-bottom:18px;background:radial-gradient(ellipse at 50% 55%,#ffffff12,transparent 65%),linear-gradient(180deg,#1d3466aa,#28468aaa);border:1px solid #ffffff22;box-shadow:inset 0 1px 0 #ffffff1c,0 30px 60px -36px #081028}
 .orbit svg{display:block;width:100%;height:auto}
@@ -131,6 +131,17 @@ body{background:transparent;color:var(--ink);font-family:SST,"Segoe UI",Tahoma,s
 .hall{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .hall .card{border-color:#E8C07A66;background:radial-gradient(circle at 50% 0%,#E8C07A2a,transparent 65%),var(--panel)}
 #more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#more button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 4px;border-radius:14px}#more b{font-size:24px}
+/* التقارير */
+.repc{overflow-x:auto;background:#fbf8f2;color:#22304f;border-radius:18px;padding:18px 20px;box-shadow:0 20px 40px -26px #000}
+.repc .rh{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #2c4c8f;padding-bottom:8px}
+.repc h3{font-size:20px;color:#22304f}.repc h4{margin:14px 0 6px;padding:6px 12px;border-radius:10px;background:linear-gradient(90deg,#2c4c8f,#4FB3AE);color:#fff;font-size:14px;text-align:center}
+.repc .mu{color:#6b7896}.repc table{font-size:13px}.repc th,.repc td{border-bottom:1px solid #e4e0d6;padding:6px}
+.repc .kv th{background:#2c4c8f;color:#fff;font-weight:700;width:18%}.repc .kv td{background:#eef1f8}
+.repc .grid th{background:#e8edf7;color:#22304f}.repc .grid td,.repc .grid th{text-align:center}
+.rts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.rt{border:1px solid #d9dfec;border-radius:12px;padding:8px;text-align:center;background:#fff}.rt small{display:block;color:#2c4c8f;font-size:12px;font-weight:700}.rt b{display:block;font-size:22px;color:#22304f}.rt i{font-style:normal;font-size:11px;color:#6b7896}
+#printBox{display:none}
+@media print{body.printing>*:not(#printBox){display:none!important}body.printing #printBox{display:block}body.printing{background:#fff;padding:0}#printBox .tw{border:0}#printBox table{color:#000}#printBox th,#printBox td{color:#000;border-color:#ccc}.repc{box-shadow:none;border-radius:0;padding:0}.pb{page-break-after:always}@page{size:A5;margin:8mm}}
 /* كتالوج المحطة */
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .shop div{padding:14px 10px;border-radius:18px;text-align:center;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(12px);transition:transform .25s}
@@ -279,8 +290,8 @@ svg.planet{overflow:visible;display:block}
 .miss{color:#ff9d8f}
 .got{color:var(--teal)}
 /* ---------- الإدارة ---------- */
-.adm{display:grid;grid-template-columns:220px 1fr;gap:16px}
-@media (max-width:860px){.adm{grid-template-columns:1fr}}
+.adm{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px}.adm>*{min-width:0}
+@media (max-width:860px){.adm{grid-template-columns:minmax(0,1fr)}}
 .side{display:flex;flex-direction:column;gap:4px}
 @media (max-width:860px){.side{flex-direction:row;overflow-x:auto;padding-bottom:4px}}
 .side button{text-align:start;border-color:transparent;background:none;white-space:nowrap}
@@ -921,12 +932,12 @@ $('#who').onclick=openWho;
    الإدارة
    ===================================================================== */
 let admTab='dash',scG='',scW=0,scC='',bonG='',stG='',showOpt={from:1,to:0,order:'asc',per:'none'};
-const ADM=[['dash','📊 المتابعة'],['scores','✍️ تسجيل الدرجات'],['bonus','⭐ البونص والخصم'],['groups','🪐 المجموعات والرموز'],['students','👥 الطلاب'],['auc','🛰️ المزادات'],['wall','📌 الجدارية'],['vis','👁 الظهور والإعلان'],['show','🎬 العرض التقديمي'],['set','⚙ الإعدادات']];
+const ADM=[['dash','📊 المتابعة'],['rep','📑 التقارير'],['scores','✍️ تسجيل الدرجات'],['bonus','⭐ البونص والخصم'],['groups','🪐 المجموعات والرموز'],['students','👥 الطلاب'],['auc','🛰️ المزادات'],['wall','📌 الجدارية'],['vis','👁 الظهور والإعلان'],['show','🎬 العرض التقديمي'],['set','⚙ الإعدادات']];
 const SUP_TABS=['dash','scores','bonus','show'];
 function vAdmin(r){
   if(r.a)admTab=r.a;
   const tabs=ADM.filter(t=>isAdmin()||SUP_TABS.includes(t[0]));if(!tabs.find(t=>t[0]===admTab))admTab=tabs[0][0];
-  const body={dash:aDash,scores:aScores,bonus:aBonus,groups:aGroups,students:aStudents,auc:aAuc,wall:aWall,vis:aVis,show:aShow,set:aSet}[admTab]();
+  const body={rep:aRep,dash:aDash,scores:aScores,bonus:aBonus,groups:aGroups,students:aStudents,auc:aAuc,wall:aWall,vis:aVis,show:aShow,set:aSet}[admTab]();
   return `<div class="vh"><div><div class="k">لوحة التحكم · ${esc(S.staff.n)}</div><h2>⚙ الإدارة</h2></div></div>
   <div class="adm"><div class="side">${tabs.map(t=>`<button data-go="admin/${t[0]}" aria-current="${admTab===t[0]}">${t[1]}</button>`).join('')}</div><div>${body}</div></div>`}
 vAdmin.after=()=>{const f=window['after_'+admTab];if(f)f()};
@@ -949,6 +960,84 @@ function aDash(){
   ${G().filter(g=>gs.includes(g.id)).map(g=>{const mem=members(g.id);return`<tr><td><div class="nm"><span class="av" style="--c:${g.c}">${esc(g.e||'')}</span>${esc(g.n)}</div></td>${ws.map(w=>{const v=mem.length?r1(mem.reduce((a,s)=>a+sWeek(w,s.id),0)/mem.length):0;return`<td><span class="heat" style="${heat(v)}">${v?fmt(v):'—'}</span></td>`}).join('')}</tr>`}).join('')}</tbody></table></div>
   <h3 style="margin-top:18px">طلاب يحتاجون متابعة</h3><p class="note">أقل من نصف الدرجة الكاملة في آخر أسبوعين مسجّلين</p>
   <div class="row">${stu.filter(s=>{const a=[cw,cw-1].filter(w=>w>0);return a.every(w=>sWeek(w,s.id)<mx/2)}).map(s=>`<span class="chip" style="border-color:${(gOf(s.g)||{}).c}">${esc(s.n)} · ${fmt(sWeek(cw,s.id))}</span>`).join('')||'<span class="mu">لا أحد ✔</span>'}</div>`}
+/* =====================================================================
+   التقارير (للمدير فقط) — مستوحاة من تقارير البرنامج الذهبي
+   تقرأ بيانات الحلقة من حقول Excel إذا ارتبطت لاحقًا:
+   لكل طالب في وثيقة الأسبوع: hd = أيام حضور الحلقة، fr = الأوجه المطلوبة، fd = الأوجه المنجزة
+   وإذا ما ارتبطت بعد، تُحسب من بندي «الحلقة» و«الإنجاز».
+   ===================================================================== */
+let repTab='student',repG='',repS='',repF=1,repT=0;
+const HAL_DAYS=4;
+function attItems(){return items().filter(i=>i.opts&&i.cat==='att')}
+function statusOf(i,v){if(v===undefined||v===''||v===null)return null;const o=i.opts.slice().sort((a,b)=>b[0]-a[0]),mx=o[0][0],mn=o[o.length-1][0];
+  if(+v>=mx)return'full';if(+v<=mn)return'abs';const lab=(i.opts.find(x=>+x[0]===+v)||[0,''])[1];return /عذر/.test(lab)?'exc':'late'}
+function halWeek(w,sid){const x=wScore(w,sid),hi=items().find(i=>i.k==='hal'),ei=items().find(i=>i.k==='enj');
+  let days=x.hd!==undefined?+x.hd:(hi&&x[hi.k]!==undefined?Math.round(+x[hi.k]/itemMax(hi)*HAL_DAYS*10)/10:null);
+  let fr=x.fr!==undefined?+x.fr:null,fd=x.fd!==undefined?+x.fd:null,pct=null;
+  if(fr)pct=Math.min(100,fd/fr*100);else if(ei&&x[ei.k]!==undefined)pct=+x[ei.k]/itemMax(ei)*100;
+  return{days,fr,fd,pct,src:(x.hd!==undefined||x.fr!==undefined)?'excel':'site'}}
+function repRange(){const cw=Math.min(curWeek(),+M().weeks||16);if(!repT)repT=cw;const o=[];for(let w=repF;w<=repT;w++)o.push(w);return o}
+function studentRep(sid,ws){
+  const A=attItems().map(i=>{const c={full:0,late:0,exc:0,abs:0,none:0};ws.forEach(w=>{const st=statusOf(i,wScore(w,sid)[i.k]);c[st||'none']++});return{i,c}});
+  let hd=0,hdN=0,fr=0,fd=0,pS=0,pN=0,src='site';ws.forEach(w=>{const h=halWeek(w,sid);if(h.days!=null){hd+=h.days;hdN++}if(h.fr){fr+=h.fr;fd+=h.fd||0}if(h.pct!=null){pS+=h.pct;pN++}if(h.src==='excel')src='excel'});
+  const pct=fr?Math.min(100,fd/fr*100):(pN?pS/pN:null);
+  const tracks=items().filter(i=>i.cat==='path').map(i=>{let t=0,n=0;ws.forEach(w=>{const v=wScore(w,sid)[i.k];if(v!==undefined){t+=+v;n++}});return{i,t,n,max:itemMax(i)*ws.length}});
+  const pts=r1(ws.reduce((a,w)=>a+sWeek(w,sid),0)),bon=r1(ws.reduce((a,w)=>a+bonusSum(w,sid),0));
+  return{A,hd,hdMax:ws.length*HAL_DAYS,hdN,fr,fd,pct,src,tracks,pts,bon,max:weekMax()*ws.length}}
+const pctTag=p=>p==null?'<span class="mu">بدون بيانات</span>':`<span class="chip" style="color:${p>=90?'#9ff1e6':p>=60?'var(--gold)':'#ff9d8f'};border-color:currentColor">${p>=90?'متقدم':p>=60?'منجز':'متأخر'} · ${AR(Math.round(p))}٪</span>`;
+function aRep(){
+  if(!isAdmin())return'<div class="empty"><b>🔒</b>التقارير للمدير فقط</div>';
+  const W=weeks(),ws=repRange();if(!repG||!gOf(repG))repG='';
+  const head=`<div class="frm no-print"><label>المكوك<select id="rG"><option value="">كل المكوكات</option>${G().map(g=>`<option value="${g.id}" ${g.id===repG?'selected':''}>${esc(g.n)}</option>`).join('')}</select></label>
+   <label>من<select id="rF">${W.map(w=>`<option value="${w.n}" ${w.n===repF?'selected':''}>${wLabel(w.n)}</option>`).join('')}</select></label>
+   <label>إلى<select id="rT">${W.map(w=>`<option value="${w.n}" ${w.n===repT?'selected':''}>${wLabel(w.n)}</option>`).join('')}</select></label></div>
+   <div class="tabs no-print">${[['student','🧑‍🚀 تقرير الطالب'],['att','📋 تقرير الحضور'],['enj','📗 تقرير الإنجاز'],['src','🔗 بيانات الحلقة (Excel)']].map(t=>`<button data-rt="${t[0]}" aria-current="${repTab===t[0]}">${t[1]}</button>`).join('')}</div>`;
+  const list=ST().filter(x=>!repG||x.g===repG);
+  if(repTab==='src')return head+`<div class="card"><b>🔗 ربط ملفات Excel للحلقات</b><p class="note">لما ترسل ملفي Excel الخاصين بحلقات التحفيظ، أربطهم بالموقع. التقارير جاهزة وتقرأ هذي الحقول لكل طالب في كل أسبوع:</p>
+   <div class="tw"><table><thead><tr><th>الحقل</th><th>المعنى</th><th>الحالي</th></tr></thead><tbody>
+   <tr><td>أيام حضور الحلقة</td><td>كم يوم حضر الطالب الحلقة في الأسبوع (من ${AR(HAL_DAYS)})</td><td class="mu">يُحسب من بند «الحلقة» مؤقتًا</td></tr>
+   <tr><td>الأوجه المطلوبة</td><td>المقرر عليه في الأسبوع</td><td class="mu">غير مرتبط</td></tr>
+   <tr><td>الأوجه المنجزة</td><td>اللي سمّعه فعلًا</td><td class="mu">غير مرتبط · يُحسب الإنجاز من بند «الإنجاز» مؤقتًا</td></tr></tbody></table></div>
+   <p class="note">حضور الرحلات والديوانيات والدروس يُقرأ من «تسجيل الدرجات» في الموقع.</p></div>`;
+  if(repTab==='student'){
+    if(!list.find(x=>x.id===repS))repS=(list[0]||{}).id||'';
+    const st=sOf(repS);if(!st)return head+'<div class="empty"><b>👥</b>ما فيه طلاب</div>';
+    return head+`<div class="row no-print" style="margin-bottom:12px"><select id="rS" style="flex:1;min-width:200px">${list.map(x=>`<option value="${x.id}" ${x.id===repS?'selected':''}>${esc(x.n)} · ${esc((gOf(x.g)||{}).n||'')}</option>`).join('')}</select>
+     <button class="primary" data-act="rprint">🖨 طباعة / PDF</button><button data-act="rprintall">🖨 طباعة تقارير ${repG?'المكوك':'الكل'}</button></div>
+     <div id="repOut">${repCard(st,ws)}</div>`}
+  const rows=list.map(x=>({x,r:studentRep(x.id,ws),g:gOf(x.g)||{}}));
+  if(repTab==='att'){const A=attItems();
+    return head+`<div class="row no-print" style="margin-bottom:10px"><span class="mu" style="flex:1;font-size:13px">ح = حضور كامل · ت = متأخر · ع = غياب بعذر · غ = غياب بدون عذر</span><button class="sm" data-act="rcsv" data-k="att">⬇ تصدير CSV</button><button class="sm" data-act="rprint">🖨 طباعة</button></div>
+    <div class="tw" id="repOut"><table><thead><tr><th>الطالب</th><th>المكوك</th><th>🕌 الحلقة (أيام)</th>${A.map(i=>`<th>${esc(i.n)}<br><span class="mu">ح · ت · ع · غ</span></th>`).join('')}</tr></thead><tbody>
+    ${rows.map(({x,r,g})=>`<tr><td>${esc(x.n)}</td><td style="color:${g.c}">${esc(g.n||'')}</td><td class="tn"><b>${r.hdN?fmt(r.hd):'—'}</b> <span class="mu">/ ${AR(r.hdMax)}</span></td>${r.A.map(a=>`<td class="tn"><span class="got">${AR(a.c.full)}</span> · <span style="color:var(--gold)">${AR(a.c.late)}</span> · <span class="mu">${AR(a.c.exc)}</span> · <span class="miss">${AR(a.c.abs)}</span></td>`).join('')}</tr>`).join('')||'<tr><td colspan="9" class="mu">ما فيه طلاب</td></tr>'}</tbody></table></div>`}
+  /* الإنجاز */
+  const done=rows.filter(o=>o.r.pct!=null),avg=done.length?done.reduce((a,o)=>a+o.r.pct,0)/done.length:0;
+  return head+`<div class="stats" style="margin-bottom:12px"><div><b>${AR(rows.length)}</b>طالب</div><div><b>${done.length?AR(Math.round(avg))+'٪':'—'}</b>متوسط الإنجاز</div><div><b>${AR(done.filter(o=>o.r.pct>=90).length)}</b>متقدم</div><div><b>${AR(done.filter(o=>o.r.pct<60).length)}</b>متأخر</div></div>
+   <div class="row no-print" style="margin-bottom:10px"><span style="flex:1"></span><button class="sm" data-act="rcsv" data-k="enj">⬇ تصدير الإنجاز CSV</button><button class="sm" data-act="rprint">🖨 طباعة</button></div>
+   <div class="tw" id="repOut"><table><thead><tr><th>#</th><th>الطالب</th><th>المكوك</th><th>حضور الحلقة</th><th>الأوجه المطلوبة</th><th>الأوجه المنجزة</th><th>الإنجاز</th><th>المسارات</th><th>النقاط</th></tr></thead><tbody>
+   ${rows.sort((a,b)=>(b.r.pct??-1)-(a.r.pct??-1)).map(({x,r,g},i)=>`<tr><td class="mu">${AR(i+1)}</td><td>${esc(x.n)}</td><td style="color:${g.c}">${esc(g.n||'')}</td><td class="tn">${r.hdN?fmt(r.hd)+' / '+AR(r.hdMax):'—'}</td><td class="tn">${r.fr?fmt(r.fr):'—'}</td><td class="tn">${r.fr?fmt(r.fd):'—'}</td><td>${pctTag(r.pct)}</td><td class="tn">${r.tracks.map(t=>fmt(t.t)).join(' · ')}</td><td class="tn"><b>${fmt(r.pts)}</b></td></tr>`).join('')}</tbody></table></div>`}
+function repCard(st,ws){
+  const g=gOf(st.g)||{},r=studentRep(st.id,ws),L=studentsRanked(ws),rk=L.findIndex(x=>x.s.id===st.id)+1,rn=rankOf(sTotal(st.id));
+  const tile=(t,v,u)=>`<div class="rt"><small>${t}</small><b>${v}</b><i>${u||''}</i></div>`;
+  const per=ws.length===1?wLabel(ws[0]):'من '+wLabel(ws[0])+' إلى '+wLabel(ws[ws.length-1]);
+  return `<article class="repc"><div class="rh"><div><div class="mu" style="font-size:12px">مجرّة ضياء · لجنة التحفيزية والمتابعة</div><h3>التقرير العام لأداء رائد الفضاء</h3></div><span style="font-size:34px">${rn[2]}</span></div>
+  <div class="mu" style="font-size:12px;margin:6px 0 10px">${per}</div>
+  <table class="kv"><tr><th>الاسم</th><td>${esc(st.n)}</td><th>المكوك</th><td>${esc(g.n||'')}</td></tr><tr><th>المشرف</th><td>${esc(g.sup||'—')}</td><th>الرتبة</th><td>${rn[1]}</td></tr><tr><th>الترتيب في الفريق</th><td>${AR(rk)} من ${AR(L.length)}</td><th>مجموع النقاط</th><td>${fmt(r.pts)} من ${AR(r.max)}</td></tr></table>
+  <h4>ملخّص الفترة</h4><div class="rts">${tile('حضور الحلقة',r.hdN?fmt(r.hd):'—','من '+AR(r.hdMax)+' يوم')}${r.A.map(a=>tile(a.i.n,AR(a.c.full+a.c.late),'من '+AR(ws.length)+(a.c.abs?' · غياب '+AR(a.c.abs):''))).join('')}${tile('الإنجاز في الحلقة',r.pct==null?'—':AR(Math.round(r.pct))+'٪',r.fr?fmt(r.fd)+' من '+fmt(r.fr)+' وجه':'')}${tile('البونص',fmt(r.bon),'نقطة')}</div>
+  <h4>الحضور بالتفصيل</h4><table class="grid"><thead><tr><th>البرنامج</th><th>حضور كامل</th><th>متأخر</th><th>غياب بعذر</th><th>غياب بدون عذر</th><th>لم يُسجَّل</th></tr></thead><tbody>${r.A.map(a=>`<tr><td>${esc(a.i.n)}</td><td>${AR(a.c.full)}</td><td>${AR(a.c.late)}</td><td>${AR(a.c.exc)}</td><td>${AR(a.c.abs)}</td><td>${AR(a.c.none)}</td></tr>`).join('')}</tbody></table>
+  <h4>الإنجاز والمسارات أسبوعًا بأسبوع</h4><table class="grid"><thead><tr><th>الأسبوع</th><th>حضور الحلقة</th><th>الإنجاز</th>${r.tracks.map(t=>`<th>${esc(t.i.n)}</th>`).join('')}<th>النقاط</th></tr></thead><tbody>
+  ${ws.map(w=>{const h=halWeek(w,st.id),x=wScore(w,st.id);return`<tr><td>${AR(w)}</td><td>${h.days==null?'—':fmt(h.days)+' / '+AR(HAL_DAYS)}</td><td>${h.pct==null?'—':AR(Math.round(h.pct))+'٪'+(h.fr?' ('+fmt(h.fd)+'/'+fmt(h.fr)+')':'')}</td>${r.tracks.map(t=>`<td>${x[t.i.k]===undefined?'—':fmt(x[t.i.k])}</td>`).join('')}<td><b>${fmt(sWeek(w,st.id))}</b></td></tr>`}).join('')}</tbody></table>
+  <div class="mu" style="font-size:11px;margin-top:8px">${r.src==='excel'?'بيانات الحلقة من ملفات Excel المرتبطة':'بيانات الحلقة من بنود الموقع (قبل ربط Excel)'} · طُبع ${AR(new Date().toLocaleDateString('ar-SA-u-ca-gregory'))}</div></article>`}
+window.after_rep=()=>{const g=$('#rG');if(!g)return;g.onchange=()=>{repG=g.value;repS='';RENDER()};$('#rF').onchange=e=>{repF=+e.target.value;if(repT<repF)repT=repF;RENDER()};$('#rT').onchange=e=>{repT=+e.target.value;if(repT<repF)repF=repT;RENDER()};const s=$('#rS');if(s)s.onchange=()=>{repS=s.value;RENDER()}};
+function repCSV(k){const ws=repRange(),list=ST().filter(x=>!repG||x.g===repG),A=attItems();let rows;
+  if(k==='att')rows=[['الطالب','المكوك','حضور الحلقة (أيام)','من',...A.flatMap(i=>[i.n+' حضور',i.n+' متأخر',i.n+' بعذر',i.n+' غياب'])]].concat(list.map(x=>{const r=studentRep(x.id,ws);return[x.n,(gOf(x.g)||{}).n||'',r.hdN?r.hd:'',r.hdMax,...r.A.flatMap(a=>[a.c.full,a.c.late,a.c.exc,a.c.abs])]}));
+  else rows=[['الطالب','المكوك','حضور الحلقة','الأوجه المطلوبة','الأوجه المنجزة','نسبة الإنجاز','النقاط']].concat(list.map(x=>{const r=studentRep(x.id,ws);return[x.n,(gOf(x.g)||{}).n||'',r.hdN?r.hd:'',r.fr||'',r.fr?r.fd:'',r.pct==null?'':Math.round(r.pct),r.pts]}));
+  const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=(k==='att'?'تقرير-الحضور':'تقرير-الإنجاز')+'-'+wLabel(ws[0]).split(' (')[0]+'.csv';a.click()}
+function repPrint(all){const out=$('#repOut');if(!out)return;let html=out.innerHTML;
+  if(all){const ws=repRange();html=ST().filter(x=>!repG||x.g===repG).map(x=>repCard(x,ws)).join('<div class="pb"></div>')}
+  const box=document.createElement('div');box.id='printBox';box.innerHTML=html;document.body.appendChild(box);document.body.classList.add('printing');
+  setTimeout(()=>{try{window.print()}catch(e){}setTimeout(()=>{document.body.classList.remove('printing');box.remove()},500)},100)}
+
 function exportCSV(){const W=weeks(),it=items();const rows=[['الطالب','المجموعة','الأسبوع',...it.map(i=>i.n),'البونص','المجموع']];
   ST().forEach(s=>W.forEach(w=>{const x=wScore(w.n,s.id);if(!Object.keys(x).length&&!bonusSum(w.n,s.id))return;rows.push([s.n,(gOf(s.g)||{}).n||'',w.n,...it.map(i=>x[i.k]??''),bonusSum(w.n,s.id),sWeek(w.n,s.id)])}));
   const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='درجات-المجرة.csv';a.click()}
@@ -1185,6 +1274,10 @@ document.addEventListener('click',async e=>{
   if(d.act==='logout-g'){setSess(null);$('#dlg').open&&$('#dlg').close();toast('خرجت من المجموعة');go('galaxy');RENDER()}
   if(d.act==='pickname'){const s=sess();if(s){setSess({g:s.g});go('me');RENDER()}else openLogin()}
   if(d.act==='csv')exportCSV();
+  if(d.rt){repTab=d.rt;RENDER()}
+  if(d.act==='rcsv')repCSV(d.k);
+  if(d.act==='rprint')repPrint(false);
+  if(d.act==='rprintall')repPrint(true);
   if(d.act==='more'){const D=$('#dlg');D.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h3>كل الصفحات</h3><div id="more" style="margin-top:12px">${MORE.map(p=>`<button data-go="${p.k}" data-close><b>${p.e}</b>${p.n}</button>`).join('')}</div>`;D.showModal()}
   if(d.sid){const s=sess();setSess({g:s.g,sid:d.sid});toast('أهلًا '+sOf(d.sid).n.split(' ')[0]+' ✦');RENDER()}
   if(d.af!==undefined){aucFilter=d.af;RENDER()}
