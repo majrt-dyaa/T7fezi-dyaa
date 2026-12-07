@@ -382,7 +382,7 @@ svg.planet{overflow:visible;display:block}
    ===================================================================== */
 const FB_CONFIG={apiKey:"AIzaSyABkPmmyHd_NWv0bVTXFH4vGoSXP-SMPJY",authDomain:"t7fezi-dyaa.firebaseapp.com",projectId:"t7fezi-dyaa",storageBucket:"t7fezi-dyaa.firebasestorage.app",messagingSenderId:"35431166348",appId:"1:35431166348:web:40ef9cb42e06b9008c66a9"};
 const OWNER='Ycq9SBu9zMND4sfXEfaEPEGT64q2';
-const DEMO=/[?&]demo\b/.test(location.search);
+const DEMO=/[?&]demo\b/.test(location.search)&&location.hostname!=='majrt-dyaa.github.io';
 
 /* ---------- أدوات صغيرة ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -427,16 +427,17 @@ const shopItem=(t,k)=>(SHOP[t]&&SHOP[t].items.find(i=>i.k===k))||{n:k,e:'✦',v:
 
 function seed(){
   const start=new Date();start.setDate(start.getDate()-start.getDay()-21);
-  return {meta:{name:'الترم',start:dISO(start),weeks:16,rate:1,fuelMode:'sum',cats:DEF_CATS,bonus:DEF_BONUS,upTo:0,hide:false,benBonus:1,featBonus:3},
+  return {meta:{benMax:3,benApprove:false,name:'الترم',start:dISO(start),weeks:16,rate:1,fuelMode:'sum',cats:DEF_CATS,bonus:DEF_BONUS,upTo:0,hide:false,benBonus:1,featBonus:3},
     students:{list:[]},bonus:{list:[]},auctions:{list:[]}};
 }
 
 /* =====================================================================
    طبقة البيانات: Firebase أو تجريبي
    ===================================================================== */
-const MEM={};const S={raw:{},bids:[],ben:[],ready:false,staff:null,sess:null,admins:null,ok:true};
+const MEM={};const S={raw:{},bids:[],ben:[],ready:false,staff:null,sess:null,admins:null,ok:true,locked:false};
+let RESUB=()=>{};
 let RENDER=()=>{};
-const emit=(()=>{let t;return()=>{clearTimeout(t);t=setTimeout(()=>RENDER(true),40)}})();
+const emit=(()=>{let t;return()=>{MEMO={};clearTimeout(t);t=setTimeout(()=>RENDER(true),40)}})();
 let PENDING=false;
 function setSync(ok,msg){S.ok=ok;const e=$('#sync');e.textContent=msg;e.className=ok?'':'bad'}
 
@@ -450,20 +451,34 @@ function fbStore(){
   const DEL=firebase.firestore.FieldValue.delete;
   const delify=o=>{if(o===null)return DEL();if(typeof o!=='object'||Array.isArray(o))return o;const r={};for(const k in o)r[k]=delify(o[k]);return r};
   const clean=v=>JSON.parse(JSON.stringify(v));
-  let started=false;
-  function start(){if(started)return;started=true;
-    fs.collection('term').onSnapshot(q=>{q.docChanges().forEach(c=>{if(c.type==='removed')delete S.raw[c.doc.id];else S.raw[c.doc.id]=c.doc.data()});S.ready=true;setSync(true,q.metadata.fromCache?'📴 آخر نسخة محفوظة':'☁️ المزامنة شغّالة');emit()},e=>{S.ready=true;setSync(false,'⚠️ '+(e.code==='permission-denied'?'القواعد لا تسمح بالقراءة: حدّث قواعد Firebase':'تعذّر الاتصال'));emit()});
-    fs.collection('term_bids').onSnapshot(q=>{S.bids=q.docs.map(d=>Object.assign({id:d.id},d.data()));emit()},()=>{});
-    fs.collection('term_ben').onSnapshot(q=>{S.ben=q.docs.map(d=>Object.assign({id:d.id},d.data()));emit()},()=>{});
+  let subs=[],authed=false;
+  const unsub=()=>{subs.forEach(f=>{try{f()}catch(e){}});subs=[]};
+  const docIn=d=>{S.raw[d.id]=d.data()};
+  function pub(){ /* زائر بدون رمز: يشوف اسم الترم والمكوكات فقط */
+    unsub();S.locked=true;S.bids=[];S.ben=[];
+    for(const k of Object.keys(S.raw))if(k!=='meta'&&k!=='groups')delete S.raw[k];
+    ['meta','groups'].forEach(id=>subs.push(fs.doc('term/'+id).onSnapshot(d=>{if(d.exists)docIn(d);else delete S.raw[id];S.ready=true;setSync(true,'🔒 ادخل برمز مكوكك');emit()},e=>{S.ready=true;setSync(false,'⚠️ '+(e.code==='permission-denied'?'حدّث قواعد Firebase':'تعذّر الاتصال'));emit()})));
   }
+  function denied(){ /* الرمز تغيّر أو الجلسة انتهت */
+    if(S.staff)return;if(rawSess()){setSess(null);toast('انتهت جلستك أو تغيّر رمز المكوك، ادخل من جديد',1)}pub()}
+  function subscribe(){
+    unsub();if(!authed)return;
+    if(!S.staff&&!rawSess()){pub();return}
+    S.locked=false;
+    subs.push(fs.collection('term').onSnapshot(q=>{q.docChanges().forEach(c=>{if(c.type==='removed')delete S.raw[c.doc.id];else S.raw[c.doc.id]=c.doc.data()});S.ready=true;setSync(true,q.metadata.fromCache?'📴 آخر نسخة محفوظة':'☁️ المزامنة شغّالة');emit()},
+      e=>{S.ready=true;if(e.code==='permission-denied')denied();else setSync(false,'⚠️ تعذّر الاتصال');emit()}));
+    subs.push(fs.collection('term_bids').orderBy('at','desc').limit(500).onSnapshot(q=>{S.bids=q.docs.map(d=>Object.assign({id:d.id},d.data()));emit()},()=>{}));
+    subs.push(fs.collection('term_ben').orderBy('at','desc').limit(300).onSnapshot(q=>{S.ben=q.docs.map(d=>Object.assign({id:d.id},d.data()));emit()},()=>{}));
+  }
+  RESUB=subscribe;
   au.onAuthStateChanged(async x=>{
     S.staff=null;
     if(x&&!x.isAnonymous){
       if(x.uid===OWNER)S.staff={uid:x.uid,role:'owner',n:'المالك'};
       else{try{const d=await fs.doc('admins/'+x.uid).get();if(d.exists){const v=d.data()||{};S.staff={uid:x.uid,role:v.role||'admin',n:v.n||'مشرف'}}}catch(e){}}
     }
-    if(!x)au.signInAnonymously().catch(()=>{});
-    start();emit();
+    if(!x){authed=false;au.signInAnonymously().catch(()=>{setSync(false,'⚠️ تعذّر الاتصال');S.ready=true;emit()});return}
+    authed=true;subscribe();emit();
   });
   return {
     put:(id,v)=>fs.doc('term/'+id).set(clean(v)),
@@ -478,6 +493,7 @@ function fbStore(){
     saveCode:(g,c)=>fs.doc('term_admin/codes').set({[g]:c},{merge:true}),
     watchCodes:cb=>fs.doc('term_admin/codes').onSnapshot(d=>cb(d.exists?d.data():{}),()=>cb(null)),
     groupLogin:async(g,k)=>{await need();try{await fs.doc('term_sess/'+au.currentUser.uid).set({g,k,at:Date.now()});return true}catch(e){if(e.code==='permission-denied')return false;throw e}},
+    resub:()=>subscribe(),
     login:(e,p)=>au.signInWithEmailAndPassword(e,p),
     logout:()=>au.signOut(),
     loadAdmins:async()=>{try{const q=await fs.collection('admins').get();return q.docs.map(d=>Object.assign({uid:d.id},d.data()))}catch(e){return null}},
@@ -503,13 +519,14 @@ function demoStore(fallback){
     del:async id=>{delete db.term[id];save();load()},
     addBid:async b=>{db.bids.push(Object.assign({id:uid()},b));save();load()},
     delBid:async id=>{db.bids=db.bids.filter(x=>x.id!==id);save();load()},
-    addBen:async b=>{db.ben.push(Object.assign({id:uid()},b));save();load()},
+    addBen:async b=>{db.ben.push(Object.assign({id:uid(),by:'demo-device'},b));save();load()},
     updBen:async(id,p)=>{const x=db.ben.find(b=>b.id===id);if(x)Object.assign(x,p);save();load()},
     delBen:async id=>{db.ben=db.ben.filter(x=>x.id!==id);save();load()},
     setSecret:async(g,k)=>{db.secret[g]=k;save()},
     saveCode:async(g,c)=>{db.secret[g]=c;save();S.codes=Object.assign({},db.secret);emit()},
     watchCodes:cb=>cb(Object.assign({},db.secret)),
     groupLogin:async(g,k)=>db.secret[g]===k,
+    resub:()=>{},
     login:async()=>{S.staff={uid:'demo',role:'owner',n:'مدير تجريبي'};try{sessionStorage.setItem(K+'-staff',JSON.stringify(S.staff))}catch(e){}emit()},
     logout:async()=>{S.staff=null;try{sessionStorage.removeItem(K+'-staff')}catch(e){}emit()},
     loadAdmins:async()=>[{uid:'demo-sup',n:'مشرف تجريبي',role:'admin'}],
@@ -523,7 +540,8 @@ function demoStore(fallback){
    ===================================================================== */
 const M=()=>Object.assign(seed().meta,S.raw.meta||{});
 const DEF_GROUPS=['مكوك العطاء','مكوك الرضا','مكوك الإحسان','مكوك الوفاء','مكوك الهمّة','مكوك الضياء'].map((n,j)=>({id:'g'+(j+1),n,sup:'',c:COLORS[j],e:EMOJI[j],fb:0,sz:0,def:1}));
-const G=()=>(S.raw.groups&&Array.isArray(S.raw.groups.list))?S.raw.groups.list:DEF_GROUPS;
+const safeC=c=>/^#[0-9a-f]{6}$/i.test(String(c||''))?c:'#4FB3AE';
+const G=()=>((S.raw.groups&&Array.isArray(S.raw.groups.list))?S.raw.groups.list:DEF_GROUPS).map(g=>g.c===safeC(g.c)?g:Object.assign({},g,{c:safeC(g.c)}));
 const ST=()=>((S.raw.students&&S.raw.students.list)||[]).filter(s=>!s.x);
 const STALL=()=>(S.raw.students&&S.raw.students.list)||[];
 const BON=()=>(S.raw.bonus&&S.raw.bonus.list)||[];
@@ -549,14 +567,25 @@ const canSee=()=>isStaff()||!M().hide;
 const wScore=(w,sid)=>{const W=S.raw['w'+w]||{};return W[sid]||{}};
 function itemsSum(w,sid){const x=wScore(w,sid);let t=0;for(const i of items()){const v=x[i.k];if(v!==undefined&&v!=='')t+=+v||0}return t}
 function bonusSum(w,sid){let t=0;for(const b of BON())if(!b.void&&b.s===sid&&+b.w===+w)t+=+b.v||0;
-  const m=M();for(const b of S.ben)if(!b.hide&&b.s===sid&&weekOfDate(b.at)===+w)t+=(+m.benBonus||0)+(b.feat?(+m.featBonus||0):0);return t}
+  const m=M(),st=sOf(sid);if(!st)return t;let n=0,f=0;
+  for(const b of S.ben)if(benCounts(b)&&b.s===sid&&b.g===st.g&&weekOfDate(b.at)===+w){n++;if(b.feat)f++}
+  return t+Math.min(n,+m.benMax||3)*(+m.benBonus||0)+f*(+m.featBonus||0)}
+function benCounts(b){if(b.hide)return false;return !M().benApprove||b.ok||b.feat}
+function benVisible(b){if(isStaff())return true;if(b.hide)return false;return benCounts(b)||b.by===Store.myUid()}
 const sWeek=(w,sid)=>r1(itemsSum(w,sid)+bonusSum(w,sid));
 const sTotal=(sid,ws)=>r1((ws||released()).reduce((a,w)=>a+sWeek(w,sid),0));
 const members=gid=>ST().filter(s=>s.g===gid);
 function auctionState(a){
-  const bs=S.bids.filter(b=>b.a===a.id).sort((x,y)=>x.at-y.at);let top=null;const valid=[];
-  for(const b of bs){const need=top?top.amt+(+a.mult||5):(+a.start||0);if(+b.amt>=need){top=b;valid.push(b)}}
+  const bs=S.bids.filter(b=>b.a===a.id&&+b.at<=+a.ends&&Number.isInteger(+b.amt)).sort((x,y)=>x.at-y.at);let top=null;const valid=[];
+  for(const b of bs){const need=top?top.amt+(+a.mult||5):(+a.start||0);if(+b.amt>=need&&+b.amt<=baseFuel(b.g)){top=b;valid.push(b)}}
   return {top,valid:valid.reverse(),ended:Date.now()>=+a.ends}}
+/* الوقود قبل حجز المزادات المفتوحة (لمنع المزايدة بوقود غير موجود) */
+let MEMO={};
+function baseFuel(gid){if(gid in (MEMO.bf||(MEMO.bf={})))return MEMO.bf[gid];const g=gOf(gid);if(!g)return MEMO.bf[gid]=-1;
+  const m=M(),mem=members(gid),pts=mem.reduce((a,s)=>a+sTotal(s.id),0),avgSize=(ST().length/Math.max(1,G().length))||1;
+  const earn=m.fuelMode==='avg'?(mem.length?pts/mem.length*avgSize:0):pts;let spent=0;for(const a of AUC())if(a.st==='done'&&a.win===gid)spent+=+a.price||0;
+  return MEMO.bf[gid]=Math.floor(earn*(+m.rate||1)+(+g.fb||0)-spent)}
+function resolveWinner(a,extra){const st=auctionState(a);for(const b of st.valid){if(baseFuel(b.g)-(extra[b.g]||0)>=+b.amt){extra[b.g]=(extra[b.g]||0)+(+b.amt);return b}}return null}
 function gStats(gid,ws){
   const g=gOf(gid)||{},m=M(),mem=members(gid);ws=ws||released();
   const pts=r1(mem.reduce((a,s)=>a+sTotal(s.id,ws),0));
@@ -620,6 +649,7 @@ const route=()=>{const h=location.hash.slice(1).split('/');return{p:h[0]||'galax
 const go=h=>{location.hash=h};
 addEventListener('hashchange',()=>{RENDER();scrollTo(0,0)});
 
+function rawSess(){try{const s=JSON.parse(localStorage.getItem('majrah-term-sess'));if(s&&s.g)return s}catch(e){}return MEM.sess||null}
 function sess(){let s=null;try{s=JSON.parse(localStorage.getItem('majrah-term-sess'))}catch(e){s=MEM.sess||null}if(!s&&MEM.sess)s=MEM.sess;return s&&gOf(s.g)?s:null}
 function setSess(v){try{if(v)localStorage.setItem('majrah-term-sess',JSON.stringify(v));else localStorage.removeItem('majrah-term-sess')}catch(e){MEM.sess=v}}
 
@@ -641,12 +671,14 @@ function nav(){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(b.dataset.go)}});
 
 RENDER=function(fromData){
+  MEMO={};
   codesWatch();
   const r=route();
   const keep=document.activeElement&&document.activeElement.closest('#view')&&document.activeElement.matches('input,textarea,select');
   if(fromData===true&&keep&&(r.p==='admin'||r.p==='lesson')){PENDING=true;return} /* لا نعيد الرسم والمستخدم يكتب */
   PENDING=false;nav();const v=$('#view');
   if(!S.ready){v.innerHTML='<div class="empty"><b>✦</b>جارٍ تحميل المجرة…</div>';return}
+  if(S.locked&&!isStaff()){v.innerHTML=gateHTML();return}
   if(false){v.innerHTML=`<div class="empty"><b>🌌</b>المجرة تتجهّز للترم الجديد…<br><span class="mu">أول ما تنضاف المجموعات بتظهر كواكبها هنا</span></div>`;return}
   const f={log:vLog,galaxy:vGalaxy,groups:vGroups,group:vGroup,station:vStation,board:vBoard,wall:vWall,lesson:vLesson,me:vMe,admin:vAdmin}[r.p]||vGalaxy;
   if(r.p==='admin'&&!isStaff()){go('galaxy');return}
@@ -655,6 +687,12 @@ RENDER=function(fromData){
   if(f.after)f.after(r);
 };
 let LASTKEY='';
+
+function gateHTML(){const m=M();
+  return `<div class="gate" style="margin-top:4vh"><div style="font-size:64px;line-height:1">🚀</div><h2>مجرّة ضياء · ${esc(m.name||'الترم')}</h2>
+  <p class="mu" style="margin:0">سباق المكوكات لرواد فضاء فريق ضياء. ادخل برمز مكوكك اللي أعطاك إياه المشرف.</p>
+  <div class="gpick">${G().map(g=>`<div class="chip" style="justify-content:center;padding:8px;border-color:${g.c};color:var(--ink)">${esc(g.e||'🚀')} ${esc(g.n)}</div>`).join('')}</div>
+  <button class="primary" data-act="login" style="padding:12px">🔑 دخول برمز المكوك</button></div>`}
 
 /* ---------- المجرة ---------- */
 function vGalaxy(){
@@ -804,22 +842,22 @@ let wallCat='';
 function vWall(){
   const L=LES().filter(l=>(!l.hide||isStaff())&&(!wallCat||l.cat===wallCat)).sort((a,b)=>b.at-a.at);
   const feat=S.ben.filter(b=>b.feat&&!b.hide).sort((a,b)=>b.at-a.at);
-  return `<div class="vh"><div><div class="k">الجدارية</div><h2>📌 سبورات الدروس</h2><div class="mu">اختر السبورة، اقرأ فوائد إخوانك، وشارك بفائدتك: لك ${AR(M().benBonus||1)} نقطة عن كل فائدة، و${AR(M().featBonus||3)} إذا اختيرت من المميزة ⭐</div></div></div>
+  return `<div class="vh"><div><div class="k">الجدارية</div><h2>📌 سبورات الدروس</h2><div class="mu">اختر السبورة، اقرأ فوائد إخوانك، وشارك بفائدتك: لك ${AR(M().benBonus||1)} نقطة عن كل فائدة (حتى ${AR(M().benMax||3)} في الأسبوع)، و${AR(M().featBonus||3)} إذا اختيرت من المميزة ⭐</div></div></div>
   <div class="tabs"><button data-wc="" aria-current="${!wallCat}">الكل</button>${WC().map(c=>`<button data-wc="${esc(c)}" aria-current="${wallCat===c}">${esc(c)}</button>`).join('')}</div>
-  ${L.length?`<div class="boards stag">${L.map(l=>{const n=S.ben.filter(b=>b.l===l.id&&!b.hide).length;return`<article class="board ${l.hide?'dim':''}" data-go="lesson/${l.id}" tabindex="0"><h4>${esc(l.t)}</h4><div class="row" style="justify-content:center"><span class="chip">${esc(l.cat||'')}</span><span class="chip">💬 ${AR(n)} فائدة</span>${l.hide?'<span class="chip">مخفية</span>':''}</div></article>`}).join('')}</div>`:'<div class="empty"><b>📌</b>ما فيه سبورات بعد</div>'}
+  ${L.length?`<div class="boards stag">${L.map(l=>{const n=S.ben.filter(b=>b.l===l.id&&benCounts(b)).length;return`<article class="board ${l.hide?'dim':''}" data-go="lesson/${l.id}" tabindex="0"><h4>${esc(l.t)}</h4><div class="row" style="justify-content:center"><span class="chip">${esc(l.cat||'')}</span><span class="chip">💬 ${AR(n)} فائدة</span>${l.hide?'<span class="chip">مخفية</span>':''}</div></article>`}).join('')}</div>`:'<div class="empty"><b>📌</b>ما فيه سبورات بعد</div>'}
   ${feat.length?`<h3 style="margin:26px 0 10px">⭐ الفوائد المميزة</h3><div class="grid2">${feat.slice(0,8).map(b=>benCard(b,1)).join('')}</div>`:''}`}
 function benCard(b,showL){const l=showL&&LES().find(x=>x.id===b.l),g=gOf(b.g);
-  return `<div class="ben ${b.feat?'ft':''} ${b.hide?'hd':''}"><p>${esc(b.txt)}</p><div class="row mu" style="font-size:12px"><span>✍️ ${esc(b.n||'')}</span>${g?`<span style="color:${g.c}">${esc(g.n)}</span>`:''}${l?`<span>· ${esc(l.t)}</span>`:''}${b.feat?'<span style="color:var(--gold)">⭐ مميزة +'+AR(M().featBonus||3)+'</span>':''}
-  ${isStaff()?`<span class="sp" style="flex:1"></span><button class="sm" data-feat="${b.id}">${b.feat?'إلغاء التمييز':'☆ تمييز'}</button><button class="sm" data-bhide="${b.id}">${b.hide?'إظهار':'إخفاء'}</button>`:''}</div></div>`}
+  return `<div class="ben ${b.feat?'ft':''} ${b.hide?'hd':''}"><p>${esc(b.txt)}</p><div class="row mu" style="font-size:12px"><span>✍️ ${esc(b.n||'')}</span>${g?`<span style="color:${g.c}">${esc(g.n)}</span>`:''}${l?`<span>· ${esc(l.t)}</span>`:''}${b.feat?'<span style="color:var(--gold)">⭐ مميزة +'+AR(M().featBonus||3)+'</span>':''}${M().benApprove&&!b.ok&&!b.feat&&!b.hide?'<span style="color:var(--orange)">⏳ بانتظار اعتماد المشرف</span>':''}
+  ${isStaff()?`<span class="sp" style="flex:1"></span>${M().benApprove&&!b.ok&&!b.feat?`<button class="sm teal" data-bok="${b.id}">✔ اعتماد</button>`:''}<button class="sm" data-feat="${b.id}">${b.feat?'إلغاء التمييز':'☆ تمييز'}</button><button class="sm" data-bhide="${b.id}">${b.hide?'إظهار':'إخفاء'}</button>`:''}</div></div>`}
 function vLesson(r){
   const l=LES().find(x=>x.id===r.a);if(!l)return'<div class="empty"><b>?</b>السبورة غير موجودة</div>';
-  const B=S.ben.filter(b=>b.l===l.id&&(!b.hide||isStaff())).sort((a,b)=>(b.feat||0)-(a.feat||0)||b.at-a.at),s=sess(),st=s&&s.sid&&sOf(s.sid);
+  const B=S.ben.filter(b=>b.l===l.id&&benVisible(b)).sort((a,b)=>(b.feat||0)-(a.feat||0)||b.at-a.at),s=sess(),st=s&&s.sid&&sOf(s.sid);
   return `<button class="ghost sm" data-go="wall">→ كل السبورات</button>
   <div class="board" style="cursor:default;margin:10px 0 18px;min-height:150px"><h4 style="font-size:28px">${esc(l.t)}</h4><span class="chip">${esc(l.cat||'')}</span></div>
   ${st?`<div class="card"><b>أضف فائدتك</b><textarea id="benT" maxlength="400" placeholder="اكتب الفائدة اللي استفدتها…" style="margin-top:8px"></textarea>
    <div class="row" style="margin-top:8px"><span class="mu" style="font-size:13px">تُنشر باسم: <b style="color:var(--ink)">${esc(st.n)}</b></span><span style="flex:1"></span><button class="primary" data-benadd="${l.id}">نشر الفائدة +${AR(M().benBonus||1)}</button></div></div>`
   :`<div class="card" style="text-align:center">${s?'اختر اسمك من صفحة «رحلتي» عشان تكتب فائدة':'ادخل بمجموعتك واختر اسمك عشان تكتب فائدة'} <button class="sm" data-act="${s?'pickname':'login'}">${s?'اختيار الاسم':'دخول'}</button></div>`}
-  <h3 style="margin:20px 0 10px">💬 الفوائد (${AR(B.filter(b=>!b.hide).length)})</h3>
+  <h3 style="margin:20px 0 10px">💬 الفوائد (${AR(B.filter(benCounts).length)})</h3>
   ${B.length?`<div style="display:flex;flex-direction:column;gap:10px">${B.map(b=>benCard(b)).join('')}</div>`:'<div class="empty"><b>✍️</b>ما فيه فوائد بعد… كن أول من يكتب</div>'}`}
 
 /* ---------- سجل المجرة ---------- */
@@ -895,16 +933,18 @@ function openLogin(){
   const d=$('#dlg');let pick=null;
   d.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h3>✦ دخول المجموعة</h3><p class="mu" style="margin:0 0 12px">اختر مجموعتك واكتب رمزها السري (من المشرف)</p>
   <div class="gpick">${G().map(g=>`<button type="button" data-pg="${g.id}" style="--c:${g.c}" aria-pressed="false"><b>${esc(g.e||'🪐')}</b>${esc(g.n)}</button>`).join('')}</div>
-  <div class="pin" style="margin-top:14px">${[0,1,2,3].map(i=>`<input inputmode="numeric" maxlength="1" aria-label="الخانة ${i+1}" data-pin="${i}">`).join('')}</div>
+  <input id="pinx" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="رمز المكوك" aria-label="رمز المكوك" style="margin-top:14px;text-align:center;font:700 28px SST,sans-serif;letter-spacing:8px;direction:ltr;padding:12px">
   <button class="primary" id="lgo" style="width:100%;margin-top:14px" disabled>دخول</button>
   <hr style="border-color:var(--line);margin:18px 0"><button class="ghost" id="stf" style="width:100%">🔐 دخول المشرف</button>`;
   d.showModal();
-  const pins=$$('[data-pin]',d),code=()=>pins.map(p=>p.value).join(''),chk=()=>{$('#lgo',d).disabled=!(pick&&code().length===4)};
-  $$('[data-pg]',d).forEach(b=>b.onclick=()=>{pick=b.dataset.pg;$$('[data-pg]',d).forEach(x=>x.setAttribute('aria-pressed',x===b));pins[0].focus();chk()});
-  pins.forEach((p,i)=>{p.oninput=()=>{p.value=p.value.replace(/[^\d٠-٩]/g,'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).slice(-1);if(p.value&&pins[i+1])pins[i+1].focus();chk()};p.onkeydown=e=>{if(e.key==='Backspace'&&!p.value&&pins[i-1])pins[i-1].focus();if(e.key==='Enter')$('#lgo',d).click()}});
-  $('#lgo',d).onclick=async()=>{const b=$('#lgo',d);b.disabled=true;b.textContent='جارٍ التحقق…';
+  const px=$('#pinx',d),code=()=>px.value,chk=()=>{$('#lgo',d).disabled=!(pick&&/^\d{4,6}$/.test(code()))};
+  $$('[data-pg]',d).forEach(b=>b.onclick=()=>{pick=b.dataset.pg;$$('[data-pg]',d).forEach(x=>x.setAttribute('aria-pressed',x===b));px.focus();chk()});
+  px.oninput=()=>{px.value=px.value.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').slice(0,6);chk()};px.onkeydown=e=>{if(e.key==='Enter'&&!$('#lgo',d).disabled)$('#lgo',d).click()};
+  let fails=0;
+  $('#lgo',d).onclick=async()=>{const b=$('#lgo',d);if(fails>=5){toast('محاولات كثيرة، انتظر دقيقة',1);return}b.disabled=true;b.textContent='جارٍ التحقق…';
     try{const k=await codeHash(pick,code());const ok=await Store.groupLogin(pick,DEMO?code():k);
-      if(ok){setSess({g:pick});d.close();toast('أهلًا بك في '+gOf(pick).n+' ✦');go('me')}else{toast('الرمز غير صحيح، تأكد منه من المشرف',1);pins.forEach(p=>p.value='');pins[0].focus()}}
+      if(ok){setSess({g:pick});d.close();toast('أهلًا بك في '+gOf(pick).n+' ✦');Store.resub();go('me')}
+      else{fails++;if(fails>=5)setTimeout(()=>fails=0,60000);toast('الرمز غير صحيح، تأكد منه من المشرف',1);px.value='';px.focus()}}
     catch(e){toast('تعذّر الدخول: تحقق من الإنترنت',1)}b.textContent='دخول';chk()};
   $('#stf',d).onclick=()=>openStaff();
 }
@@ -1032,15 +1072,16 @@ window.after_rep=()=>{const g=$('#rG');if(!g)return;g.onchange=()=>{repG=g.value
 function repCSV(k){const ws=repRange(),list=ST().filter(x=>!repG||x.g===repG),A=attItems();let rows;
   if(k==='att')rows=[['الطالب','المكوك','حضور الحلقة (أيام)','من',...A.flatMap(i=>[i.n+' حضور',i.n+' متأخر',i.n+' بعذر',i.n+' غياب'])]].concat(list.map(x=>{const r=studentRep(x.id,ws);return[x.n,(gOf(x.g)||{}).n||'',r.hdN?r.hd:'',r.hdMax,...r.A.flatMap(a=>[a.c.full,a.c.late,a.c.exc,a.c.abs])]}));
   else rows=[['الطالب','المكوك','حضور الحلقة','الأوجه المطلوبة','الأوجه المنجزة','نسبة الإنجاز','النقاط']].concat(list.map(x=>{const r=studentRep(x.id,ws);return[x.n,(gOf(x.g)||{}).n||'',r.hdN?r.hd:'',r.fr||'',r.fr?r.fd:'',r.pct==null?'':Math.round(r.pct),r.pts]}));
-  const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=(k==='att'?'تقرير-الحضور':'تقرير-الإنجاز')+'-'+wLabel(ws[0]).split(' (')[0]+'.csv';a.click()}
+  const csv='﻿'+rows.map(r=>r.map(csvC).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=(k==='att'?'تقرير-الحضور':'تقرير-الإنجاز')+'-'+wLabel(ws[0]).split(' (')[0]+'.csv';a.click()}
 function repPrint(all){const out=$('#repOut');if(!out)return;let html=out.innerHTML;
   if(all){const ws=repRange();html=ST().filter(x=>!repG||x.g===repG).map(x=>repCard(x,ws)).join('<div class="pb"></div>')}
   const box=document.createElement('div');box.id='printBox';box.innerHTML=html;document.body.appendChild(box);document.body.classList.add('printing');
   setTimeout(()=>{try{window.print()}catch(e){}setTimeout(()=>{document.body.classList.remove('printing');box.remove()},500)},100)}
 
+function csvC(c){let v=String(c??'');if(typeof c==='string'&&/^[=+\-@\t\r]/.test(v)&&isNaN(+v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
 function exportCSV(){const W=weeks(),it=items();const rows=[['الطالب','المجموعة','الأسبوع',...it.map(i=>i.n),'البونص','المجموع']];
   ST().forEach(s=>W.forEach(w=>{const x=wScore(w.n,s.id);if(!Object.keys(x).length&&!bonusSum(w.n,s.id))return;rows.push([s.n,(gOf(s.g)||{}).n||'',w.n,...it.map(i=>x[i.k]??''),bonusSum(w.n,s.id),sWeek(w.n,s.id)])}));
-  const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='درجات-المجرة.csv';a.click()}
+  const csv='﻿'+rows.map(r=>r.map(csvC).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='درجات-المجرة.csv';a.click()}
 
 /* --- تسجيل الدرجات --- */
 function aScores(){
@@ -1085,13 +1126,13 @@ window.after_bonus=()=>{const k=$('#bK');if(!k)return;const T=M().bonus||[];k.on
 
 /* --- المجموعات والرموز --- */
 function aGroups(){
-  return `<p class="note">لكل مجموعة رمز سري من ٤ أرقام خاص بها، يدخل به طلابها فقط. أنت (المدير) تشوف كل الرموز هنا، والطلاب ما يقدرون يقرؤونها. اضغط 🎲 لرمز عشوائي، ثم «حفظ المجموعة».</p><div class="row" style="margin-bottom:12px"><button class="sm" id="rndAll">🎲 رموز عشوائية لكل المجموعات بدون رمز</button></div>
+  return `<p class="note">لكل مكوك رمز سري من ٦ أرقام خاص به. إذا انكشف رمز، غيّره: كل الأجهزة اللي دخلت بالرمز القديم تنطرد تلقائيًا. يدخل به طلابه فقط. أنت (المدير) تشوف كل الرموز هنا، والطلاب ما يقدرون يقرؤونها. اضغط 🎲 لرمز عشوائي، ثم «حفظ المجموعة».</p><div class="row" style="margin-bottom:12px"><button class="sm" id="rndAll">🎲 رموز عشوائية للمكوكات بدون رمز أو برمز قصير</button></div>
   <div style="display:flex;flex-direction:column;gap:12px">${G().map(g=>{const x=gStats(g.id);return`<div class="card" style="border-color:color-mix(in srgb,${g.c} 45%,var(--line))">
-   <div class="row"><span style="font-size:26px">${esc(g.e||'🪐')}</span><b style="flex:1;font-size:17px">${esc(g.n)}</b><span class="chip" style="${g.code?'':'color:var(--orange);border-color:var(--orange)'}">${g.code?'🔑 الرمز: <b class="tn" style="color:var(--ink);letter-spacing:2px" data-code-show>'+(S.codes&&S.codes[g.id]?AR(S.codes[g.id]):'محفوظ')+'</b>':'⚠️ بدون رمز'}</span><span class="chip">⭐ ${fmt(x.win)} · ⛽ ${fmt(x.avail)}</span></div>
+   <div class="row"><span style="font-size:26px">${esc(g.e||'🪐')}</span><b style="flex:1;font-size:17px">${esc(g.n)}</b><span class="chip" style="${g.code?'':'color:var(--orange);border-color:var(--orange)'}">${g.code?'🔑 الرمز: <b class="tn" style="color:var(--ink);letter-spacing:2px" data-code-show>'+(S.codes&&S.codes[g.id]?AR(S.codes[g.id]):'محفوظ')+'</b>'+(S.codes&&S.codes[g.id]&&String(S.codes[g.id]).length<6?' <span style="color:var(--orange)">· رمز قديم قصير، غيّره</span>':''):'⚠️ بدون رمز'}</span><span class="chip">⭐ ${fmt(x.win)} · ⛽ ${fmt(x.avail)}</span></div>
    <div class="frm"><label>الاسم<input data-gf="n" data-g="${g.id}" value="${esc(g.n)}" maxlength="40"></label><label>المشرف (يظهر للطلاب)<input data-gf="sup" data-g="${g.id}" value="${esc(g.sup||'')}" maxlength="40"></label>
    <label>الشعار<select data-gf="e" data-g="${g.id}">${EMOJI.map(e=>`<option ${g.e===e?'selected':''}>${e}</option>`).join('')}</select></label><label>اللون<input type="color" data-gf="c" data-g="${g.id}" value="${g.c||'#4FB3AE'}" style="height:40px;padding:2px"></label>
    <label>وقود إضافي ⛽<input type="number" data-gf="fb" data-g="${g.id}" value="${+g.fb||0}"></label><label>تعديل المسافة (${UNIT})<input type="number" data-gf="sz" data-g="${g.id}" value="${+g.sz||0}"></label>
-   <label>رمز جديد (٤ أرقام)<span class="row" style="flex-wrap:nowrap"><input inputmode="numeric" maxlength="4" pattern="\\d{4}" data-code="${g.id}" placeholder="مثال: ٤٧٢٨"><button type="button" class="sm" data-rnd="${g.id}" title="رمز عشوائي">🎲</button></span></label>
+   <label>رمز جديد (٦ أرقام)<span class="row" style="flex-wrap:nowrap"><input inputmode="numeric" maxlength="6" pattern="\\d{6}" data-code="${g.id}" placeholder="مثال: ٤٨٢٩١٧"><button type="button" class="sm" data-rnd="${g.id}" title="رمز عشوائي">🎲</button></span></label>
    <label>حسابات المشرفين (ترصد درجات هذه المجموعة)<select multiple data-sups="${g.id}" size="3">${(S.admins||[]).filter(a=>a.uid!==OWNER).map(a=>`<option value="${a.uid}" ${(g.sups||[]).includes(a.uid)?'selected':''}>${esc(a.n||a.uid.slice(0,6))}</option>`).join('')||'<option disabled>حمّل قائمة المشرفين بالزر تحت</option>'}</select></label></div>
    <div class="row"><button class="teal sm" data-gsave="${g.id}">حفظ المجموعة</button><button class="danger sm" data-gdel="${g.id}">حذف المجموعة</button></div></div>`}).join('')||'<div class="empty"><b>🪐</b>ما فيه مجموعات بعد</div>'}</div>
   <div class="card" style="margin-top:14px"><b>مجموعة جديدة</b><div class="row" style="margin-top:8px"><input id="ngN" placeholder="اسم المكوك (مثال: مكوك العطاء)" style="flex:1"><input id="ngS" placeholder="المشرف" style="flex:1"><button class="primary" id="ngAdd">إضافة</button></div><p class="note">الحد الأعلى ١٢ مجموعة.</p>
@@ -1102,12 +1143,12 @@ window.after_groups=()=>{
     $$(`[data-g="${id}"]`).forEach(e=>{const f=e.dataset.gf;g[f]=(f==='fb'||f==='sz')?(+e.value||0):e.value.trim()});
     const sel=$(`[data-sups="${id}"]`);if(sel&&S.admins)g.sups=[...sel.selectedOptions].map(o=>o.value);
     const c=$(`[data-code="${id}"]`).value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
-    if(c&&!/^\d{4}$/.test(c))return toast('الرمز لازم يكون ٤ أرقام',1);
+    if(c&&!/^\d{6}$/.test(c))return toast('الرمز لازم يكون ٦ أرقام',1);
     try{if(c){await Store.setSecret(id,DEMO?c:await codeHash(id,c));await Store.saveCode(id,c);g.code=1}await Store.put('groups',{list:L});document.activeElement.blur();toast('✔ حُفظت '+g.n+(c?' والرمز الجديد':''))}catch(e){toast('تعذّر الحفظ: '+(e.code||e.message),1)}});
   $$('[data-gdel]').forEach(b=>b.onclick=async()=>{const g=gOf(b.dataset.gdel);if(members(g.id).length)return toast('انقل طلاب المجموعة أو احذفهم أولًا',1);if(!confirm('حذف «'+g.n+'»؟'))return;await Store.put('groups',{list:G().filter(x=>x.id!==g.id)});toast('حُذفت المجموعة')});
-  const rnd=()=>{let c;do{c=String(Math.floor(1000+Math.random()*9000))}while(Object.values(S.codes||{}).includes(c));return c};
+  const rnd=()=>{let c;do{const a=new Uint32Array(1);crypto.getRandomValues(a);c=String(100000+a[0]%900000)}while(Object.values(S.codes||{}).includes(c));return c};
   $$('[data-rnd]').forEach(b=>b.onclick=()=>{$(`[data-code="${b.dataset.rnd}"]`).value=rnd()});
-  $('#rndAll').onclick=async()=>{const L=G().map(g=>Object.assign({},g));let n=0;for(const g of L){if(g.code)continue;const c=rnd();await Store.setSecret(g.id,DEMO?c:await codeHash(g.id,c));await Store.saveCode(g.id,c);(S.codes=S.codes||{})[g.id]=c;g.code=1;n++}
+  $('#rndAll').onclick=async()=>{const L=G().map(g=>Object.assign({},g));let n=0;for(const g of L){if(g.code&&!(S.codes&&S.codes[g.id]&&String(S.codes[g.id]).length<6))continue;const c=rnd();await Store.setSecret(g.id,DEMO?c:await codeHash(g.id,c));await Store.saveCode(g.id,c);(S.codes=S.codes||{})[g.id]=c;g.code=1;n++}
     if(n){await Store.put('groups',{list:L});toast('🔑 انضبط '+AR(n)+' رمز جديد')}else toast('كل المجموعات عندها رموز')};
   $('#ngAdd').onclick=async()=>{const n=$('#ngN').value.trim();if(!n)return toast('اكتب اسم المجموعة',1);if(G().length>=12)return toast('الحد الأعلى ١٢ مجموعة',1);const i=G().length;
     await Store.put('groups',{list:G().concat([{id:'g'+uid(),n,sup:$('#ngS').value.trim(),c:COLORS[i%12],e:EMOJI[i%12],fb:0,sz:0}])});$('#ngN').value='';toast('✔ أُضيفت '+n+' · لا تنسَ تضبط رمزها')};
@@ -1156,7 +1197,7 @@ window.after_auc=()=>{
   $('#aAdd').onclick=async()=>{const e=new Date($('#aE').value).getTime();if(!e||e<Date.now())return toast('وقت الانتهاء لازم يكون بعد الآن',1);
     await save(AUC().concat([{id:'a'+uid(),type:t.value,item:$('#aI').value,start:+$('#aS').value||0,mult:Math.max(1,+$('#aM').value||5),ends:e,st:'open',at:Date.now()}]));toast('✔ أُضيف المزاد')};
   const upd=(id,f)=>save(AUC().map(a=>a.id===id?Object.assign({},a,f(a)):a));
-  $$('[data-aend]').forEach(b=>b.onclick=async()=>{const a=AUC().find(x=>x.id===b.dataset.aend),st=auctionState(a);await upd(a.id,()=>st.top?{st:'done',win:st.top.g,price:st.top.amt,ends:Math.min(+a.ends,Date.now())}:{st:'void'});toast(st.top?'🏆 فازت '+gOf(st.top.g).n:'انتهى بدون مزايدات')});
+  $$('[data-aend]').forEach(b=>b.onclick=async()=>{const a=AUC().find(x=>x.id===b.dataset.aend),w=resolveWinner(a,{});await upd(a.id,()=>w?{st:'done',win:w.g,price:+w.amt,ends:Math.min(+a.ends,Date.now())}:{st:'void',ends:Math.min(+a.ends,Date.now())});toast(w?'🏆 فازت '+gOf(w.g).n:'انتهى بدون مزايدة صالحة')});
   $$('[data-aext]').forEach(b=>b.onclick=()=>upd(b.dataset.aext,a=>({ends:Math.max(+a.ends,Date.now())+36e5})));
   $$('[data-areopen]').forEach(b=>b.onclick=()=>upd(b.dataset.areopen,()=>({st:'open',win:null,price:null,ends:Date.now()+36e5})));
   $$('[data-avoid]').forEach(b=>b.onclick=()=>{if(confirm('إلغاء المزاد بلا فائز؟'))upd(b.dataset.avoid,()=>({st:'void'}))});
@@ -1165,7 +1206,7 @@ window.after_auc=()=>{
 /* اعتماد تلقائي للمزادات المنتهية من جهاز أي مدير */
 let autoBusy=false;
 async function autoResolve(){if(!isAdmin()||autoBusy)return;const due=AUC().filter(a=>a.st==='open'&&Date.now()>=+a.ends);if(!due.length)return;autoBusy=true;
-  try{await Store.put('auctions',{list:AUC().map(a=>{if(!due.includes(a))return a;const st=auctionState(a);return Object.assign({},a,st.top?{st:'done',win:st.top.g,price:st.top.amt}:{st:'void'})})})}catch(e){}autoBusy=false}
+  const extra={};try{await Store.put('auctions',{list:AUC().map(a=>{if(!due.includes(a))return a;const w=resolveWinner(a,extra);return Object.assign({},a,w?{st:'done',win:w.g,price:+w.amt}:{st:'void'})})})}catch(e){}autoBusy=false}
 
 /* --- الجدارية (إدارة) --- */
 function aWall(){
@@ -1204,6 +1245,7 @@ function aSet(){const m=M();
   return `<div class="card"><b>الترم</b><div class="frm"><label>اسم الترم<input id="sN" value="${esc(m.name)}" maxlength="40"></label><label>بداية الأسبوع الأول (الأحد)<input id="sD" type="date" value="${esc(m.start)}"></label>
   <label>عدد الأسابيع<input id="sW" type="number" min="1" max="30" value="${+m.weeks||16}"></label><label>الوقود لكل نقطة ⛽<input id="sR" type="number" min="0" step="0.1" value="${+m.rate||1}"></label>
   <label>حساب الوقود<select id="sF"><option value="sum" ${m.fuelMode!=='avg'?'selected':''}>مجموع نقاط الأعضاء</option><option value="avg" ${m.fuelMode==='avg'?'selected':''}>متوسط الطالب (عادل للمجموعات الصغيرة)</option></select></label>
+  <label>أقصى فوائد تنحسب للطالب أسبوعيًا<input id="sBM" type="number" min="0" max="20" value="${+m.benMax||3}"></label><label class="ck"><input type="checkbox" id="sBA" ${m.benApprove?'checked':''}> الفائدة ما تنحسب إلا بعد اعتماد المشرف</label>
   <label>بونص كتابة فائدة<input id="sB1" type="number" min="0" step="0.5" value="${+m.benBonus||0}"></label><label>بونص الفائدة المميزة<input id="sB2" type="number" min="0" step="0.5" value="${+m.featBonus||0}"></label></div>
   <button class="teal" id="sSave">حفظ</button></div>
   <div class="card" style="margin-top:12px"><b>بنود النقاط الأسبوعية</b><p class="note">بند بخيارات: اكتب كل خيار «القيمة | الاسم» في سطر. بند رقمي: اكتب الحد الأعلى فقط. الدرجة الكاملة الحالية: ${AR(weekMax())} في الأسبوع.</p>
@@ -1218,7 +1260,7 @@ function aSet(){const m=M();
   ${HALL().length?`<div class="row" style="margin-top:10px">${HALL().map(h=>`<span class="chip">${esc(h.t)} · ${esc(h.y||'')} <button class="sm ghost" data-hdel="${h.id}">✕</button></span>`).join('')}</div>`:''}</div>
   <div class="card" style="margin-top:12px"><b>💾 النسخ الاحتياطي</b><p class="note">ينزّل كل بيانات الترم (بدون الرموز السرية) في ملف تحفظه عندك.</p><button id="sBak">⬇ تنزيل نسخة كاملة</button>${DEMO?' <button class="danger" id="sDemo">تفريغ البيانات التجريبية</button>':''}</div>`}
 window.after_set=()=>{const s=$('#sSave');if(!s)return;
-  s.onclick=async()=>{await Store.merge('meta',{name:$('#sN').value.trim()||'الترم',start:$('#sD').value,weeks:Math.max(1,Math.min(30,+$('#sW').value||16)),rate:+$('#sR').value||0,fuelMode:$('#sF').value,benBonus:+$('#sB1').value||0,featBonus:+$('#sB2').value||0});document.activeElement.blur();toast('✔ حُفظت إعدادات الترم')};
+  s.onclick=async()=>{await Store.merge('meta',{name:$('#sN').value.trim()||'الترم',start:$('#sD').value,weeks:Math.max(1,Math.min(30,+$('#sW').value||16)),rate:+$('#sR').value||0,fuelMode:$('#sF').value,benBonus:+$('#sB1').value||0,featBonus:+$('#sB2').value||0,benMax:Math.max(0,Math.min(20,+$('#sBM').value||0)),benApprove:$('#sBA').checked});document.activeElement.blur();toast('✔ حُفظت إعدادات الترم')};
   $('#sItems').onclick=async()=>{const cats=JSON.parse(JSON.stringify(M().cats||[]));let bad='';
     cats.forEach((c,ci)=>{c.n=$(`[data-cn="${ci}"]`).value.trim()||c.n;c.items.forEach((i,ii)=>{const k=ci+'.'+ii;i.n=$(`[data-in="${k}"]`).value.trim()||i.n;
       if(i.opts){const o=$(`[data-io="${k}"]`).value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]!=='').map(x=>[+x[0],x[1]||x[0]]);if(!o.length||o.some(x=>isNaN(x[0])))bad=i.n;else i.opts=o}
@@ -1271,7 +1313,7 @@ document.addEventListener('click',async e=>{
   const t=e.target.closest('button,[data-act]');if(!t)return;const d=t.dataset;
   if(t.hasAttribute('data-close'))$('#dlg').close();
   if(d.act==='login')openLogin();
-  if(d.act==='logout-g'){setSess(null);$('#dlg').open&&$('#dlg').close();toast('خرجت من المجموعة');go('galaxy');RENDER()}
+  if(d.act==='logout-g'){setSess(null);Store.resub();$('#dlg').open&&$('#dlg').close();toast('خرجت من المجموعة');go('galaxy');RENDER()}
   if(d.act==='pickname'){const s=sess();if(s){setSess({g:s.g});go('me');RENDER()}else openLogin()}
   if(d.act==='csv')exportCSV();
   if(d.rt){repTab=d.rt;RENDER()}
@@ -1289,8 +1331,9 @@ document.addEventListener('click',async e=>{
   if(d.stg){stG=d.stg;RENDER()}
   if(d.benadd){const s=sess(),st=s&&s.sid&&sOf(s.sid),txt=($('#benT')||{}).value.trim();if(!st)return;if(txt.length<5)return toast('اكتب فائدة أوضح',1);
     const today=S.ben.filter(b=>b.s===st.id&&Date.now()-b.at<864e5).length;if(today>=10)return toast('وصلت حد الفوائد اليوم، شكرًا لحماسك 🌟',1);
-    try{await Store.addBen({l:d.benadd,s:st.id,g:st.g,n:st.n,txt:txt.slice(0,400),at:Date.now()});$('#benT').value='';toast('✍️ نُشرت فائدتك +'+AR(M().benBonus||1))}catch(err){toast('تعذّر النشر: سجّل دخول مجموعتك من جديد',1)}}
+    try{await Store.addBen({l:d.benadd,s:st.id,g:st.g,n:String(st.n).slice(0,60),txt:txt.slice(0,400),at:Date.now()});$('#benT').value='';toast(M().benApprove?'✍️ وصلت فائدتك، وتنحسب بعد اعتماد المشرف':'✍️ نُشرت فائدتك +'+AR(M().benBonus||1))}catch(err){toast('تعذّر النشر: سجّل دخول مجموعتك من جديد',1)}}
   if(d.feat&&isStaff()){const b=S.ben.find(x=>x.id===d.feat);await Store.updBen(b.id,{feat:b.feat?0:1});toast(b.feat?'أُلغي التمييز':'⭐ صارت فائدة مميزة +'+AR(M().featBonus||3))}
+  if(d.bok&&isStaff()){await Store.updBen(d.bok,{ok:1});toast('✔ اعتُمدت الفائدة')}
   if(d.bhide&&isStaff()){const b=S.ben.find(x=>x.id===d.bhide);await Store.updBen(b.id,{hide:b.hide?0:1})}
   if(d.bvoid&&isStaff()){await Store.put('bonus',{list:BON().map(b=>b.id===d.bvoid?Object.assign({},b,{void:b.void?0:1}):b)});toast('✔ تم')}
 });
