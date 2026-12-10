@@ -878,7 +878,8 @@ brandInit();
 const MEM={};const S={raw:{},bids:[],ben:[],ready:false,staff:null,sess:null,admins:null,ok:true,locked:false};
 let RESUB=()=>{};
 let RENDER=()=>{};
-const emit=(()=>{let t;return()=>{MEMO={};clearTimeout(t);t=setTimeout(()=>RENDER(true),40)}})();
+let MCACHE={src:undefined,v:null};
+const emit=(()=>{let t;return()=>{MEMO={};MCACHE.v=null;clearTimeout(t);t=setTimeout(()=>RENDER(true),40)}})();
 let PENDING=false;
 function setSync(ok,msg){S.ok=ok;const e=$('#sync');e.textContent=msg;e.className=ok?'':'bad'}
 
@@ -989,7 +990,11 @@ function demoStore(fallback){
 /* =====================================================================
    الحسابات
    ===================================================================== */
-const M=()=>Object.assign(seed().meta,S.raw.meta||{});
+const M=()=>{const src=S.raw.meta;if(MCACHE.src===src&&MCACHE.v)return Object.assign({},MCACHE.v);const m=Object.assign(seed().meta,src||{});
+  if(Array.isArray(m.cats))m.cats=m.cats.map(c=>Object.assign({},c,{items:(c.items||[]).map(i=>Array.isArray(i.opts)?Object.assign({},i,{opts:i.opts.map(o=>Array.isArray(o)?o:[+o.v,String(o.l)])}):i)}));
+  MCACHE={src,v:m};return Object.assign({},m)};
+/* Firestore لا يقبل مصفوفة داخل مصفوفة: نخزّن الخيارات ككائنات {v,l} */
+const catsForStore=cats=>cats.map(c=>Object.assign({},c,{items:(c.items||[]).map(i=>Array.isArray(i.opts)?Object.assign({},i,{opts:i.opts.map(o=>({v:+o[0],l:String(o[1])}))}):i)}));
 const DEF_GROUPS=['مكوك العطاء','مكوك الرضا','مكوك الإحسان','مكوك الوفاء','مكوك الهمّة','مكوك الضياء'].map((n,j)=>({id:'g'+(j+1),n,sup:'',c:COLORS[j],e:EMOJI[j],fb:0,sz:0,def:1}));
 const safeC=c=>/^#[0-9a-f]{6}$/i.test(String(c||''))?c:'#4FB3AE';
 const G=()=>((S.raw.groups&&Array.isArray(S.raw.groups.list))?S.raw.groups.list:DEF_GROUPS).map(g=>g.c===safeC(g.c)?g:Object.assign({},g,{c:safeC(g.c)}));
@@ -2205,7 +2210,7 @@ window.after_set=()=>{const s=$('#sSave');if(!s)return;
     cats.forEach((c,ci)=>{c.n=$(`[data-cn="${ci}"]`).value.trim()||c.n;c.items.forEach((i,ii)=>{const k=ci+'.'+ii;i.n=$(`[data-in="${k}"]`).value.trim()||i.n;
       if(i.opts){const o=$(`[data-io="${k}"]`).value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]!=='').map(x=>[+x[0],x[1]||x[0]]);if(!o.length||o.some(x=>isNaN(x[0])))bad=i.n;else i.opts=o}
       else{i.max=Math.max(0,+$(`[data-im="${k}"]`).value||0);if($(`[data-ix="${k}"]`).checked)i.src='excel';else delete i.src}})});
-    if(bad)return toast('خيارات «'+bad+'» غير صحيحة',1);await Store.merge('meta',{cats:null});await Store.merge('meta',{cats});document.activeElement.blur();toast('✔ حُفظت البنود')};
+    if(bad)return toast('خيارات «'+bad+'» غير صحيحة',1);try{await Store.merge('meta',{cats:catsForStore(cats)});document.activeElement.blur();toast('✔ حُفظت البنود')}catch(e){toast('تعذّر الحفظ: '+(e.code||e.message),1)}};
   $('#sBonS').onclick=async()=>{const old=M().bonus||[];const L=$('#sBon').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]).map((x,i)=>{const o=old.find(b=>b.n===x[0]);return{k:o?o.k:'k'+uid(),n:x[0],max:Math.max(.5,+x[1]||5),neg:/خصم/.test(x[2]||'')?1:0}});
     await Store.merge('meta',{bonus:null});await Store.merge('meta',{bonus:L});document.activeElement.blur();toast('✔ حُفظت بنود البونص')};
   $('#hSave').onclick=async()=>{const R2=ranked(),champ=R2[0]&&R2[0].win>0?R2[0].g.n:(R2[0]?R2[0].g.n:'');const stars=studentsRanked().filter(x=>x.t>0).slice(0,3).map(x=>x.s.n+' ('+(x.g?x.g.n:'')+')');
@@ -2259,7 +2264,7 @@ function parentSnap(st){const g=gOf(st.g)||{},ws=released().filter(w=>w<=curWeek
    att:A.map(i=>({k:i.k,n:i.n})),tr:TR.map(i=>({k:i.k,n:i.n,max:itemMax(i)})),
    weeks:ws.map(w=>{const x=wScore(w,st.id),h=halWeek(w,st.id);return{w,has:Object.keys(x).length?1:0,p:sWeek(w,st.id),a:Object.fromEntries(A.map(i=>[i.k,statusOf(i,x[i.k])||'none'])),hd:h.days,pct:h.pct==null?null:Math.round(h.pct),tr:Object.fromEntries(TR.map(i=>[i.k,x[i.k]===undefined?null:+x[i.k]]))}}),
    hd:[rep.hdN?r1(rep.hd):null,rep.hdMax],pct:rep.pct==null?null:Math.round(rep.pct),streak:streakOf(st.id),
-   badges:badges(st.id).map(b=>[b[0],b[1],b[3]?1:0]),
+   badges:badges(st.id).map(b=>({e:b[0],n:b[1],on:b[3]?1:0})),
    bonus:BON().filter(b=>b.s===st.id&&!b.void).sort((a,b)=>b.at-a.at).slice(0,20).map(b=>({n:((M().bonus||[]).find(x=>x.k===b.k)||{n:b.k}).n,v:+b.v,w:+b.w,note:b.note||''}))}}
 let parBusy=false;
 async function publishParents(gid){if(!isAdmin()||parBusy)return;if(M().hide)return toast('النقاط مخفية الآن (وضع التشويق). أعلنها أول ثم حدّث تقارير الأهالي',1);
@@ -2301,7 +2306,7 @@ function vParent(t){
   ${ws.slice().reverse().map(w=>`<tr><td>${AR(w.w)}</td>${(d.att||[]).map(a=>{const s=(w.a||{})[a.k]||'none';return`<td><span class="stt ${s}" title="${SN[s]}">${SI[s]}</span></td>`}).join('')}<td class="tn">${w.hd==null?'—':fmt(w.hd)+' / '+AR(HAL_DAYS)}</td><td class="tn">${w.pct==null?'—':AR(w.pct)+'٪'}</td></tr>`).join('')||`<tr><td colspan="9" class="mu">ما فيه أسابيع مرصودة بعد</td></tr>`}</tbody></table></div>
   <div class="mu" style="font-size:12px;margin-top:6px">✅ حضور كامل · ⏰ متأخر · 📝 غياب بعذر · ❌ غياب بدون عذر</div>
   ${tr.length?`<h3>🧭 المسارات التطويرية</h3><div class="card">${tr.map(t=>`<div class="trk"><span>${esc(t.n)}</span><div class="bar" style="--c:${c}"><i style="width:${t.c?t.s/t.mx*100:0}%"></i></div><b class="tn">${t.c?AR(Math.round(t.s/t.mx*100))+'٪':'—'}</b></div>`).join('')}</div>`:''}
-  <h3>🎖 الأوسمة</h3><div class="badges">${(d.badges||[]).map(b=>`<div class="${b[2]?'on':''}"><b>${b[0]}</b><strong>${esc(b[1])}</strong></div>`).join('')}</div>
+  <h3>🎖 الأوسمة</h3><div class="badges">${(d.badges||[]).map(b=>{const e=Array.isArray(b)?b[0]:b.e,n=Array.isArray(b)?b[1]:b.n,on=Array.isArray(b)?b[2]:b.on;return`<div class="${on?'on':''}"><b>${e}</b><strong>${esc(n)}</strong></div>`}).join('')}</div>
   ${(d.bonus||[]).length?`<h3>⭐ البونص والملاحظات</h3><div class="card">${d.bonus.map(b=>`<div class="row" style="justify-content:space-between;font-size:14px;padding:4px 0"><span>${esc(b.n)}${b.note?' · <span class="mu">'+esc(b.note)+'</span>':''} <span class="mu" style="font-size:12px">(الأسبوع ${AR(b.w)})</span></span><b class="tn ${b.v<0?'miss':'got'}">${b.v>0?'+':''}${fmt(b.v)}</b></div>`).join('')}</div>`:''}
   <div class="par-note">🤝 نشكر لكم متابعتكم ودعمكم لابنكم، ونسأل الله أن يجعله من حملة كتابه.<br><span class="mu" style="font-size:13px">لجنة التحفيزية والمتابعة · فريق ضياء</span></div>
   <div class="row noprint" style="justify-content:center;margin-top:14px"><button onclick="window.print()">🖨 طباعة / حفظ PDF</button></div></div>`}
