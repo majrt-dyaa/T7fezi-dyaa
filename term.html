@@ -930,6 +930,47 @@ table td,table th{border-color:var(--line)!important}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style id="p2">
+/* المرحلة الثانية: تجربة الجوال */
+.mestrip{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:var(--r-l,16px);color:var(--ink);text-decoration:none}
+.mestrip:active{transform:scale(.99)}
+.mestrip .msav{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#0B1129;font:700 18px Plex,sans-serif}
+.mestrip .msi{flex:1;min-width:0;max-width:520px}@media (min-width:761px){.mestrip .mss{margin-inline-start:auto}}.mestrip .msi b{font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mestrip .msrk{font-weight:400;font-size:13px;color:var(--sand)}
+.mestrip .msi small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.mestrip .msbar{height:6px;border-radius:3px;background:var(--sunk);margin-top:6px;overflow:hidden}.mestrip .msbar i{display:block;height:100%;background:var(--teal);border-radius:3px}
+.mestrip .mss{display:flex;gap:4px}.mestrip .mss div{text-align:center;min-width:52px}.mestrip .mss b{display:block;font:700 18px Plex,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}.mestrip .mss small{font-size:11px;color:var(--mute)}
+.mestrip .msgo{font-size:22px;color:var(--mute)}
+.mrace{display:none}
+#more{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}#more button{min-height:56px;display:flex;align-items:center;gap:10px;justify-content:flex-start}#more button b{display:inline-flex;width:22px;height:22px}#more button b svg{width:22px;height:22px}
+.gfxq{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.gfxq b{display:block}.gfxq small{color:var(--mute);font-size:12px}
+.seg{display:flex;gap:6px;margin-top:8px}.seg button{flex:1;min-height:44px}.seg button[aria-checked=true]{background:var(--teal);color:#0B1129;border-color:var(--teal)}
+.stx{position:fixed;z-index:9999;pointer-events:none;animation:stxu 2s var(--ease,ease-out) forwards;opacity:0}.stx svg{width:100%;height:100%;display:block}
+@keyframes stxu{0%{opacity:0;transform:translate(0,0) scale(.4) rotate(0)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(45deg)}}
+#splash.quick{transition:opacity .5s}
+/* بقايا التوهج والتدرجات القديمة */
+.badges div.on,.ben.ft,.band.summit,.cosmic,.tz-orb{background-image:none!important;box-shadow:none!important}
+.badges div.on{background:var(--surface2)!important;border-color:var(--gold)!important}
+.ben.ft{background:var(--surface2)!important}
+.tl .ev::before{box-shadow:none!important}
+.cfx{display:none!important}
+@media (max-width:760px){
+  .mestrip{flex-wrap:wrap}.mestrip .msi{flex-basis:calc(100% - 60px)}.mestrip .mss{flex-basis:100%;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px}
+  .mc .tele{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.mc .tele::-webkit-scrollbar{display:none}
+  .mc .tele div{flex:0 0 42%;scroll-snap-align:start;padding:10px 14px!important}.mc .tele b{font-size:22px!important}.mc .tele em{font-size:11px}
+  .mrace{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+  .mrace a{display:grid;grid-template-columns:22px 24px minmax(0,1fr) 34% auto;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border-radius:10px;color:var(--ink);text-decoration:none;background:var(--sunk)}
+  .mrace a.mine{outline:1px solid var(--c)}.mrace .n{color:var(--mute);font-variant-numeric:tabular-nums}.mrace .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+  .mrace .b{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}.mrace .b i{display:block;height:100%;background:var(--c);border-radius:3px}
+  .mrace .v{font:700 13px Plex,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;min-width:44px;text-align:end}
+  .mc .col:last-child .pn:first-child{display:none} /* الرادار: القائمة تغني عنه في الجوال */
+  button,.btn,select,input:not([type=checkbox]):not([type=radio]){min-height:44px}
+  button.sm{min-height:40px}
+  .note,.mu,small{font-size:max(12px,1em)}
+  body{font-size:16px}
+}
+@media (max-width:360px){#botnav span{font-size:10px;white-space:nowrap}.mestrip .mss div{min-width:44px}.mestrip .mss b{font-size:16px}.mc .tele div{flex-basis:56%}}
+</style>
 </head>
 <body>
 <div id="aur" aria-hidden="true"><i></i><i></i><i></i></div><canvas id="sky" aria-hidden="true"></canvas>
@@ -1336,7 +1377,9 @@ function sky(cv,dense){const x=cv.getContext('2d');let st=[],w,h,met=null;
   const rs=()=>{const d=Math.min(2,devicePixelRatio||1);w=cv.width=innerWidth*d;h=cv.height=innerHeight*d;st=Array.from({length:dense?260:150},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4*d+.2,t:Math.random()*6}))};
   rs();addEventListener('resize',rs);
   const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  (function f(t){x.clearRect(0,0,w,h);
+  let lt=-1e9;(function f(t){if(document.hidden||t-lt<50){if(!red)requestAnimationFrame(f);return}lt=t;
+    if(document.getElementById('gal')&&GFX.Q()>0&&!dense){x.clearRect(0,0,w,h);return} /* المجرة الثلاثية شغالة: لا داعي لرسم ثانٍ */
+    x.clearRect(0,0,w,h);
     for(const s of st){x.globalAlpha=.35+.65*Math.abs(Math.sin(t/1400+s.t));x.fillStyle='#fff';x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()}x.globalAlpha=1;
     if(!met&&Math.random()<.004)met={x:Math.random()*w,y:Math.random()*h*.5,l:0};
     if(met){met.l+=1;const k=met.l*w/90,gx=met.x-k,gy=met.y+k*.45,g2=x.createLinearGradient(gx,gy,gx+120,gy-54);g2.addColorStop(0,'#fff');g2.addColorStop(1,'#fff0');x.strokeStyle=g2;x.lineWidth=2;x.beginPath();x.moveTo(gx,gy);x.lineTo(gx+120,gy-54);x.stroke();if(met.l>70)met=null}
@@ -1458,8 +1501,11 @@ function overtake(){if(!canSee())return;const R=ranked();if(!R[0]||R[0].win<=0)r
 /* عدّاد الأرقام عند دخول الصفحة */
 function countUp(root){if(RED())return;$$('[data-n]',root).forEach(el=>{const to=+el.dataset.n;if(!to)return;const t0=performance.now(),d=900;
   (function f(t){const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1)requestAnimationFrame(f);else el.textContent=fmt(to)})(t0)})}
-function confetti(){if(RED())return;const C=['#ffd27d','#5fd0c4','#ff8a5c','#b79ce0','#fff','#8BC48A'];for(let i=0;i<90;i++){const d=document.createElement('i');d.className='cfx';
-  d.style.cssText=`left:${Math.random()*100}vw;background:${C[i%C.length]};--dx:${(Math.random()-.5)*200}px;--r:${Math.random()*900}deg;animation-duration:${2+Math.random()*1.8}s;animation-delay:${Math.random()*.4}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),4500)}}
+/* احتفال هادئ: نجوم رباعية تصعد وتخبو بألوان الهوية */
+function confetti(){if(RED())return;const C=['#F2C46D','#E9C08A','#8FD6CF','#F3EEDF'],n=innerWidth<600?22:34;
+  for(let i=0;i<n;i++){const d=document.createElement('i');d.className='stx';const sz=8+Math.random()*14;
+    d.style.cssText=`left:${8+Math.random()*84}vw;bottom:${-4+Math.random()*30}vh;width:${sz}px;height:${sz}px;color:${C[i%C.length]};--dy:${-(18+Math.random()*34)}vh;--dx:${(Math.random()-.5)*60}px;animation-duration:${1.8+Math.random()*1.4}s;animation-delay:${Math.random()*.6}s`;
+    d.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 0C11 7 13 9 20 10C13 11 11 13 10 20C9 13 7 11 0 10C7 9 9 7 10 0Z"/></svg>';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
 
 /* ===================== حدث الأسبوع الكوني (للتشويق فقط) ===================== */
 const EVP=[
@@ -1668,7 +1714,8 @@ const GFX=(()=>{
     // الرسم
     let raf=0,t0=performance.now(),lastF=0;
     function project(VP,p){const v=M4.tx(VP,[p[0],p[1],p[2],1]);if(v[3]<=.05)return null;return{x:(v[0]/v[3]*.5+.5)*W,y:(1-(v[1]/v[3]*.5+.5))*H,w:v[3]}}
-    function frame(now){raf=requestAnimationFrame(frame);if(!el.isConnected||document.hidden){return}
+    let onScr=true;try{new IntersectionObserver(e=>{onScr=e[0].isIntersecting}).observe(el)}catch(e){}
+    function frame(now){raf=requestAnimationFrame(frame);if(!el.isConnected||document.hidden||(!onScr&&!camTo&&!rev)){return}
       if(now-lastF<(Q===2?16:33))return;lastF=now;const t=(now-t0)/1000;
       // حركة الكاميرا والمكوكات
       if(camTo){const k=Math.min(1,(now-camTo.t0)/camTo.ms),e=ease(k),f=camTo.from,o=camTo.to;cam.tgt=V3.lerp(f.tgt,o.tgt,e);cam.dist=f.dist+(o.dist-f.dist)*e;cam.yaw=f.yaw+(o.yaw-f.yaw)*e;cam.pit=f.pit+(o.pit-f.pit)*e;if(k>=1)camTo=null}
@@ -1731,6 +1778,19 @@ const GFX=(()=>{
 })();
 
 /* ---------- غرفة التحكم ---------- */
+/* شريط «أنا»: أهم معلومات الطالب أول ما يفتح */
+function meStrip(){const s=sess();if(!s)return'';const g=gOf(s.g);if(!g)return'';const R=ranked(),gr=R.findIndex(x=>x.id===g.id)+1,see=canSee();
+  const st=s.sid&&sOf(s.sid);
+  if(!st)return`<a class="mestrip" href="#me" style="--c:${g.c}"><span class="msav">${esc(g.e||ini(g.n))}</span><div class="msi"><b>${esc(g.n)}</b><small>اختر اسمك عشان تشوف نقاطك ورتبتك</small></div><span class="msgo">‹</span></a>`;
+  const tot=sTotal(st.id),r=rankOf(tot),nx=RANKS().find(x=>x[0]>tot),pc=nx?Math.max(0,Math.min(100,(tot-r[0])/Math.max(1,nx[0]-r[0])*100)):100,rk=rkOf(studentsRanked(),st.id),fl=streakOf(st.id).n;
+  return`<a class="mestrip" href="#me" style="--c:${g.c}" aria-label="رحلتي: ${esc(st.n)}">
+   <span class="msav">${esc(ini(st.n))}</span>
+   <div class="msi"><b>${esc(st.n.split(' ')[0])} <span class="msrk">${r[2]} ${r[1]}</span></b>
+    ${see?`<div class="msbar"><i style="width:${pc}%"></i></div><small>${nx?`باقي ${fmt(r1(nx[0]-tot))} نقطة على «${nx[1]}»`:'وصلت أعلى رتبة'}</small>`:'<small>النقاط مخفية الآن · تنتظر الإعلان</small>'}</div>
+   <div class="mss"><div><b>${see?fmt(tot):'؟'}</b><small>نقطة</small></div><div><b>${see?'#'+AR(rk):'؟'}</b><small>ترتيبك</small></div><div><b>${see&&gr?'#'+AR(gr):'؟'}</b><small>مكوكك</small></div>${fl>=2?`<div><b>🔥${AR(fl)}</b><small>شعلة</small></div>`:''}</div></a>`}
+/* قائمة السباق المختصرة للجوال (تحت الخريطة) */
+function mobRace(R){if(!canSee()||!R.length)return'';const top=Math.max(1,...R.map(x=>x.win)),s=sess();
+  return`<section class="mrace" aria-label="ترتيب المكوكات">${R.map((x,i)=>`<a href="#group/${x.id}" class="${s&&s.g===x.id?'mine':''}" style="--c:${x.g.c}"><span class="n">${AR(i+1)}</span><span class="e">${esc(x.g.e||'')}</span><span class="t">${esc(x.g.n.replace(/^مكوك\s+/,''))}</span><span class="b"><i style="width:${Math.max(3,x.win/top*100)}%"></i></span><span class="v">${fmt(x.win)}</span></a>`).join('')}</section>`}
 const pnl=(code,title,body,cls='')=>`<section class="pn ${cls}"><div class="ph"><i></i>${title}<code>${code}</code></div>${body}</section>`;
 const idle=t=>`<div class="idle"><i></i>${t}</div>`;
 function weekEndAt(){const s=new Date(M().start+'T00:00:00');s.setDate(s.getDate()+7*curWeek());return +s}
@@ -1775,6 +1835,7 @@ function vGalaxy(){
    <div class="sv"><small>نهاية الأسبوع بعد</small><b data-cd="${wcd}">${tLeft(wcd-Date.now())}</b></div>
    <div class="sv hm"><small>الأنظمة</small><b><span class="lamp ${S.ok?'':'off'}"></span> ${S.ok?'تعمل':'تنبيه'}</b></div>
    <button class="bigb" data-act="big" title="عرض على الشاشة الكبيرة">🖥 الشاشة الكبيرة</button></div>
+  ${meStrip()}
   <div class="tick" aria-label="آخر الأخبار"><div class="tl">أخبار الليلة</div><div class="tw2"><div class="ti" style="--tkd:${Math.max(30,tk.length*9)}s">${tkh}${tkh}</div></div></div>
   ${hiddenNote()}
   <div class="tele">
@@ -1792,7 +1853,7 @@ function vGalaxy(){
     ${!AUCON()?'':pnl('STN-03','🛰️ محطة الفضاء',aucs.length?aucs.map(a=>{const it=shopItem(a.type,a.item),st=auctionState(a),g=st.top&&gOf(st.top.g);
       return `<div class="am" data-go="station" style="cursor:pointer"><span class="ic">${it.e}</span><div><b>${esc(it.n)}</b><div class="mu" style="font-size:11px">${g?`<span style="color:${g.c}">${esc(g.n)}</span> · ${AR(st.top.amt)} ⛽`:'بانتظار أول مزايدة'}</div></div><span class="cd" data-cd="${a.ends}">${tLeft(+a.ends-Date.now())}</span></div>`}).join(''):idle('المحطة هادئة… لا مزادات'))}
    </div>
-   <div class="col mid">${pnl('MAIN-00',useMap?'🪐 خريطة الفضاء · بث حيّ':'🏁 شاشة السباق الرئيسية'+(GFX.Q()?' <button class="sm" data-act="mapview" style="margin-inline-start:8px">🪐 خريطة الفضاء</button>':''),useMap?'<div id="smapSlot" class="smslot"></div>':orbitHTML(R),'scr')}</div>
+   <div class="col mid">${pnl('MAIN-00',useMap?'🪐 خريطة الفضاء · بث حيّ':'🏁 شاشة السباق الرئيسية'+(GFX.Q()?' <button class="sm" data-act="mapview" style="margin-inline-start:8px">🪐 خريطة الفضاء</button>':''),useMap?'<div id="smapSlot" class="smslot"></div>':orbitHTML(R),'scr')}${mobRace(R)}</div>
    <div class="col">
     ${pnl('RDR-04','📡 رادار المكوكات',radarHTML(R)+(started&&see?`<div class="ldr"><span style="font-size:26px">👑</span><div><b style="color:${lead.g.c}">${esc(lead.g.n)}</b><small>${fmt(lead.win)} ${UNIT} · ${stageOf(lead.win)}</small></div></div>`:''))}
     ${pnl('STAR-05','🌟 نجوم '+wLabel(lw).split(' (')[0],see&&W3.length?W3.map((x,i)=>`<div class="row2"><span class="nm"><b>${['🥇','🥈','🥉'][i]}</b><span class="av" style="--c:${x.g?x.g.c:'#888'};width:24px;height:24px;font-size:11px">${esc(ini(x.s.n))}</span>${esc(x.s.n)}${s&&s.sid===x.s.id?' <span class="chip">أنت</span>':''}</span><b>${fmt(x.t)}</b></div>`).join(''):idle(see?'بانتظار أول رصد':'مخفي حتى الإعلان'))}
@@ -2473,7 +2534,10 @@ window.after_set=()=>{const s=$('#sSave');if(!s)return;
   $('#hSave').onclick=async()=>{const R2=ranked(),champ=R2[0]&&R2[0].win>0?R2[0].g.n:(R2[0]?R2[0].g.n:'');const stars=studentsRanked().filter(x=>x.t>0).slice(0,3).map(x=>x.s.n+' ('+(x.g?x.g.n:'')+')');
     await Store.put('hall',{list:HALL().concat([{id:'h'+uid(),t:M().name||'الترم',y:$('#hY').value.trim(),note:$('#hN').value.trim(),champ,stars,at:Date.now()}])});toast('🏛 دخل أبطال الترم قاعة المشاهير')};
   $$('[data-hdel]').forEach(b=>b.onclick=async()=>{await Store.put('hall',{list:HALL().filter(h=>h.id!==b.dataset.hdel)});toast('حُذف من القاعة')});
-  $('#sBak').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({term:S.raw,bids:S.bids,ben:S.ben,at:Date.now()},null,1)],{type:'application/json'}));a.download='نسخة-المجرة-الترم-'+dISO(new Date())+'.json';a.click()};
+  $('#sBak').onclick=async()=>{const name='majarra-term-backup-'+dISO(new Date())+'.json',txt=JSON.stringify({term:S.raw,bids:S.bids,ben:S.ben,at:Date.now()},null,1);
+    /* الجوال (آيفون خاصة): التنزيل المباشر ما يشتغل، فنفتح قائمة المشاركة ومنها «حفظ في الملفات» */
+    try{const f=new File([txt],name,{type:'application/json'});if(/iP(hone|ad|od)|Android/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});toast('✔ اختر «حفظ في الملفات»');return}}catch(e){if(e&&e.name==='AbortError')return}
+    const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('✔ نزل الملف في التنزيلات')};
   const dm=$('#sDemo');if(dm)dm.onclick=()=>{Store.reset()}};
 
 /* =====================================================================
@@ -2675,7 +2739,9 @@ document.addEventListener('click',async e=>{
   if(d.act==='rcsv')repCSV(d.k);
   if(d.act==='rprint')repPrint(false);
   if(d.act==='rprintall')repPrint(true);
-  if(d.act==='more'){const D=$('#dlg');D.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h3>كل الصفحات</h3><div id="more" style="margin-top:12px">${MORE.map(p=>`<button data-go="${p.k}" data-close><b>${p.e}</b>${p.n}</button>`).join('')}</div>`;D.showModal()}
+  if(d.act==='more'){const D=$('#dlg');D.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h3>كل الصفحات</h3><div id="more" style="margin-top:12px">${MORE.map(p=>`<button data-go="${p.k}" data-close><b>${ICON[p.k]||p.e}</b>${p.n}</button>`).join('')}</div>
+   <div class="gfxq"><b>الرسوم</b><small>الخفيف أنسب للجوالات القديمة ويوفّر البطارية</small><div class="seg" role="radiogroup" aria-label="جودة الرسوم">${[[2,'كاملة'],[1,'خفيفة'],[0,'بدون']].map(([q,n])=>`<button role="radio" aria-checked="${GFX.Q()===q}" data-gq="${q}">${n}</button>`).join('')}</div></div>`;D.showModal()}
+  if(d.gq!==undefined){const q=+d.gq;if(q!==GFX.Q()){toast('جاري التحديث…');setTimeout(()=>GFX.setQ(q),300)}}
   if(d.sid){const s=sess();setSess({g:s.g,sid:d.sid});toast('أهلًا '+sOf(d.sid).n.split(' ')[0]+' ✦');RENDER()}
   if(d.af!==undefined){aucFilter=d.af;RENDER()}
   if(d.at!==undefined){aucType=d.at;RENDER()}
@@ -2721,6 +2787,11 @@ function constellation(sp){const cv=$('.sp-const',sp),lg=$('.sp-title .lg',sp);i
 (function(){const sp=$('#splash');let seen=false;try{seen=sessionStorage.getItem('majrah-launch')}catch(e){}
   if(seen||/^#p\//.test(location.hash)||matchMedia('(prefers-reduced-motion:reduce)').matches){sp.remove();return}
   const T=[];const at=(ms,f)=>T.push(setTimeout(f,ms));
+  let full=false;try{full=localStorage.getItem('majrah-launch-full')}catch(e){}
+  if(full){ /* زيارة متكررة: لمحة قصيرة بالشعار فقط */
+    sp.classList.add('quick','ttl','lgshow');const offQ=()=>{T.forEach(clearTimeout);sp.classList.add('off');setTimeout(()=>sp.remove(),600);try{sessionStorage.setItem('majrah-launch',1)}catch(e){}};
+    $('.sp-skip',sp).onclick=offQ;sp.onclick=offQ;at(1300,offQ);return}
+  try{localStorage.setItem('majrah-launch-full',1)}catch(e){}
   const off=()=>{T.forEach(clearTimeout);sp.classList.add('off');setTimeout(()=>sp.remove(),900);try{sessionStorage.setItem('majrah-launch',1)}catch(e){}};
   $('.sp-skip',sp).onclick=off;
   const n=$('#spN'),tk=v=>{n.textContent=v;n.classList.remove('tick');void n.offsetWidth;n.classList.add('tick')};
