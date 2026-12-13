@@ -1358,7 +1358,7 @@ function rescueGroupsAt(w){const r=RSW()['w'+w];return r?r.g||[]:rescueGroups(w)
 const rescueV=(gid,ws)=>ws.reduce((a,w)=>{if(w>curWeek())return a;const r=RSW()['w'+w];if(r)return a+((r.ok||[]).includes(gid)?Math.max(0,+r.km||0):0);
   return a+(rescueGroups(w).includes(gid)&&rescueOk(gid,w)?Math.max(0,+(M().rescueKm??10)):0)},0);
 /* المدير يثبّت نتيجة كل أسبوع انتهى: مين كان في المهمة، مين نجح، وكم الجائزة */
-function rescueFreeze(){const rec=RSW(),add={};for(const w of released())if(w<curWeek()&&!rec['w'+w]){const g=rescueGroups(w);add['w'+w]={g,ok:g.filter(id=>rescueOk(id,w)),km:Math.max(0,+(M().rescueKm??10))}}
+function rescueFreeze(){const rec=RSW(),add={};const n=+M().weeks||16,over=termOver();for(const w of released())if((w<curWeek()||(w===n&&over))&&!rec['w'+w]){const g=rescueGroups(w);add['w'+w]={g,ok:g.filter(id=>rescueOk(id,w)),km:Math.max(0,+(M().rescueKm??10))}}
   if(Object.keys(add).length)Store.merge('meta',{rsw:add}).catch(()=>{})}
 function rescueHTML(){if(!RESCUE_ON()||!canSee())return'';const w=curWeek(),s=sess(),all=rescueGroups(w),gs=isStaff()?all:all.filter(id=>s&&s.g===id);if(!gs.length)return'';
   return`<section class="rescue" aria-label="مهمة خاصة للمكوك"><b>🛟 ${isStaff()?'مهمة الإنقاذ (تظهر لكل مكوك لأعضائه فقط)':'مهمة خاصة لمكوككم'} · ${wLabel(w).split(' (')[0]}</b><small>إذا حضرتوا كلكم الحلقة كاملة هالأسبوع، يكسب مكوككم +${AR(+(M().rescueKm??10))} كم دفعة إضافية</small>
