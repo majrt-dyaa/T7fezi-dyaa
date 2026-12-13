@@ -491,7 +491,7 @@ body.big header,body.big #botnav,body.big #sync{display:none!important}body.big{
 .mc .tick .ti{display:inline-flex;height:100%;align-items:center;white-space:nowrap;animation:tk var(--tkd,60s) linear infinite}
 .mc .tick .ti span{padding:0 22px;font-size:14px;color:#e8f7ff;border-inline-end:1px solid #5ff0ff22}
 .mc .tick .ti span b{color:#ffd27d}
-.mc .tick:hover .ti{animation-play-state:paused}
+.mc .tick .tw2:hover .ti{animation-play-state:paused}
 @keyframes tk{from{transform:translateX(0)}to{transform:translateX(50%)}}
 /* القياسات */
 .mc .tele{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:10px}
@@ -541,7 +541,7 @@ body.big header,body.big #botnav,body.big #sync{display:none!important}body.big{
 .mc .ldr b{font-size:15px}.mc .ldr small{display:block;font-size:12px;color:#cfe3f0}
 @media (max-width:1180px){.mc .con{grid-template-columns:1fr 1fr}.mc .con .mid{grid-column:1/-1;order:-1}.mc .tele{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:680px){.mc .con{grid-template-columns:minmax(0,1fr)}.mc .tele{grid-template-columns:repeat(2,1fr)}.mc .tele div:last-child{grid-column:1/-1}.mc .sv.hm,.mc .bigb{display:none}.mc .sbar .ttl b{font-size:15px}.mc .tick{height:38px}.mc .tick .ti span{font-size:13px}.mc .tele b{font-size:22px}}
-@media (prefers-reduced-motion:reduce){.mc .tick .ti,.mc .scan::after,.radar .sweep,.mc .pn,.mc .live i,.mc .ph i{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.mc .tick:not(.play) .ti,.mc .scan::after,.radar .sweep,.mc .pn,.mc .live i,.mc .ph i{animation:none!important}}
 /* ===================== v3: الرصد السريع ===================== */
 .qr-top{position:sticky;top:64px;z-index:5;margin:-4px -4px 10px;padding:8px 4px;background:linear-gradient(#16294af2,#16294ad9);backdrop-filter:blur(10px);border-radius:14px}
 .qr-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.qr-chips::-webkit-scrollbar{display:none}
@@ -1003,12 +1003,12 @@ table td,table th{border-color:var(--line)!important}
 .msn-ed{display:flex;flex-direction:column;gap:6px;margin:8px 0}
 
 /* ===== صقل المراجعة: الوصول، الأخبار، الأولويات، الخريطة، الحالات الفارغة ===== */
-.vh2{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.vh2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .vh h2:focus,#view h2:focus,#view h1:focus{outline:none}.vh h2:focus-visible{outline:2px solid var(--teal);outline-offset:6px;border-radius:6px}
 .mc .tick{padding-inline-end:0}.mc .tick .tkp{flex:none;width:44px;height:100%;min-height:0;padding:0;border:0;border-inline-start:1px solid var(--line);border-radius:0;background:none;color:var(--mute);display:grid;place-items:center}
 .mc .tick .tkp svg{width:16px;height:16px}.mc .tick .tkp:hover{color:var(--ink)}
-.mc .tick:focus-within .ti{animation-play-state:paused}
-.mc .tick.paused .ti{animation:none!important;transform:none!important}.mc .tick.paused .dup{display:none}
+.mc .tick .tw2:focus-within .ti{animation-play-state:paused}
+.mc .tick.paused .ti{animation:none;transform:none}.mc .tick.paused .dup{display:none}
 .mc .tick.paused .tw2{overflow-x:auto;scroll-snap-type:x proximity;mask-image:none;-webkit-mask-image:none;scrollbar-width:thin}.mc .tick.paused .ti span{scroll-snap-align:start}
 .mc .tick .tw2:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 .mc.stu{display:flex;flex-direction:column}.mc.stu>.sbar{order:0}.mc.stu>.mestrip{order:1}.mc.stu>.nstep{order:2}.mc.stu>.con{order:3;margin-top:12px}.mc.stu>.tick{order:4}.mc.stu>.lock{order:5}.mc.stu>.tele{order:6}.mc.stu>.tdots{order:7}
@@ -1019,11 +1019,11 @@ table td,table th{border-color:var(--line)!important}
 .sm-ui{gap:6px}.sm-ui .smb{width:40px;height:40px;display:grid;place-items:center;color:var(--ink)}.sm-ui .smb svg{width:18px;height:18px}.sm-ui .smb>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .sm-ui .sm-x{display:none}.sm-ui.open .sm-x{display:flex;flex-direction:column;gap:6px;position:absolute;top:calc(100% + 6px);inset-inline-start:0;padding:6px;border-radius:12px;background:#0B1129f2;border:1px solid var(--line2)}
 .sm-ui.open .sm-x .smb{width:auto;display:flex;gap:8px;padding:0 12px;white-space:nowrap;justify-content:flex-start}.sm-ui.open .sm-x .smb>span{position:static;width:auto;height:auto;clip:auto;font-size:14px}
-.sm-ui .smb-more[aria-expanded=true]{background:var(--surface2)!important;border-color:var(--teal)!important}
+.sm-ui .smb-more[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--teal)}
 .empty p{max-width:46ch;margin:6px auto 14px;line-height:1.8;color:var(--mute)}.card.fresh{margin-top:12px}.card.fresh p{margin:6px 0 10px;color:var(--mute);line-height:1.8}
 dialog .how{margin-top:12px}dialog .how b{display:block;color:var(--sand);font-size:14px;margin-bottom:4px}dialog .how ul{list-style:none;margin:0;padding:0}dialog .how li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}dialog .how li .tn{color:var(--gold);white-space:nowrap}
 @media (max-width:760px){
-  .mc .tele div{flex:0 0 40%!important}
+  .mc .tele div{flex:0 0 40%}
   .mc .tele{mask-image:linear-gradient(to left,#000 85%,transparent);-webkit-mask-image:linear-gradient(to left,#000 85%,transparent)}
   .mc .tele.end{mask-image:none;-webkit-mask-image:none}
   .tdots{display:flex;justify-content:center;gap:6px;margin-top:8px}.tdots i{width:6px;height:6px;border-radius:50%;background:var(--line2)}.tdots i.on{background:var(--teal);width:16px;border-radius:3px}
@@ -1031,11 +1031,11 @@ dialog .how{margin-top:12px}dialog .how b{display:block;color:var(--sand);font-s
   .sm-ui.open .sm-x{top:auto;bottom:calc(100% + 6px);inset-inline-start:auto;inset-inline-end:0}
   .vh h2{font-size:clamp(26px,7vw,32px)}
 }
-@media (max-width:360px){.mc .tele div{flex-basis:52%!important}#botnav span{font-size:11px}}
-@media (prefers-reduced-motion:reduce){.stx{animation:none!important;display:none}}
-fieldset{min-width:0;max-width:100%}fieldset legend{max-width:100%}fieldset legend input{width:min(100%,260px)!important}fieldset input,fieldset select,.frm input{max-width:100%;min-width:0}
+@media (max-width:360px){.mc .tele div{flex-basis:52%}#botnav span{font-size:11px}}
+@media (prefers-reduced-motion:reduce){.stx{animation:none;display:none}}
+fieldset{min-width:0;max-width:100%}fieldset legend{max-width:100%}fieldset legend input{width:min(100%,260px)}fieldset input,fieldset select,.frm input{max-width:100%;min-width:0}
 .adm .side{scrollbar-width:none}
-.empty .ghost,.card.fresh .ghost,.mestrip.guest .ghost{border:1px solid var(--line2)!important;color:var(--ink)!important}
+.empty .ghost,.card.fresh .ghost,.mestrip.guest .ghost{border:1px solid var(--line2);color:var(--ink)}
 #botnav button{white-space:nowrap;line-height:1.3}
 @media (max-width:360px){#botnav button{font-size:11px;padding-inline:0}}
 @media (max-width:760px){.mc.stu .sbar .mclogo,.mc.stu .sbar .live{display:none}.mc.stu .sbar{padding-block:10px}}
@@ -1952,7 +1952,7 @@ function vGalaxy(){
    <div class="sv hm"><small>الأنظمة</small><b><span class="lamp ${S.ok?'':'off'}"></span> ${S.ok?'تعمل':'تنبيه'}</b></div>
    <button class="bigb" data-act="big" title="عرض على الشاشة الكبيرة">🖥 الشاشة الكبيرة</button></div>
   ${meStrip()}${(()=>{const st=s&&s.sid&&sOf(s.sid);return st&&canSee()&&!isStaff()?nextStepHTML(st):''})()}
-  <div class="tick ${tkPaused()?'paused':''}" role="region" aria-label="أخبار الليلة"><div class="tl">أخبار الليلة</div><div class="tw2" tabindex="0" aria-label="الأخبار، اسحب أو استخدم الأسهم للتنقل"><div class="ti" style="--tkd:${Math.max(30,tk.length*9)}s">${tkh}<span class="dup" aria-hidden="true">${tkh}</span></div></div><button type="button" class="tkp" data-act="tkp" aria-pressed="${tkPaused()}" aria-label="${tkPaused()?'تشغيل الأخبار':'إيقاف الأخبار'}" title="${tkPaused()?'تشغيل':'إيقاف'}">${tkPaused()?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>'}</button></div>
+  <div class="tick ${tkPaused()?'paused':'play'}" role="region" aria-label="أخبار الليلة"><div class="tl">أخبار الليلة</div><div class="tw2" tabindex="0" aria-label="الأخبار، اسحب أو استخدم الأسهم للتنقل"><div class="ti" style="--tkd:${Math.max(30,tk.length*9)}s">${tkh}<span class="dup" aria-hidden="true">${tkh}</span></div></div><button type="button" class="tkp" data-act="tkp" aria-pressed="${tkPaused()}" aria-label="${tkPaused()?'تشغيل الأخبار':'إيقاف الأخبار'}" title="${tkPaused()?'تشغيل':'إيقاف'}">${tkPaused()?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>'}</button></div>
   ${hiddenNote()}
   <div class="tele" tabindex="0" role="group" aria-label="إحصائيات الفريق، اسحب للمزيد">
    <div><small>📊 إجمالي نقاط الفريق</small><b ${see?`data-n="${tot}"`:''}>${see?fmt(tot):'؟'}</b><em>كل الأسابيع المعتمدة</em></div>
@@ -2011,7 +2011,10 @@ function starsHTML(lite){
    <div class="card"><div class="mu" style="font-size:13px">🔥 شعلة الحلقة · أسابيع متتالية بحضور كامل</div>${FL.length?`<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${FL.map(x=>`<div class="nm" style="justify-content:space-between;padding:8px 10px;border-radius:12px;background:#ff7a2a12"><span class="nm"><span class="av" style="--c:${x.g?x.g.c:'#888'}">${esc(ini(x.s.n))}</span>${esc(x.s.n)}</span>${flame(x.s.id)}</div>`).join('')}</div>`:'<p class="mu" style="font-size:13px;margin:10px 0 0">احضر الحلقة كاملة أسبوعين ورا بعض وتشتعل شعلتك 🔥</p>'}</div></div>`}
 
 function lastW(){const cw=curWeek(),R2=released().filter(w=>w<=cw);return [...R2].reverse().find(w=>ST().some(x=>Object.keys(wScore(w,x.id)).length))||R2[R2.length-1]||1}
-const tkPaused=()=>LS.get('majrah-tk-paused')===1||matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* الأخبار: تفضيل يدوي ('on' | 'off') يغلب. بدون تفضيل: تتوقف لمن فعّل «تقليل الحركة» وتتحرك لغيره */
+const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const tkPref=()=>{const v=LS.get('majrah-tk');return v==='on'||v==='off'?v:null};
+const tkPaused=()=>{const p=tkPref();return p?p==='off':RM()};
 function hiddenNote(){return M().hide?`<div class="lock">🔒 النقاط مخفية حتى الإعلان${isStaff()?' (أنت ترى كل شيء لأنك مشرف)':''}</div>`:''}
 
 /* ---------- المجموعات ---------- */
@@ -2721,7 +2724,7 @@ function aSet(){const m=M();
   <label class="ck wide"><input type="checkbox" id="sAuc" ${m.auc?'checked':''}> 🛰️ تفعيل محطة الفضاء (المزادات والوقود)</label><label>بونص الكتابة في لقاء المسار<input id="sTB" type="text" inputmode="decimal" dir="ltr" min="0" step="0.5" value="${trBonus()}"></label><label>بونص كتابة فائدة<input id="sB1" type="text" inputmode="decimal" dir="ltr" min="0" step="0.5" value="${+m.benBonus||0}"></label><label>بونص الفائدة المميزة<input id="sB2" type="text" inputmode="decimal" dir="ltr" min="0" step="0.5" value="${+m.featBonus||0}"></label></div>
   <button class="teal" id="sSave">حفظ</button></div>
   <div class="card" style="margin-top:12px"><b>بنود النقاط الأسبوعية</b><p class="note">بند بخيارات: اكتب كل خيار «القيمة | الاسم» في سطر. بند رقمي: اكتب الحد الأعلى فقط. الدرجة الكاملة الحالية: ${AR(weekMax())} في الأسبوع.</p>
-  ${(m.cats||[]).map((c,ci)=>`<fieldset style="border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:10px"><legend><input data-cn="${ci}" aria-label="اسم الفئة" value="${esc(c.n)}" style="width:auto"></legend>
+  ${(m.cats||[]).map((c,ci)=>`<fieldset style="border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:10px"><legend><input data-cn="${ci}" aria-label="اسم الفئة" value="${esc(c.n)}"></legend>
    ${(c.items||[]).map((i,ii)=>`<div class="frm" style="margin:6px 0"><label>اسم البند<input data-in="${ci}.${ii}" value="${esc(i.n)}"></label>${i.opts?`<label class="wide">الخيارات<textarea data-io="${ci}.${ii}" style="min-height:70px">${esc(i.opts.map(o=>o[0]+' | '+o[1]).join('\n'))}</textarea></label>`:`<label>الحد الأعلى<input type="text" inputmode="decimal" dir="ltr" min="0" data-im="${ci}.${ii}" value="${+i.max||0}"></label><label class="ck"><input type="checkbox" data-ix="${ci}.${ii}" ${i.src==='excel'?'checked':''}> من Excel</label>`}</div>`).join('')}</fieldset>`).join('')}
   <button class="teal" id="sItems">حفظ البنود</button></div>
   <div class="card" style="margin-top:12px"><b>بنود البونص والخصم</b><p class="note">كل بند في سطر: «الاسم | الحد الأعلى» وأضف «| خصم» لبنود الخصم.</p>
@@ -2979,7 +2982,7 @@ document.addEventListener('click',async e=>{
   if(d.act==='harvestImg')harvestImg(d.sid);
   if(d.mx!==undefined&&isStaff()){const [sid,k,v]=d.mx.split('|'),cur=wX(misW,sid)[k];const nv=k==='_msg'?(v||null):cur?null:{p:k==='_msn'?nn((msnOf(misW)||{}).p):nn(M().budPts??3),...(k==='_bud'?{b:budOf(sid)}:{})};try{await Store.merge('w'+misW,{[sid]:{[k]:nv}});buzz(10)}catch(e){toast('تعذّر الحفظ: '+(e.code||e.message),1)}}
   if(d.mg!==undefined)misG=d.mg,RENDER();
-  if(d.act==='tkp'){LS.set('majrah-tk-paused',tkPaused()?0:1);RENDER();setTimeout(()=>{const b=$('.tkp');b&&b.focus()},0)}
+  if(d.act==='tkp'){LS.set('majrah-tk',tkPaused()?'on':'off');RENDER();setTimeout(()=>{const b=$('.tkp');b&&b.focus({preventScroll:true})},0)}
   if(d.act==='howto')openHowto();
   if(d.act==='smmore'){const u=t.closest('.sm-ui');if(u){const o=u.classList.toggle('open');t.setAttribute('aria-expanded',o)}}
   if(d.act==='login')openLogin();
