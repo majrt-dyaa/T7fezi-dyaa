@@ -1040,33 +1040,47 @@ fieldset{min-width:0;max-width:100%}fieldset legend{max-width:100%}fieldset lege
 @media (max-width:760px){.mc.stu .sbar .mclogo,.mc.stu .sbar .live{display:none}.mc.stu .sbar{padding-block:10px}}
 
 /* مدخل السباق */
-.launch{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:var(--r-l);background:#101937}
-.launch .horizon{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+.entry{max-width:960px;margin:clamp(0px,4vh,48px) auto}
+.entry .fleet{max-width:680px;margin:24px auto;text-align:center}
+.entry .gpick{display:flex;justify-content:center;flex-wrap:wrap}
+.entry .chip{min-width:105px}
+.entry h3{font:700 20px Messiri,Plex,serif;margin:0 0 12px}
+.launch .primary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.mc.visitor .sbar .live{margin-inline-end:auto}
+@media(min-width:761px){
+ .mc.visitor .launch-copy{padding-block:12px 18px}
+ .mc.visitor .launch-copy h2{font-size:34px;margin:0}
+ .mc.visitor .launch-copy p{margin-bottom:10px}
+ .mc.visitor .horizon{height:58%}
+}
+.launch{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:var(--r-l);background:var(--night2)}
+.launch .horizon{position:absolute;bottom:0;left:0;z-index:-1;width:100%;height:100%}
 .launch .flight{position:absolute;left:4%;top:2%;width:47%;height:92%;z-index:-1}
 .launch-copy{padding:30px clamp(24px,4vw,68px) 36px}
 .launch-copy small{color:var(--sand);font-size:15px}
-.launch-copy h1{font:700 clamp(34px,4vw,52px)/1.35 Messiri,Plex,serif;color:var(--ink);margin:5px 0}
+.launch-copy h2{font:700 clamp(34px,4vw,52px)/1.35 Messiri,Plex,serif;color:var(--ink);margin:5px 0}
 .launch-copy p{font-size:17px;color:var(--ink);margin:0 0 20px}
 .launch .gbtn{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .launch .gbtn button{min-height:48px;padding-inline:20px}
-.launch .ghost{color:var(--ink);border:1px solid var(--line2);background:#101937}
+.launch .ghost{color:var(--ink);border:1px solid var(--line2);background:var(--night2)}
 .launch .ghost:hover{background:var(--surface)}
-.mc:has(>.launch) .sbar{margin-top:10px}
-body:not(.big) .mc:has(>.launch) .sbar .ttl b,body:not(.big) .mc .sbar .mclogo{display:none}
+.mc.visitor .sbar{margin-top:10px}
+body:not(.big) .mc.visitor .sbar .ttl,body:not(.big) .mc .sbar .mclogo{display:none}
 body:not(.big) .mc .sbar .ttl small{font-size:14px}
 .mc .mestrip{padding:18px;gap:16px}
 .mc .mestrip .msi>b{font-size:21px}
 .mc .mestrip .msbar{height:8px;margin-block:9px}
 .mc .mestrip .mss b{font-size:22px}
 @media(max-width:760px){
- .launch-copy{padding:22px 16px 18px}
- .launch-copy h1{font-size:clamp(26px,7.6vw,34px);margin-block:7px}
- .launch-copy p{width:57%;font-size:15px;line-height:1.65;margin-bottom:18px}
- .launch .flight{width:42%;left:-1%;height:66%;top:0}
+ .launch-copy{padding:18px 16px 38px}
+ .launch-copy h2{font-size:clamp(26px,7.6vw,34px);margin-block:7px}
+ .launch-copy p{width:57%;font-size:16px;line-height:1.65;margin-bottom:18px}
+ .launch .flight{width:46%;left:-2%;height:60%;top:0}
+ .launch .horizon{height:76px}
  .launch .gbtn{gap:8px}
  .launch .gbtn button{flex:auto;font-size:15px;padding-inline:8px}
  body:not(.big) .mc .sbar{gap:8px;padding:10px 12px;justify-content:space-between}
- body:not(.big) .mc:has(>.launch) .sbar .ttl,body:not(.big) .mc .sbar .ttl small{display:none}
+ body:not(.big) .mc .sbar .ttl small{display:none}
  .mc .sbar .sv{padding-inline:6px;font-size:14px}
  .mc .sbar .live{padding-inline:6px;font-size:12px}
  .mc .mestrip{gap:10px;padding:14px}
@@ -1594,11 +1608,10 @@ RENDER=function(fromData){
 };
 let LASTKEY='';
 
-function gateHTML(){const m=M();
-  return `<div class="gate" style="margin-top:4vh"><div style="font-size:64px;line-height:1">🚀</div><h2>مجرّة ضياء · ${esc(m.name||'الترم')}</h2>
-  <p class="mu" style="margin:0">سباق المكوكات لرواد فضاء فريق ضياء. ادخل برمز مكوكك اللي أعطاك إياه المشرف.</p>
-  <div class="gpick">${G().map(g=>`<div class="chip" style="justify-content:center;padding:8px;border-color:${g.c};color:var(--ink)">${esc(g.e||'🚀')} ${esc(g.n)}</div>`).join('')}</div>
-  <button class="primary" data-act="login" style="padding:12px">🔑 دخول برمز المكوك</button></div>`}
+function gateHTML(){
+  return `<div class="entry">${guestStrip(true)}
+  <div class="fleet"><h3>مكوكات السباق</h3>
+  <div class="gpick">${G().map(g=>`<div class="chip" style="justify-content:center;padding:8px;border-color:${g.c};color:var(--ink)">${esc(g.e||'🚀')} ${esc(g.n)}</div>`).join('')}</div></div></div>`}
 
 /* ===================== v2: مساعدات ===================== */
 const RED=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1931,33 +1944,33 @@ function meStrip(){const s=sess();if(!s)return'';const g=gOf(s.g);if(!g)return''
    <div class="msi"><b>${esc(st.n.split(' ')[0])} <span class="msrk">${r[2]} ${r[1]}</span></b>
     ${see?`<div class="msbar"><i style="width:${pc}%"></i></div><small>${nx?`باقي ${fmt(r1(nx[0]-tot))} نقطة على «${nx[1]}»`:'وصلت أعلى رتبة'}</small>`:'<small>النقاط مخفية الآن · تنتظر الإعلان</small>'}</div>
    <div class="mss"><div><b>${see?fmt(tot):'؟'}</b><small>نقطة</small></div><div><b>${see?'#'+AR(rk):'؟'}</b><small>ترتيبك</small></div><div><b>${see&&gr?'#'+AR(gr):'؟'}</b><small>مكوكك</small></div>${fl>=2?`<div><b>🔥${AR(fl)}</b><small>شعلة</small></div>`:''}</div></a>`}
-function guestStrip(){return `<section class="launch" aria-labelledby="launch-title">
- <svg class="horizon" viewBox="0 0 1000 260" preserveAspectRatio="none" aria-hidden="true">
-  <path fill="#262951" d="M0 165Q90 130 210 200T540 204T1000 177V260H0Z"/>
-  <path fill="#59405A" d="M0 225Q145 152 315 211T630 224T1000 218V260H0Z"/>
-  <path fill="#B56E58" d="M0 200Q86 178 206 233T570 241Q820 189 1000 247V260H0Z"/>
-  <path fill="#302744" d="M0 204Q86 179 206 236T570 244Q820 192 1000 250V260H0Z"/>
-  <path fill="#11162F" d="M0 221Q180 284 400 226T760 241L1000 256V260H0Z"/>
+function guestStrip(locked=false){return `<section class="launch" aria-labelledby="launch-title">
+ <svg class="horizon" viewBox="0 0 1000 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path fill="var(--surface2)" d="M0 165Q90 130 210 200T540 204T1000 177V260H0Z"/>
+  <path fill="var(--coral)" opacity=".3" d="M0 225Q145 152 315 211T630 224T1000 218V260H0Z"/>
+  <path fill="var(--coral)" d="M0 200Q86 178 206 233T570 241Q820 189 1000 247V260H0Z"/>
+  <path fill="var(--night2)" opacity=".82" d="M0 204Q86 179 206 236T570 244Q820 192 1000 250V260H0Z"/>
+  <path fill="var(--night)" d="M0 221Q180 284 400 226T760 241L1000 256V260H0Z"/>
  </svg>
  <svg class="flight" viewBox="0 0 310 225" aria-hidden="true">
-  <path fill="#F2C46D" d="M61 27a28 28 0 1 0 35 37A31 31 0 0 1 61 27"/>
-  <path d="M10 161Q125 -2 299 58" stroke="#E9C08A" stroke-dasharray="3 7" fill="none" opacity=".55"/>
-  ${[[31,108],[121,32],[274,106],[106,186],[245,24],[64,143],[290,150],[163,17],[12,72],[224,168]].map(([x,y],i)=>`<path fill="${i%2?'#5FB9B2':'#F3EEDF'}" transform="translate(${x} ${y}) scale(${i%3?.48:1})" d="M0-8Q1-1 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8"/>`).join('')}
+  <path fill="var(--gold)" d="M61 27a28 28 0 1 0 35 37A31 31 0 0 1 61 27"/>
+  <path d="M20 212Q132 187 177 106T285 12" stroke="var(--sand)" stroke-dasharray="3 7" fill="none" opacity=".55"/>
+  ${[[31,115],[121,32],[274,106],[86,158],[290,150],[225,183]].map(([x,y],i)=>`<path fill="${i%2?'var(--teal)':'var(--ink)'}" transform="translate(${x} ${y}) scale(${[1,.45,.7,.45,.45,1][i]})" d="M0-8Q1-1 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8"/>`).join('')}
   <g transform="translate(177 106) rotate(29)">
-   <path fill="#E58A63" d="M-14 40Q-12 78 0 103Q12 78 14 40"/>
-   <path fill="#F2C46D" d="M-8 42L0 83L8 42"/>
-   <path fill="#5FB9B2" d="M-16 3Q-43 19-37 54L0 33L37 54Q43 19 16 3"/>
-   <path fill="#F3EEDF" d="M0-83Q-35-47-19 39H19Q35-47 0-83"/>
-   <path fill="#E58A63" d="M0-83Q-12-70-16-53H16Q12-70 0-83"/>
-   <circle cy="-29" r="14" fill="#182046"/><circle cy="-29" r="10" fill="#5FB9B2"/>
-   <path d="M-18 40H18" stroke="#E9C08A" stroke-width="7"/>
-   <rect x="-21" y="-7" width="42" height="24" rx="5" fill="#182046"/>
-   <image href="${LOGO_L}" x="-19" y="-6" width="38" height="22"/>
+   <path fill="var(--coral)" d="M-14 40Q-12 78 0 103Q12 78 14 40"/>
+   <path fill="var(--gold)" d="M-8 42L0 83L8 42"/>
+   <path fill="var(--teal)" d="M-16 3Q-43 19-37 54L0 33L37 54Q43 19 16 3"/>
+   <path fill="var(--ink)" d="M0-83Q-35-47-19 39H19Q35-47 0-83"/>
+   <path fill="var(--coral)" d="M0-83Q-12-70-16-53H16Q12-70 0-83"/>
+   <circle cy="-29" r="14" fill="var(--surface)"/><circle cy="-29" r="10" fill="var(--teal)"/>
+   <path d="M-18 40H18" stroke="var(--sand)" stroke-width="7"/>
+   <rect x="-27" y="-9" width="54" height="29" rx="5" fill="var(--surface)"/>
+   <image href="${LOGO_L}" x="-25" y="-8" width="50" height="27"/>
   </g>
  </svg>
- <div class="launch-copy"><small>فريق ضياء · سباق المكوكات</small>
- <h1 id="launch-title">مجرّة ضياء</h1>
- <p>تابع نقاطك ورتبتك وشوف وين وصل مكوكك.</p>
+ <div class="launch-copy"><small>سباق المكوكات</small>
+ <h2 id="launch-title">مجرّة ضياء</h2>
+ <p>${locked?'ادخل برمز المكوك اللي أعطاك إيّاه المشرف.':canSee()?'تابع نقاطك ورتبتك وشوف وين وصل مكوكك.':'تابع مكوكك وشوف وين وصل.'}</p>
  <div class="gbtn"><button class="primary" data-act="login">دخول برمز المكوك</button><button class="ghost" data-act="howto">كيف أجمع النقاط؟</button></div></div>
  </section>`}
 function nextStepHTML(st){const cw=curWeek(),ms=msnOf(cw);if(ms&&!wX(cw,st.id)._msn)return`<a class="nstep" href="#me"><span aria-hidden="true">🎯</span><span><small>مهمة الأسبوع</small>${esc(ms.t)}</span><b>+${AR(+ms.p||0)}</b></a>`;
@@ -2003,7 +2016,7 @@ function vGalaxy(){
   const W3=studentsRanked([lw]).filter(x=>x.t>0).slice(0,3);
   const FL=all.map(x=>({s:x,n:streakOf(x.id).n,g:gOf(x.g)})).filter(x=>x.n>=2).sort((a,b)=>b.n-a.n).slice(0,4);
   const wcd=weekEndAt(),useMap=GFX.Q()&&LS.get('majrah-term-view')!=='track';
-  return `<div class="mc ${s&&s.sid&&!isStaff()?'stu':''}">
+  return `<div class="mc ${s&&s.sid&&!isStaff()?'stu':!s&&!isStaff()?'visitor':''}">
   ${!s&&!isStaff()?guestStrip():''}
   <div class="sbar"><span class="live"><i></i>بث مباشر</span>
    <img class="mclogo" src="${LOGO_L}" alt=""><div class="ttl"><b>مجرّة ضياء</b><small>فريق ضياء · لجنة التحفيزية والمتابعة</small></div>
