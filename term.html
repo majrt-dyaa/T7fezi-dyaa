@@ -1154,7 +1154,10 @@ const fmt=n=>{n=r1(n);return AR(Number.isInteger(n)?String(n):n.toFixed(1)).repl
 const AR=s=>String(s).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const norm=s=>String(s||'').trim().replace(/[ًٌٍَُِّْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ');
 const ini=n=>String(n||'؟').trim().replace(/^(ال)/,'').charAt(0)||'؟';
-let toastT;function toast(m,err){const t=$('#toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(toastT);toastT=setTimeout(()=>{t.className='toast'+(err?' err':'');toastT=setTimeout(()=>{t.textContent=''},400)},3200)}
+let toastT;
+function dropResToasts(){const t=$('#toast');if(!t||t.dataset.res!=='1')return;clearTimeout(toastT);t.className='toast';t.textContent='';delete t.dataset.res;document.querySelectorAll('.stx').forEach(e=>e.remove())}
+const resGuard=()=>{try{if(S.ready&&!canSee())dropResToasts()}catch(e){}};/* الإشعار الحساس للنتائج يُعلَّم عند إنشائه بـ{res:1} (data-res)، ويُسحب فورًا مع احتفاله عند زوال صلاحية الرؤية. والإشعار العام الأحدث يمحو العلامة */
+function toast(m,err,o){const t=$('#toast');t.textContent=m;t.className='toast on'+(err?' err':'');if(o&&o.res)t.dataset.res='1';else delete t.dataset.res;clearTimeout(toastT);toastT=setTimeout(()=>{t.className='toast'+(err?' err':'');toastT=setTimeout(()=>{t.textContent='';delete t.dataset.res},400)},3200)}
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const codeHash=(g,c)=>sha('majrah-term:'+g+':'+String(c).trim());
 const dISO=d=>{const z=new Date(d);z.setMinutes(z.getMinutes()-z.getTimezoneOffset());return z.toISOString().slice(0,10)};
@@ -1238,7 +1241,7 @@ const toLatin=v=>String(v??'').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x660).repl
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&/numeric|decimal/.test(t.inputMode||'')&&/[٠-٩۰-۹٫٬]/.test(t.value)){const p=t.selectionStart;t.value=toLatin(t.value);try{t.setSelectionRange(p,p)}catch(_){}}},true);
 const EMO=/^(?:[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{1F1E6}-\u{1F1FF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\uFE0F\u200D\u20E3\u2728\u2B50])+\s*/u;
 function deEmoji(root){(root||document).querySelectorAll('.vh h2,h3,.ph,.teaser h3,.tabs button,.sbar .ttl b,.card>b:first-child,.qr-chips button,.adm button,button.primary,button.teal,button.danger,button.sm,.tele small,.tick .ti span,.gcard .chip,.mc .ldr span').forEach(el=>{if(el.closest('.sm-ui'))return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.nodeValue.trim())continue;const t=n.nodeValue.replace(EMO,'');if(t!==n.nodeValue&&(t.trim()||el.textContent.replace(n.nodeValue,'').trim()))n.nodeValue=t;break}})}
-const emit=(()=>{let t;return()=>{MEMO={};MCACHE.v=null;S.ben=benMerge();clearTimeout(t);t=setTimeout(()=>RENDER(true),40)}})();
+const emit=(()=>{let t;return()=>{MEMO={};MCACHE.v=null;S.ben=benMerge();resGuard();clearTimeout(t);t=setTimeout(()=>RENDER(true),40)}})();
 let PENDING=false;
 function setSync(ok,msg){S.ok=ok;const e=$('#sync');e.textContent=msg;e.className=ok?'':'bad'}
 
@@ -1587,7 +1590,7 @@ function nav(){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(b.dataset.go)}});
 
 RENDER=function(fromData){
-  MEMO={};
+  MEMO={};resGuard();
   codesWatch();parWatch();scopeWatch();
   const r=route();
   const keep=document.activeElement&&document.activeElement.closest('#view')&&document.activeElement.matches('input,textarea,select');
@@ -2341,7 +2344,7 @@ function qBadges(sid,ws){const enj=items().find(i=>i.k==='enj'),B=BON().filter(b
   const LG=[['🪐','الكوكب الكامل','الدرجة الكاملة في ٣ أسابيع',perf>=3],['🖋️','قلم المسار','كتب فائدة في كل لقاءات مساره',trAll],['🌠','الشهاب الثاقب','نجم الأسبوع أسبوعين متتاليين',twoStar]];
   return L.concat(LG.map(b=>b[3]?b.concat(['lg']):['🔒','وسام أسطوري','شرطه سرّي… اكتشفه بنفسك',false,'lg']))}
 vMe.after=()=>{const s=sess(),st=s&&s.sid&&sOf(s.sid);if(!st||!canSee())return;const i=RANKS().findIndex(r=>r[1]===rankOf(sTotal(st.id))[1]),k='majrah-term-rk-'+st.id,o=LS.get(k);LS.set(k,i);
-  if(typeof o==='number'&&i>o){confetti();buzz([30,40,30,40,60]);toast('🎉 مبروك! ترقّيت إلى رتبة «'+RANKS()[i][1]+'» '+RANKS()[i][2])}};
+  if(typeof o==='number'&&i>o){confetti();buzz([30,40,30,40,60]);toast('🎉 مبروك! ترقّيت إلى رتبة «'+RANKS()[i][1]+'» '+RANKS()[i][2],0,{res:1})}};
 /* ---------- بطاقة رائد الفضاء v2 ---------- */
 function helmetSVG(c,em){return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="hm1" cx="35%" cy="25%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b9c4da"/></radialGradient>
  <linearGradient id="hm2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset=".55" stop-color="#14204a"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>
