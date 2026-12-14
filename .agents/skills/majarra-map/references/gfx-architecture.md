@@ -37,8 +37,8 @@
 | `size()` | أبعاد canvas. `dpr` محدود (2 أو 1.25) |
 | `fitView(sTop,instant)` | يؤطر المكوكات والمحطة التالية |
 | `topS()` | أبعد موضع مع هامش |
-| `update(rk,opt)` | يستقبل `ranked()`، ويحسب `S[id]=canSee()?sOf(x.win):0`، وينشئ tweens |
-| `focus(gid)` | يحرك الكاميرا للمكوك خلال 1300ms، ويعرض `.sm-card`. **المركز = `R.indexOf(x)+1`** (بلا ترتيب مشترك)، ويُخفى مع المرحلة عند `!canSee()` |
+| `update(rk,opt)` | يستقبل `ranked()`، ويحسب `S[id]=canSee()?sOf(x.win):0`، وينشئ tweens. عند `!canSee()`: `stopReveal()`، وتصفير `tweens` و`Sv` (قفز للبداية)، وإعادة بناء البطاقة المفتوحة بـ`fillCard` |
+| `focus(gid)` | يحرك الكاميرا للمكوك خلال 1300ms، ويعرض `.sm-card` عبر `fillCard(x,gid)`. **المركز = `R.indexOf(x)+1`** (بلا ترتيب مشترك)، ويُخفى مع المرحلة عند `!canSee()` |
 | `reveal(prevR,curR,week)` | كشف الأسبوع: يبدأ من مواضع الأسبوع السابق، بتأخير 1500ms ومدة 3600ms |
 | `start()` | يبدأ حلقة الخريطة |
 | تسميات المحطات | ترسم بـ `x2.fillText` على `canvas.sm-2d`: الذهبي لما تم الوصول إليه، وإلا أبيض شفاف |
@@ -48,6 +48,7 @@
 - بعد الرسم: `GFX.map()`.
   - إن فشل: `orbitHTML(ranked())` + `orbitStart()`.
   - وإلا: `m.reveal(...)` مرة لكل أسبوع جديد (مفتاح `majrah-term-rev`) بشرط `canSee()` ووجود نقاط وعدم `M().hide`. أو `m.update(R,…)`.
+- **مؤقتات الكشف:** `reveal()` يجدولها عبر `later()` في `revT`، وكل مؤقت وكل `say()` يتحقق من `canSee()`. و`stopReveal()` يلغيها ويمسح `cap`.
 
 ## العرض البديل 2D
 | الاسم | المسؤولية |

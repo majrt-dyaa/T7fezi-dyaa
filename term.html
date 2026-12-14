@@ -1636,7 +1636,7 @@ function orbitHTML(R){
   <div class="cap">🏁 السباق إلى حافة المجرة · اضغط على أي مكوك لزيارته</div>
   <div class="goalc">🎯 الهدف التالي: ${D[ti][2]} ${D[ti][1]}</div>
   ${began?'':`<div class="pad"><div class="k">🛫 كل المكوكات على منصة الإطلاق</div><h3>المحركات دافية… والسباق على وشك يبدأ</h3>${(()=>{const t=firstRecAt();return t>Date.now()?`<b data-cd="${t}">${tLeft(t-Date.now())}</b><div class="mu" style="font-size:12px">على أول رصد للنقاط</div>`:'<div class="mu" style="font-size:13px">بانتظار أول رصد للنقاط</div>'})()}</div>`}
-  <div class="otkw">${OTK.h&&Date.now()<OTK.u?OTK.h.replace('class="otk"','class="otk" style="animation-delay:-'+((Date.now()-OTK.u+6000)/1000).toFixed(2)+'s"'):''}</div>
+  <div class="otkw">${see&&OTK.h&&Date.now()<OTK.u?OTK.h.replace('class="otk"','class="otk" style="animation-delay:-'+((Date.now()-OTK.u+6000)/1000).toFixed(2)+'s"'):''}</div>
   <div class="track">${vis.map(d=>{const i=D.indexOf(d);return`<div class="ms" style="bottom:calc(${pct(d[0])}% + 30px)"><span>${destArt(i)||d[2]} ${d[1]}</span></div>`}).join('')}
   <div class="lanes">${lanes.map(x=>{const rk=R.indexOf(x)+1,mine=me&&me.g===x.id,p=pct(x.win);return`<div class="lane ${mine?'mine':''}" style="--c:${x.g.c}" data-go="group/${x.id}" tabindex="0" role="link" aria-label="${esc(x.g.n)}${see?': المركز '+AR(rk):''}">
    <div class="trail" data-p="${p}"></div>
@@ -1682,14 +1682,14 @@ function duelAvg(gid,w){const m=membersAt(gid,w);return m.length?r1(m.reduce((a,
 function duelState(d){const sa=duelAvg(d.a,d.w),sb=duelAvg(d.b,d.w),done=released().includes(+d.w)&&+d.w<curWeek();return{sa,sb,done,win:done?(sa>sb?d.a:sb>sa?d.b:null):null}}
 function duelBonus(gid){let t=0;for(const d of DUELS()){if(d.a!==gid&&d.b!==gid)continue;const s=duelState(d);if(s.win===gid)t+=+d.r||0}return t}
 function duelCard(d){const A=gOf(d.a),B=gOf(d.b);if(!A||!B)return'';const s=duelState(d),see=canSee(),tot=s.sa+s.sb,pa=tot?s.sa/tot*100:50;
-  const W=s.win?gOf(s.win):null;
+  const W=see&&s.win?gOf(s.win):null;
   return `<article class="duel ${W?'won':''}" style="--ca:${A.c};--cb:${B.c}">
    <div class="dv"><div data-go="group/${A.id}" style="cursor:pointer">${planetSVG({g:A},{w:44,k:'d'+d.id+'a'})}<div style="font-weight:700;font-size:14px">${esc(A.n)}</div>${see?`<div class="ds" style="color:${A.c}">${fmt(s.sa)}</div>`:''}</div>
    <div class="vs">⚡<br>ضد</div>
    <div data-go="group/${B.id}" style="cursor:pointer">${planetSVG({g:B},{w:44,k:'d'+d.id+'b'})}<div style="font-weight:700;font-size:14px">${esc(B.n)}</div>${see?`<div class="ds" style="color:${B.c}">${fmt(s.sb)}</div>`:''}</div></div>
    ${see?`<div class="tug"><i style="width:${pa}%;background:${A.c}"></i><i style="width:${100-pa}%;background:${B.c}"></i></div>`:'<div style="height:12px"></div>'}
    <div class="dm"><span>⚔️ ${wLabel(+d.w).split(' (')[0]} · متوسط نقاط الرائد</span><span style="color:#ffd27d">🏆 الفائز +${AR(+d.r||0)} ${UNIT}</span></div>
-   <div style="text-align:center;margin-top:8px;font-size:13px">${s.done?(W?`🏆 فاز <b style="color:${W.c}">${esc(W.n)}</b>`:'🤝 تعادل… بدون مكافأة'):+d.w>curWeek()?'⏳ يبدأ '+wLabel(+d.w).split(' (')[0]:'🔥 التحدّي شغّال… يُحسم بعد اعتماد الأسبوع'}</div></article>`}
+   <div style="text-align:center;margin-top:8px;font-size:13px">${s.done&&!see?'🔒 نتيجة التحدي تنتظر الإعلان':s.done?(W?`🏆 فاز <b style="color:${W.c}">${esc(W.n)}</b>`:'🤝 تعادل… بدون مكافأة'):+d.w>curWeek()?'⏳ يبدأ '+wLabel(+d.w).split(' (')[0]:'🔥 التحدّي شغّال… يُحسم بعد اعتماد الأسبوع'}</div></article>`}
 function duelsHTML(gid){const cw=curWeek(),L=DUELS().filter(d=>gid?(d.a===gid||d.b===gid):(+d.w>=cw-1&&+d.w<=cw+1)).sort((a,b)=>b.w-a.w);
   return L.length?`<h3 style="margin:4px 0 12px">⚔️ تحدّيات المكوكات</h3><div class="duels stag">${L.map(duelCard).join('')}</div>`:''}
 
@@ -1850,16 +1850,18 @@ const GFX=(()=>{
       if(k==='q'){toast(Q===2?'⚡ جودة خفيفة… جاري التحديث':'✨ جودة عالية… جاري التحديث');setTimeout(()=>GFX.setQ(Q===2?1:2),600)}return}
       const sh=e.target.closest('.smship');if(sh){focus(sh.dataset.g);return}
       if(!e.target.closest('.sm-card')&&!drag){/*nothing*/}});
-    function focus(gid){const x=R.find(r=>r.id===gid);if(!x)return;focusG=gid;lastUser=performance.now();const p=shipPos(gid);go({tgt:p,dist:5.5},1300);
-      const ns=nextStage(x.win),rk=R.indexOf(x)+1;card.hidden=false;card.style.setProperty('--c',x.g.c);
-      card.innerHTML=`<button type="button" class="x" aria-label="إغلاق" onclick="this.parentNode.hidden=true">✕</button><div class="ct"><b>${esc(x.g.e||'')} ${esc(x.g.n)}</b>${canSee()?`<span>المركز ${AR(rk)}</span>`:''}</div>
-      <div class="cs"><div><b>${canSee()?fmt(x.win):'؟'}</b>${UNIT}</div><div><b>${!canSee()?'؟':x.win>0?stageOf(x.win):'🛫'}</b>المرحلة</div><div><b>${AR(x.mem.length)}</b>رواد</div></div>
-      ${ns&&canSee()?`<div class="mu" style="font-size:12px">باقي ${fmt(ns[0]-x.win)} ${UNIT} للوصول إلى ${ns[1]}</div>`:''}<button type="button" class="primary" data-go="group/${gid}">زيارة المكوك ←</button>`}
+    function focus(gid){const x=R.find(r=>r.id===gid);if(!x)return;focusG=gid;lastUser=performance.now();const p=shipPos(gid);go({tgt:p,dist:5.5},1300);fillCard(x,gid)}
+    // محتوى البطاقة يُبنى من الصلاحية الحالية فقط (يُعاد بناؤه عند الإخفاء)
+    function fillCard(x,gid){const see=canSee(),ns=nextStage(x.win),rk=R.indexOf(x)+1;card.hidden=false;card.style.setProperty('--c',x.g.c);
+      card.innerHTML=`<button type="button" class="x" aria-label="إغلاق" onclick="this.parentNode.hidden=true">✕</button><div class="ct"><b>${esc(x.g.e||'')} ${esc(x.g.n)}</b>${see?`<span>المركز ${AR(rk)}</span>`:''}</div>
+      <div class="cs"><div><b>${see?fmt(x.win):'؟'}</b>${UNIT}</div><div><b>${!see?'؟':x.win>0?stageOf(x.win):'🛫'}</b>المرحلة</div><div><b>${AR(x.mem.length)}</b>رواد</div></div>
+      ${ns&&see?`<div class="mu" style="font-size:12px">باقي ${fmt(ns[0]-x.win)} ${UNIT} للوصول إلى ${ns[1]}</div>`:''}<button type="button" class="primary" data-go="group/${gid}">زيارة المكوك ←</button>`}
     function lane(gid){const ids=G().map(g=>g.id),i=ids.indexOf(gid),n=ids.length;return (i-(n-1)/2)*.36}
     function shipPos(gid,s){s=s===undefined?(Sv[gid]||0):s;const onPath=V3.add(V3.add(curve(s),V3.sc(lateral(s),lane(gid))),[0,.18,0]);if(s>=.35)return onPath;
       const e=planetPos(0),pad=V3.add(V3.add(e,[0,PLAN[0].r+.45,0]),V3.sc(V3.nrm(V3.sub(PATH[1],PATH[0])),lane(gid)*1.6));const k=s/.35;return V3.lerp(pad,onPath,k*k*(3-2*k))}
     // تحديث البيانات
     function update(rk,opt={}){if(!W)size();R=rk;const nS={};R.forEach(x=>{nS[x.id]=canSee()?sOf(x.win):0});
+      if(!canSee()){stopReveal();tweens={};R.forEach(x=>{Sv[x.id]=0});if(!card.hidden&&focusG){const fx=R.find(r=>r.id===focusG);if(fx)fillCard(fx,focusG);else{card.hidden=true;card.innerHTML='';focusG=null}}}
       const now=performance.now();R.forEach(x=>{const from=Sv[x.id]===undefined?(opt.from&&opt.from[x.id]!==undefined?opt.from[x.id]:nS[x.id]):Sv[x.id];if(Sv[x.id]===undefined)Sv[x.id]=from;if(Math.abs(from-nS[x.id])>1e-4)tweens[x.id]={a:from,b:nS[x.id],t0:now+(opt.delay||0),ms:opt.ms||1600}});
       S=nS;
       // عناصر المكوكات
@@ -1917,15 +1919,18 @@ const GFX=(()=>{
       if(RM()&&!camTo&&!Object.keys(tweens).length){cancelAnimationFrame(raf);raf=0}}
     function start(){if(!raf){t0=t0||performance.now();raf=requestAnimationFrame(frame)}}
     // كشف نتائج الأسبوع
-    function reveal(prevR,curR,week){const from={};prevR.forEach(x=>{from[x.id]=canSee()?sOf(x.win):0});
+    // مؤقتات الكشف تُتتبع لتُلغى فورًا عند إخفاء النتائج
+    let revT=[];const later=(f,ms)=>{const t=setTimeout(()=>{revT=revT.filter(x=>x!==t);f()},ms);revT.push(t)};
+    function stopReveal(){revT.forEach(clearTimeout);revT=[];if(rev){rev=null}cap.classList.remove('on');cap.innerHTML=''}
+    function reveal(prevR,curR,week){if(!canSee())return;const from={};prevR.forEach(x=>{from[x.id]=canSee()?sOf(x.win):0});
       Sv={};tweens={};card.hidden=true;focusG=null;rev=true;update(curR,{from,delay:1500,ms:3600,keepCam:true});
       fitView(Math.min(8,Math.max(2.5,Math.min(...Object.values(from))+1)),true);cam.yaw-=.5;go({},0);
-      setTimeout(()=>{fitView(topS());camTo&&(camTo.ms=4200);camTo&&(camTo.to.yaw=cam.yaw+.5)},1300);
+      later(()=>{if(!canSee())return;fitView(topS());camTo&&(camTo.ms=4200);camTo&&(camTo.to.yaw=cam.yaw+.5)},1300);
       const P0=prevR.map(x=>x.id),P1=curR.map(x=>x.id),ov=[];P1.forEach((id,i)=>{const j=P0.indexOf(id);if(j>i){const o=gOf(P0[i]);ov.push(`🚀 ${esc(gOf(id).n)} تجاوز ${o?esc(o.n):''}`)}});
-      const say=(h,ms)=>{cap.innerHTML=h;cap.classList.remove('on');void cap.offsetWidth;cap.classList.add('on');setTimeout(()=>cap.classList.remove('on'),ms)};
+      const say=(h,ms)=>{if(!canSee()){stopReveal();return}cap.innerHTML=h;cap.classList.remove('on');void cap.offsetWidth;cap.classList.add('on');later(()=>cap.classList.remove('on'),ms)};
       say(`<small>📡 بث مباشر من مركز القيادة</small><b>نتائج ${wLabel(week).split(' (')[0]}</b>`,2600);
-      ov.slice(0,3).forEach((t,i)=>setTimeout(()=>say(`<b style="font-size:20px">${t}</b>`,2000),2900+i*2100));
-      const lead=curR[0];setTimeout(()=>{if(lead&&lead.win>0)say(`<small>المتصدّر</small><b style="color:${lead.g.c}">👑 ${esc(lead.g.n)}</b>`,2400);rev=null},2900+Math.min(3,ov.length)*2100);
+      ov.slice(0,3).forEach((t,i)=>later(()=>say(`<b style="font-size:20px">${t}</b>`,2000),2900+i*2100));
+      const lead=curR[0];later(()=>{if(!canSee()){stopReveal();return}if(lead&&lead.win>0)say(`<small>المتصدّر</small><b style="color:${lead.g.c}">👑 ${esc(lead.g.n)}</b>`,2400);rev=null},2900+Math.min(3,ov.length)*2100);
       buzz([20,40,20])}
     size();start();
     return{el,update,reveal,start,focus,fit:()=>fitView(topS())}}
@@ -1941,7 +1946,7 @@ function meStrip(){const s=sess();if(!s)return'';const g=gOf(s.g);if(!g)return''
   const tot=sTotal(st.id),r=rankOf(tot),nx=RANKS().find(x=>x[0]>tot),pc=nx?Math.max(0,Math.min(100,(tot-r[0])/Math.max(1,nx[0]-r[0])*100)):100,rk=rkOf(studentsRanked(),st.id),fl=streakOf(st.id).n;
   return`<a class="mestrip" href="#me" style="--c:${g.c}" aria-label="رحلتي: ${esc(st.n)}">
    <span class="msav">${esc(ini(st.n))}</span>
-   <div class="msi"><b>${esc(st.n.split(' ')[0])} <span class="msrk">${r[2]} ${r[1]}</span></b>
+   <div class="msi"><b>${esc(st.n.split(' ')[0])}${see?` <span class="msrk">${r[2]} ${r[1]}</span>`:''}</b>
     ${see?`<div class="msbar"><i style="width:${pc}%"></i></div><small>${nx?`باقي ${fmt(r1(nx[0]-tot))} نقطة على «${nx[1]}»`:'وصلت أعلى رتبة'}</small>`:'<small>النقاط مخفية الآن · تنتظر الإعلان</small>'}</div>
    <div class="mss"><div><b>${see?fmt(tot):'؟'}</b><small>نقطة</small></div><div><b>${see?'#'+AR(rk):'؟'}</b><small>ترتيبك</small></div><div><b>${see&&gr?'#'+AR(gr):'؟'}</b><small>مكوكك</small></div>${fl>=2?`<div><b>🔥${AR(fl)}</b><small>شعلة</small></div>`:''}</div></a>`}
 function guestStrip(locked=false){return `<section class="launch" aria-labelledby="launch-title">
@@ -2032,14 +2037,14 @@ function vGalaxy(){
    <div><small>📊 إجمالي نقاط الفريق</small><b ${see?`data-n="${tot}"`:''}>${see?fmt(tot):'؟'}</b><em>كل الأسابيع المعتمدة</em></div>
    <div><small>🧑‍🚀 متوسط الرائد</small><b ${see?`data-n="${avg}"`:''}>${see?fmt(avg):'؟'}</b><em>من ${AR(termMax())} نقطة للترم</em></div>
    <div><small>📡 رواد رُصدوا</small><b>${AR(act)}/${AR(all.length)}</b><em>${wLabel(lw).split(' (')[0]}</em></div>
-   <div><small>🚀 أبعد مكوك</small><b ${see&&started?`data-n="${lead.win}"`:''}>${see&&started?fmt(lead.win):'٠'}</b><em>${UNIT} · ${started?stageOf(lead.win):'🛫 منصة الإطلاق'}</em></div>
+   <div><small>🚀 أبعد مكوك</small><b ${see&&started?`data-n="${lead.win}"`:''}>${see&&started?fmt(lead.win):see?'٠':'؟'}</b><em>${see?`${UNIT} · ${started?stageOf(lead.win):'🛫 منصة الإطلاق'}`:'مخفي حتى الإعلان'}</em></div>
    <div><small>✍️ فوائد الجدارية</small><b>${AR(bn)}</b><em>هذا الأسبوع</em></div></div><div class="tdots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
   <div class="con">
    <div class="col">
     ${pnl('EVT-01','⚡ حدث الأسبوع الكوني',ev?`<div class="evm"><div class="e">${esc(ev.e||'🌌')}</div><div><h4>${esc(ev.t)}</h4>${ev.d?`<p>${esc(ev.d)}</p>`:''}</div></div>`:idle('لا يوجد حدث معلن · المجرة مستقرة'))}
-    ${pnl('DUEL-02','⚔️ التحديات الحية',duels.length?duels.map(d=>{const A=gOf(d.a),B=gOf(d.b);if(!A||!B)return'';const st=duelState(d),t=st.sa+st.sb,pa=t?st.sa/t*100:50,Wn=st.win&&gOf(st.win);
+    ${pnl('DUEL-02','⚔️ التحديات الحية',duels.length?duels.map(d=>{const A=gOf(d.a),B=gOf(d.b);if(!A||!B)return'';const st=duelState(d),t=st.sa+st.sb,pa=t?st.sa/t*100:50,Wn=see&&st.win&&gOf(st.win);
       return `<div class="dmini"><div class="dl"><div style="color:${A.c}">${esc(A.n.replace(/^مكوك\s+/,''))}${see?`<b>${st.sa||st.done?fmt(st.sa):'—'}</b>`:''}</div><div style="color:#ffd27d;font-weight:700">⚡</div><div style="color:${B.c}">${esc(B.n.replace(/^مكوك\s+/,''))}${see?`<b>${st.sb||st.done?fmt(st.sb):'—'}</b>`:''}</div></div>
-      ${see?`<div class="tug"><i style="width:${pa}%;background:${A.c}"></i><i style="width:${100-pa}%;background:${B.c}"></i></div>`:''}<div class="ds2">${st.done?(Wn?'🏆 فاز '+esc(Wn.n)+' +'+AR(d.r)+' '+UNIT:'🤝 تعادل'):'🔥 جارٍ · الجائزة +'+AR(d.r)+' '+UNIT}</div></div>`}).join(''):idle('لا تحديات نشطة'))}
+      ${see?`<div class="tug"><i style="width:${pa}%;background:${A.c}"></i><i style="width:${100-pa}%;background:${B.c}"></i></div>`:''}<div class="ds2">${st.done&&!see?'🔒 نتيجة التحدي تنتظر الإعلان':st.done?(Wn?'🏆 فاز '+esc(Wn.n)+' +'+AR(d.r)+' '+UNIT:'🤝 تعادل'):'🔥 جارٍ · الجائزة +'+AR(d.r)+' '+UNIT}</div></div>`}).join(''):idle('لا تحديات نشطة'))}
     ${!AUCON()?'':pnl('STN-03','🛰️ محطة الفضاء',aucs.length?aucs.map(a=>{const it=shopItem(a.type,a.item),st=auctionState(a),g=st.top&&gOf(st.top.g);
       return `<div class="am" data-go="station" style="cursor:pointer"><span class="ic">${it.e}</span><div><b>${esc(it.n)}</b><div class="mu" style="font-size:12px">${g?`<span style="color:${g.c}">${esc(g.n)}</span> · ${AR(st.top.amt)} ⛽`:'بانتظار أول مزايدة'}</div></div><span class="cd" data-cd="${a.ends}">${tLeft(+a.ends-Date.now())}</span></div>`}).join(''):idle('المحطة هادئة… لا مزادات'))}
    </div>
