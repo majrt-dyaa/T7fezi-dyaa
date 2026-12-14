@@ -1155,7 +1155,7 @@ const AR=s=>String(s).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const norm=s=>String(s||'').trim().replace(/[ًٌٍَُِّْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ');
 const ini=n=>String(n||'؟').trim().replace(/^(ال)/,'').charAt(0)||'؟';
 let toastT;
-function dropResToasts(){const t=$('#toast');if(!t||t.dataset.res!=='1')return;clearTimeout(toastT);t.className='toast';t.textContent='';delete t.dataset.res;document.querySelectorAll('.stx').forEach(e=>e.remove())}
+function dropResToasts(){document.querySelectorAll('.stx[data-res]').forEach(e=>e.remove());/* نجوم النتائج مستقلة عن الإشعار الحالي */const t=$('#toast');if(!t||t.dataset.res!=='1')return;clearTimeout(toastT);t.className='toast';t.textContent='';delete t.dataset.res}
 const resGuard=()=>{try{if(S.ready&&!canSee())dropResToasts()}catch(e){}};/* الإشعار الحساس للنتائج يُعلَّم عند إنشائه بـ{res:1} (data-res)، ويُسحب فورًا مع احتفاله عند زوال صلاحية الرؤية. والإشعار العام الأحدث يمحو العلامة */
 function toast(m,err,o){const t=$('#toast');t.textContent=m;t.className='toast on'+(err?' err':'');if(o&&o.res)t.dataset.res='1';else delete t.dataset.res;clearTimeout(toastT);toastT=setTimeout(()=>{t.className='toast'+(err?' err':'');toastT=setTimeout(()=>{t.textContent='';delete t.dataset.res},400)},3200)}
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -1661,8 +1661,8 @@ function overtake(){if(!canSee())return;const R=ranked();if(!R[0]||R[0].win<=0)r
 function countUp(root){if(RED())return;$$('[data-n]',root).forEach(el=>{const to=+el.dataset.n;if(!to)return;const t0=performance.now(),d=900;
   (function f(t){const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1)requestAnimationFrame(f);else el.textContent=fmt(to)})(t0)})}
 /* احتفال هادئ: نجوم رباعية تصعد وتخبو بألوان الهوية */
-function confetti(){if(RED())return;const C=['#F2C46D','#E9C08A','#8FD6CF','#F3EEDF'],n=innerWidth<600?22:34;
-  for(let i=0;i<n;i++){const d=document.createElement('i');d.className='stx';const sz=8+Math.random()*14;
+function confetti(o){if(RED())return;const C=['#F2C46D','#E9C08A','#8FD6CF','#F3EEDF'],n=innerWidth<600?22:34;
+  for(let i=0;i<n;i++){const d=document.createElement('i');d.className='stx';if(o&&o.res)d.dataset.res='1';const sz=8+Math.random()*14;
     d.style.cssText=`left:${8+Math.random()*84}vw;bottom:${-4+Math.random()*30}vh;width:${sz}px;height:${sz}px;color:${C[i%C.length]};--dy:${-(18+Math.random()*34)}vh;--dx:${(Math.random()-.5)*60}px;animation-duration:${1.8+Math.random()*1.4}s;animation-delay:${Math.random()*.6}s`;
     d.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 0C11 7 13 9 20 10C13 11 11 13 10 20C9 13 7 11 0 10C7 9 9 7 10 0Z"/></svg>';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
 
@@ -2344,7 +2344,7 @@ function qBadges(sid,ws){const enj=items().find(i=>i.k==='enj'),B=BON().filter(b
   const LG=[['🪐','الكوكب الكامل','الدرجة الكاملة في ٣ أسابيع',perf>=3],['🖋️','قلم المسار','كتب فائدة في كل لقاءات مساره',trAll],['🌠','الشهاب الثاقب','نجم الأسبوع أسبوعين متتاليين',twoStar]];
   return L.concat(LG.map(b=>b[3]?b.concat(['lg']):['🔒','وسام أسطوري','شرطه سرّي… اكتشفه بنفسك',false,'lg']))}
 vMe.after=()=>{const s=sess(),st=s&&s.sid&&sOf(s.sid);if(!st||!canSee())return;const i=RANKS().findIndex(r=>r[1]===rankOf(sTotal(st.id))[1]),k='majrah-term-rk-'+st.id,o=LS.get(k);LS.set(k,i);
-  if(typeof o==='number'&&i>o){confetti();buzz([30,40,30,40,60]);toast('🎉 مبروك! ترقّيت إلى رتبة «'+RANKS()[i][1]+'» '+RANKS()[i][2],0,{res:1})}};
+  if(typeof o==='number'&&i>o){confetti({res:1});buzz([30,40,30,40,60]);toast('🎉 مبروك! ترقّيت إلى رتبة «'+RANKS()[i][1]+'» '+RANKS()[i][2],0,{res:1})}};
 /* ---------- بطاقة رائد الفضاء v2 ---------- */
 function helmetSVG(c,em){return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="hm1" cx="35%" cy="25%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b9c4da"/></radialGradient>
  <linearGradient id="hm2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset=".55" stop-color="#14204a"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>
