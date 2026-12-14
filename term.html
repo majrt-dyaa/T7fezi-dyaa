@@ -1628,20 +1628,20 @@ function destArt(i,big){if(!i)return'';const C=['','#DCE3FF','#BFD8FF','#FFB27A'
 function raceTop(R){const lead=Math.max(0,...R.map(x=>x.win)),D=DEST();const i=D.findIndex((d,j)=>j>=3&&d[0]>=lead*1.12);return i<0?D.length-1:i}
 
 function orbitHTML(R){
-  const D=DEST(),ti=raceTop(R),T=D[ti][0]||100,me=sess(),pct=v=>Math.min(1,Math.max(0,v/T))*84;
-  const lanes=G().map(g=>R.find(x=>x.id===g.id)).filter(Boolean),lead=R[0],started=lead&&lead.win>0;
+  const see=canSee(),D=DEST(),ti=see?raceTop(R):3,T=D[ti][0]||100,me=sess(),pct=v=>see?Math.min(1,Math.max(0,v/T))*84:0;
+  const lanes=G().map(g=>R.find(x=>x.id===g.id)).filter(Boolean),lead=R[0],began=lead&&lead.win>0,started=see&&began;
   let last=-1e9;const vis=D.slice(0,ti+1).filter((d,i)=>{if(i===ti||i===0){last=d[0];return true}if((d[0]-last)/T<.075||(D[ti][0]-d[0])/T<.075)return false;last=d[0];return true});
   const art=D.findIndex(d=>d===D[ti]);
   return `<div class="race">${destArt(art,1)?`<div class="goal">${destArt(art,1)}</div>`:''}
   <div class="cap">🏁 السباق إلى حافة المجرة · اضغط على أي مكوك لزيارته</div>
   <div class="goalc">🎯 الهدف التالي: ${D[ti][2]} ${D[ti][1]}</div>
-  ${started?'':`<div class="pad"><div class="k">🛫 كل المكوكات على منصة الإطلاق</div><h3>المحركات دافية… والسباق على وشك يبدأ</h3>${(()=>{const t=firstRecAt();return t>Date.now()?`<b data-cd="${t}">${tLeft(t-Date.now())}</b><div class="mu" style="font-size:12px">على أول رصد للنقاط</div>`:'<div class="mu" style="font-size:13px">بانتظار أول رصد للنقاط</div>'})()}</div>`}
+  ${began?'':`<div class="pad"><div class="k">🛫 كل المكوكات على منصة الإطلاق</div><h3>المحركات دافية… والسباق على وشك يبدأ</h3>${(()=>{const t=firstRecAt();return t>Date.now()?`<b data-cd="${t}">${tLeft(t-Date.now())}</b><div class="mu" style="font-size:12px">على أول رصد للنقاط</div>`:'<div class="mu" style="font-size:13px">بانتظار أول رصد للنقاط</div>'})()}</div>`}
   <div class="otkw">${OTK.h&&Date.now()<OTK.u?OTK.h.replace('class="otk"','class="otk" style="animation-delay:-'+((Date.now()-OTK.u+6000)/1000).toFixed(2)+'s"'):''}</div>
   <div class="track">${vis.map(d=>{const i=D.indexOf(d);return`<div class="ms" style="bottom:calc(${pct(d[0])}% + 30px)"><span>${destArt(i)||d[2]} ${d[1]}</span></div>`}).join('')}
-  <div class="lanes">${lanes.map(x=>{const rk=R.indexOf(x)+1,mine=me&&me.g===x.id,p=pct(x.win);return`<div class="lane ${mine?'mine':''}" style="--c:${x.g.c}" data-go="group/${x.id}" tabindex="0" role="link" aria-label="${esc(x.g.n)}: المركز ${AR(rk)}">
+  <div class="lanes">${lanes.map(x=>{const rk=R.indexOf(x)+1,mine=me&&me.g===x.id,p=pct(x.win);return`<div class="lane ${mine?'mine':''}" style="--c:${x.g.c}" data-go="group/${x.id}" tabindex="0" role="link" aria-label="${esc(x.g.n)}${see?': المركز '+AR(rk):''}">
    <div class="trail" data-p="${p}"></div>
-   <div class="ship ${rk===1&&started?'lead':''} ${started?'':'idle'}" data-p="${p}">${rk===1&&started?'<b class="crown">👑</b>':''}${mine?'<span class="you">مكوكك</span>':''}<span class="dist tn">${x.win?fmt(x.win):'٠'}</span>${planetSVG(x,{w:44,k:'r'})}</div>
-   <div class="lname"><b>${AR(rk)}</b>${esc(x.g.n.replace(/^(نجم|مكوك|أسرة)\s+/,''))}</div></div>`}).join('')}</div></div></div>`}
+   <div class="ship ${rk===1&&started?'lead':''} ${started?'':'idle'}" data-p="${p}">${rk===1&&started?'<b class="crown">👑</b>':''}${mine?'<span class="you">مكوكك</span>':''}<span class="dist tn">${see?(x.win?fmt(x.win):'٠'):'؟'}</span>${planetSVG(x,{w:44,k:'r'})}</div>
+   <div class="lname">${see?`<b>${AR(rk)}</b>`:''}${esc(x.g.n.replace(/^(نجم|مكوك|أسرة)\s+/,''))}</div></div>`}).join('')}</div></div></div>`}
 function orbitStart(){requestAnimationFrame(()=>requestAnimationFrame(()=>{
   $$('.race .ship').forEach((e,i)=>{e.style.transitionDelay=(i*.08)+'s';e.style.bottom='calc('+e.dataset.p+'% + 30px)'});
   $$('.race .trail').forEach((e,i)=>{e.style.transitionDelay=(i*.08)+'s';e.style.height='calc('+e.dataset.p+'% - 4px)'})}));
@@ -1852,8 +1852,8 @@ const GFX=(()=>{
       if(!e.target.closest('.sm-card')&&!drag){/*nothing*/}});
     function focus(gid){const x=R.find(r=>r.id===gid);if(!x)return;focusG=gid;lastUser=performance.now();const p=shipPos(gid);go({tgt:p,dist:5.5},1300);
       const ns=nextStage(x.win),rk=R.indexOf(x)+1;card.hidden=false;card.style.setProperty('--c',x.g.c);
-      card.innerHTML=`<button type="button" class="x" aria-label="إغلاق" onclick="this.parentNode.hidden=true">✕</button><div class="ct"><b>${esc(x.g.e||'')} ${esc(x.g.n)}</b><span>المركز ${AR(rk)}</span></div>
-      <div class="cs"><div><b>${canSee()?fmt(x.win):'؟'}</b>${UNIT}</div><div><b>${x.win>0?stageOf(x.win):'🛫'}</b>المرحلة</div><div><b>${AR(x.mem.length)}</b>رواد</div></div>
+      card.innerHTML=`<button type="button" class="x" aria-label="إغلاق" onclick="this.parentNode.hidden=true">✕</button><div class="ct"><b>${esc(x.g.e||'')} ${esc(x.g.n)}</b>${canSee()?`<span>المركز ${AR(rk)}</span>`:''}</div>
+      <div class="cs"><div><b>${canSee()?fmt(x.win):'؟'}</b>${UNIT}</div><div><b>${!canSee()?'؟':x.win>0?stageOf(x.win):'🛫'}</b>المرحلة</div><div><b>${AR(x.mem.length)}</b>رواد</div></div>
       ${ns&&canSee()?`<div class="mu" style="font-size:12px">باقي ${fmt(ns[0]-x.win)} ${UNIT} للوصول إلى ${ns[1]}</div>`:''}<button type="button" class="primary" data-go="group/${gid}">زيارة المكوك ←</button>`}
     function lane(gid){const ids=G().map(g=>g.id),i=ids.indexOf(gid),n=ids.length;return (i-(n-1)/2)*.36}
     function shipPos(gid,s){s=s===undefined?(Sv[gid]||0):s;const onPath=V3.add(V3.add(curve(s),V3.sc(lateral(s),lane(gid))),[0,.18,0]);if(s>=.35)return onPath;
@@ -1863,8 +1863,8 @@ const GFX=(()=>{
       const now=performance.now();R.forEach(x=>{const from=Sv[x.id]===undefined?(opt.from&&opt.from[x.id]!==undefined?opt.from[x.id]:nS[x.id]):Sv[x.id];if(Sv[x.id]===undefined)Sv[x.id]=from;if(Math.abs(from-nS[x.id])>1e-4)tweens[x.id]={a:from,b:nS[x.id],t0:now+(opt.delay||0),ms:opt.ms||1600}});
       S=nS;
       // عناصر المكوكات
-      const me=sess(),lead=R[0]&&R[0].win>0?R[0].id:null;
-      shipsEl.innerHTML=R.map((x,i)=>`<div class="smship" data-g="${x.id}" ${x.id===lead||(me&&me.g===x.id)?'data-al="1"':''} style="--c:${x.g.c}" role="button" tabindex="0" aria-label="${esc(x.g.n)}"><div class="rot">${planetSVG(x,{w:40,k:'sm'+x.id})}</div><div class="lb">${x.id===lead?'👑 ':''}${me&&me.g===x.id?'<i>مكوكك</i>':''}${esc(x.g.n.replace(/^(نجم|مكوك|أسرة)\s+/,''))}</div></div>`).join('');
+      const me=sess(),see=canSee(),lead=see&&R[0]&&R[0].win>0?R[0].id:null;
+      shipsEl.innerHTML=(see?R:G().map(g=>R.find(x=>x.id===g.id)).filter(Boolean)).map((x,i)=>`<div class="smship" data-g="${x.id}" ${x.id===lead||(me&&me.g===x.id)?'data-al="1"':''} style="--c:${x.g.c}" role="button" tabindex="0" aria-label="${esc(x.g.n)}"><div class="rot">${planetSVG(x,{w:40,k:'sm'+x.id})}</div><div class="lb">${x.id===lead?'👑 ':''}${me&&me.g===x.id?'<i>مكوكك</i>':''}${esc(x.g.n.replace(/^(نجم|مكوك|أسرة)\s+/,''))}</div></div>`).join('');
       const started=R.some(x=>x.win>0)&&canSee();if(!started&&!rev){const t=firstRecAt();cap.innerHTML=`<small>🛫 كل المكوكات على منصة الإطلاق</small><b style="font-size:20px">${t>Date.now()?`الرصد الأول بعد <span data-cd="${t}">${tLeft(t-Date.now())}</span>`:'بانتظار أول رصد للنقاط'}</b>`;cap.classList.add('on')}else if(!rev)cap.classList.remove('on');
       if(!opt.keepCam&&!focusG&&!rev)fitView(topS(),opt.instantCam)}
     // الرسم
@@ -1984,7 +1984,7 @@ const pnl=(code,title,body,cls='')=>`<section class="pn ${cls}"><div class="ph">
 const idle=t=>`<div class="idle"><i></i>${t}</div>`;
 function weekEndAt(){const s=new Date(M().start+'T00:00:00');s.setDate(s.getDate()+7*curWeek());return +s}
 function clockTxt(){try{return AR(new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}))}catch(e){return ''}}
-function radarHTML(R){const D=DEST(),ti=raceTop(R),T=D[ti][0]||100,n=R.length||1,C=130,RR=118,see=canSee();
+function radarHTML(R){const see=canSee(),D=DEST(),ti=see?raceTop(R):3,T=D[ti][0]||100,n=R.length||1,C=130,RR=118;
   const rings=D.slice(1,ti+1).filter((d,i,a)=>i===a.length-1||d[0]/T>.3).map(d=>{const r=d[0]/T*RR;return `<circle cx="${C}" cy="${C}" r="${r.toFixed(1)}" fill="none" stroke="#5ff0ff" stroke-opacity=".22" stroke-dasharray="3 4"/><text x="${C}" y="${(C-r-3).toFixed(1)}" font-size="9" fill="#8fc7d8" text-anchor="middle">${d[1]}</text>`}).join('');
   const bl=G().map((g,i)=>{const x=R.find(q=>q.id===g.id)||{win:0},a=(i/n)*Math.PI*2-Math.PI/2,r=Math.max(R[0]&&R[0].win>0?26:64,Math.min(1,x.win/T)*RR),px=C+Math.cos(a)*r,py=C+Math.sin(a)*r,lead=R[0]&&R[0].id===g.id&&R[0].win>0;
     return `<g class="bl" style="animation-delay:${(i*.3).toFixed(1)}s"><line x1="${C}" y1="${C}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="${g.c}" stroke-opacity=".35"/>${lead?`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="13" fill="none" stroke="#ffd27d" stroke-width="2"/>`:''}<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="${g.c}" stroke="#fff" stroke-width="1.5"/><text x="${px.toFixed(1)}" y="${(py-11).toFixed(1)}" font-size="10" fill="#fff" text-anchor="middle" style="paint-order:stroke;stroke:#071430;stroke-width:3px">${esc(g.n.replace(/^(نجم|مكوك|أسرة)\s+/,''))}</text></g>`}).join('');
@@ -2052,11 +2052,11 @@ function vGalaxy(){
    <div style="height:22px"></div>
    ${starsHTML(true)}
    <h3 style="margin:4px 0 12px">🛸 المكوكات</h3>
-   <div class="galaxy stag">${R.map((x,i)=>{const ns=nextStage(x.win),pv=DEST().filter(q=>q[0]<=x.win).pop();return `<article class="pl ${s&&s.g===x.id?'mine':''}" style="--c:${x.g.c}" data-go="group/${x.id}" tabindex="0" aria-label="${esc(x.g.n)}">
-     <span class="wm">${AR(i+1)}</span><span class="rk r${i+1}">${AR(i+1)}</span>
+   <div class="galaxy stag">${(see?R:G().map(g=>R.find(x=>x.id===g.id)).filter(Boolean)).map((x,i)=>{const ns=nextStage(x.win),pv=DEST().filter(q=>q[0]<=x.win).pop();return `<article class="pl ${s&&s.g===x.id?'mine':''}" style="--c:${x.g.c}" data-go="group/${x.id}" tabindex="0" aria-label="${esc(x.g.n)}">
+     ${see?`<span class="wm">${AR(i+1)}</span><span class="rk r${i+1}">${AR(i+1)}</span>`:''}
      ${planetSVG(x,{w:110})}
      <h4>${esc(x.g.e||'')} ${esc(x.g.n)}</h4>
-     ${x.win>0?`<div class="st">${stageOf(x.win)}</div><div class="win"><span data-n="${x.win}">${fmt(x.win)}</span> <small>${UNIT}</small></div>
+     ${!see?'<div class="ready">🔒 مخفي حتى الإعلان</div>':x.win>0?`<div class="st">${stageOf(x.win)}</div><div class="win"><span data-n="${x.win}">${fmt(x.win)}</span> <small>${UNIT}</small></div>
      ${ns?`<div class="nxt">باقي ${fmt(ns[0]-x.win)} ${UNIT} ← ${ns[1]}<div class="bar" style="--c:${x.g.c}"><i style="width:${(x.win-pv[0])/(ns[0]-pv[0])*100}%"></i></div></div>`:'<div class="ready">🌌 وصلوا حافة المجرة!</div>'}`
      :`<div class="ready">🛫 جاهز للإطلاق</div>`}
      <div class="meta"><span>👥 ${AR(x.mem.length)} رواد</span>${x.moons.length?`<span>🧩 ${AR(x.moons.length)}</span>`:''}${AUCON()&&see&&x.avail>0?`<span>⛽ ${fmt(x.avail)}</span>`:''}</div>
@@ -2093,16 +2093,16 @@ function hiddenNote(){return M().hide?`<div class="lock">🔒 النقاط مخ�
 
 /* ---------- المجموعات ---------- */
 function vGroups(){
-  const R=ranked(),started=R[0]&&R[0].win>0;
+  const R=ranked(),started=R[0]&&R[0].win>0,see=canSee(),L=see?R:G().map(g=>R.find(x=>x.id===g.id)).filter(Boolean);
   return `<div class="vh"><div><div class="k">ترتيب السباق</div><h2>🛸 المكوكات</h2><div class="mu">${AR(G().length)} مكوكات · ${AR(ST().length)} رائد فضاء</div></div></div>${hiddenNote()}
-  <div style="display:flex;flex-direction:column;gap:12px" class="stag">${R.map((x,i)=>{const mem=x.mem.map(s=>({s,t:sTotal(s.id)})).sort((a,b)=>b.t-a.t),ns=nextStage(x.win),pv=DEST().filter(q=>q[0]<=x.win).pop();
+  <div style="display:flex;flex-direction:column;gap:12px" class="stag">${L.map((x,i)=>{const mem=x.mem.map(s=>({s,t:sTotal(s.id)})).sort((a,b)=>see?b.t-a.t:String(a.s.n).localeCompare(String(b.s.n),'ar')),ns=nextStage(x.win),pv=DEST().filter(q=>q[0]<=x.win).pop();
    return `<article class="gcard" style="--c:${x.g.c}" data-go="group/${x.id}" tabindex="0">
-   <div class="grk ${started&&i<3?'r'+(i+1):''}">${AR(i+1)}</div>
+   <div class="grk ${see&&started&&i<3?'r'+(i+1):''}">${see?AR(i+1):''}</div>
    <div style="min-width:0"><h3>${esc(x.g.e||'')} ${esc(x.g.n)}</h3>
-    <div class="row" style="gap:6px;margin-top:2px"><span class="chip" style="color:${x.g.c};border-color:${x.g.c}">${x.win>0?stageOf(x.win):'🛫 على منصة الإطلاق'}</span><span class="chip">👥 ${AR(x.mem.length)} رواد</span>${x.size?`<span class="chip">🔥 محركات +${AR(x.size)}</span>`:''}${x.moons.length?`<span class="chip">🧩 ${AR(x.moons.length)} وحدة</span>`:''}${AUCON()&&canSee()&&x.avail>0?`<span class="chip">⛽ ${fmt(x.avail)}</span>`:''}</div>
+    <div class="row" style="gap:6px;margin-top:2px"><span class="chip" style="color:${x.g.c};border-color:${x.g.c}">${!see?'🔒 مخفي حتى الإعلان':x.win>0?stageOf(x.win):'🛫 على منصة الإطلاق'}</span><span class="chip">👥 ${AR(x.mem.length)} رواد</span>${x.size?`<span class="chip">🔥 محركات +${AR(x.size)}</span>`:''}${x.moons.length?`<span class="chip">🧩 ${AR(x.moons.length)} وحدة</span>`:''}${AUCON()&&canSee()&&x.avail>0?`<span class="chip">⛽ ${fmt(x.avail)}</span>`:''}</div>
     ${x.g.sup?`<div class="mu" style="font-size:12px;margin-top:4px">${esc(x.g.sup)}</div>`:''}</div>
-   <div style="display:flex;align-items:center;gap:12px"><div class="gsh">${planetSVG(x,{w:58,k:'gl'})}</div><div class="gd"><b data-n="${x.win}">${fmt(x.win)}</b><span class="mu" style="font-size:12px">${UNIT}</span></div></div>
-   ${x.win>0?`<div class="gbar">${ns?`باقي ${fmt(ns[0]-x.win)} ${UNIT} للوصول إلى ${ns[1]}`:'🌌 وصلوا حافة المجرة!'}<div class="bar" style="margin-top:5px;--c:${x.g.c}"><i style="width:${ns?(x.win-pv[0])/(ns[0]-pv[0])*100:100}%"></i></div></div>`:''}
+   <div style="display:flex;align-items:center;gap:12px"><div class="gsh">${planetSVG(x,{w:58,k:'gl'})}</div><div class="gd">${see?`<b data-n="${x.win}">${fmt(x.win)}</b>`:'<b>؟</b>'}<span class="mu" style="font-size:12px">${UNIT}</span></div></div>
+   ${see&&x.win>0?`<div class="gbar">${ns?`باقي ${fmt(ns[0]-x.win)} ${UNIT} للوصول إلى ${ns[1]}`:'🌌 وصلوا حافة المجرة!'}<div class="bar" style="margin-top:5px;--c:${x.g.c}"><i style="width:${ns?(x.win-pv[0])/(ns[0]-pv[0])*100:100}%"></i></div></div>`:''}
    ${mem.length?`<div class="gmem">${mem.map(m=>`<span class="chip" style="color:var(--ink)"><span class="av" style="--c:${x.g.c};width:20px;height:20px;font-size:12px">${esc(ini(m.s.n))}</span>${esc(m.s.n)} ${canSee()&&m.t?'<b class="tn">'+fmt(m.t)+'</b>':''}${flame(m.s.id)}</span>`).join('')}</div>`:''}</article>`}).join('')}</div>`}
 
 
@@ -2116,10 +2116,10 @@ function vGroup(r){
   return `<button class="ghost sm" data-go="groups">→ المكوكات</button>
   <section class="ghero" style="--c:${g.c};margin-top:8px">
    <div>${planetSVG(x,{w:150,k:'h'})}</div>
-   <div><div class="k mu">${stageOf(x.win)}${g.sup?' · '+esc(g.sup):''}</div><h2>${esc(g.e||'')} ${esc(g.n)}</h2>
-    <div class="stats" style="margin-top:12px"><div><b data-n="${x.win}">${fmt(x.win)}</b>🚀 المسافة (${UNIT})</div><div><b>#${AR(rank)}</b>🏆 من ${AR(G().length)}</div>${AUCON()?`<div><b>${canSee()?fmt(x.avail):'؟'}</b>⛽ وقود متاح${x.reserved&&canSee()?'<br><small>'+AR(x.reserved)+' محجوز بالمزاد</small>':''}</div>`:''}<div><b>${canSee()?fmt(x.pts):'؟'}</b>📊 مجموع النقاط</div></div>
-    <div style="margin-top:12px;font-size:13px" class="mu">متوسط الرواد ${fmt(x.avg)} + محركات ${AR(x.size)} + وحدات ${AR(x.moonV)}${x.duelV?' + تحديات '+AR(x.duelV):''}${ns?' · باقي '+fmt(ns[0]-x.win)+' للوصول إلى '+ns[2]+' «'+ns[1]+'»':' · وصلتم حافة المجرة!'}</div>
-    <div class="bar" style="margin-top:6px;--c:${g.c}"><i style="width:${ns?((x.win-pv[0])/(ns[0]-pv[0])*100):100}%"></i></div></div>
+   <div><div class="k mu">${canSee()?stageOf(x.win):'🔒 مخفي حتى الإعلان'}${g.sup?' · '+esc(g.sup):''}</div><h2>${esc(g.e||'')} ${esc(g.n)}</h2>
+    <div class="stats" style="margin-top:12px"><div><b ${canSee()?`data-n="${x.win}"`:''}>${canSee()?fmt(x.win):'؟'}</b>🚀 المسافة (${UNIT})</div><div><b>${canSee()?'#'+AR(rank):'؟'}</b>🏆 من ${AR(G().length)}</div>${AUCON()?`<div><b>${canSee()?fmt(x.avail):'؟'}</b>⛽ وقود متاح${x.reserved&&canSee()?'<br><small>'+AR(x.reserved)+' محجوز بالمزاد</small>':''}</div>`:''}<div><b>${canSee()?fmt(x.pts):'؟'}</b>📊 مجموع النقاط</div></div>
+    ${canSee()?`<div style="margin-top:12px;font-size:13px" class="mu">متوسط الرواد ${fmt(x.avg)} + محركات ${AR(x.size)} + وحدات ${AR(x.moonV)}${x.duelV?' + تحديات '+AR(x.duelV):''}${ns?' · باقي '+fmt(ns[0]-x.win)+' للوصول إلى '+ns[2]+' «'+ns[1]+'»':' · وصلتم حافة المجرة!'}</div>
+    <div class="bar" style="margin-top:6px;--c:${g.c}"><i style="width:${ns?((x.win-pv[0])/(ns[0]-pv[0])*100):100}%"></i></div>`:''}</div>
   </section>
   ${AUCON()||x.moons.length?`<h3 style="margin:22px 0 10px">🧩 حجرات المكوك (${AR(x.moons.length)}/${AR(x.cap)})</h3>
   <div class="slots" style="--c:${g.c}">${slots.join('')}</div>`:''}
@@ -2253,7 +2253,7 @@ function vLesson(r){
 /* ---------- سجل المجرة ---------- */
 const HALL=()=>(S.raw.hall&&S.raw.hall.list)||[];
 function vLog(){
-  const cw=curWeek(),ws=released().filter(w=>w<=cw).reverse();
+  const cw=curWeek(),ws=canSee()?released().filter(w=>w<=cw).reverse():[];
   const evs=ws.map(w=>{const L=ST().map(x=>({s:x,v:sWeek(w,x.id)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);if(!L.length)return'';
     const gs=G().map(g=>{const m=membersAt(g.id,w);return{g,avg:m.length?m.reduce((a,x)=>a+sWeek(w,x.id),0)/m.length:0}}).sort((a,b)=>b.avg-a.avg);
     const tot=L.reduce((a,x)=>a+x.v,0),bn=S.ben.filter(b=>!b.hide&&weekOfDate(b.at)===w).length,top=gs[0];
@@ -2266,7 +2266,7 @@ function vLog(){
    <div style="margin-top:8px">👑 المركبة البطلة: <b>${esc(h.champ||'—')}</b></div>${(h.stars||[]).length?`<div style="margin-top:6px;font-size:14px">${h.stars.map((x,i)=>`<div>${['🥇','🥈','🥉'][i]||'⭐'} ${esc(x)}</div>`).join('')}</div>`:''}${h.note?`<div class="mu" style="font-size:13px;margin-top:6px">${esc(h.note)}</div>`:''}</div>`).join('')}</div>`
    :teaser('🏛','قاعة المشاهير تنتظر أول أبطالها','في نهاية كل ترم تُحفر هنا أسماء المكوك البطل وأول ثلاثة رواد… وتبقى للأعوام الجاية. اسمك ممكن يكون أولها')}
   <h3 style="margin:22px 0 12px">🛰 سجل رحلة ${esc(M().name||'الترم')}</h3>
-  ${evs?`<div class="tl">${evs}</div>`:teaser('📜','صفحات التاريخ تنتظر','كل أسبوع ينرصد يُكتب هنا تلقائيًا: نجم الأسبوع والمكوك الأقوى وفوائد الجدارية',cdBox())}`}
+  ${!canSee()?'<div class="lock">🔒 نتائج الأسابيع مخفية حتى الإعلان</div>':evs?`<div class="tl">${evs}</div>`:teaser('📜','صفحات التاريخ تنتظر','كل أسبوع ينرصد يُكتب هنا تلقائيًا: نجم الأسبوع والمكوك الأقوى وفوائد الجدارية',cdBox())}`}
 
 /* ---------- رحلتي ---------- */
 function vMe(){
