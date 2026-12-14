@@ -1154,7 +1154,7 @@ const fmt=n=>{n=r1(n);return AR(Number.isInteger(n)?String(n):n.toFixed(1)).repl
 const AR=s=>String(s).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const norm=s=>String(s||'').trim().replace(/[ًٌٍَُِّْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ');
 const ini=n=>String(n||'؟').trim().replace(/^(ال)/,'').charAt(0)||'؟';
-let toastT;function toast(m,err){const t=$('#toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(toastT);toastT=setTimeout(()=>t.className='toast'+(err?' err':''),3200)}
+let toastT;function toast(m,err){const t=$('#toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(toastT);toastT=setTimeout(()=>{t.className='toast'+(err?' err':'');toastT=setTimeout(()=>{t.textContent=''},400)},3200)}
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const codeHash=(g,c)=>sha('majrah-term:'+g+':'+String(c).trim());
 const dISO=d=>{const z=new Date(d);z.setMinutes(z.getMinutes()-z.getTimezoneOffset());return z.toISOString().slice(0,10)};
@@ -1844,7 +1844,7 @@ const GFX=(()=>{
     addEventListener('pointerup',()=>{drag=null});
     el.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();cam.dist=Math.max(4,Math.min(50,cam.dist*(e.deltaY>0?1.1:.9)));lastUser=performance.now()},{passive:false});
     el.addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(b){const k=b.dataset.sm;lastUser=performance.now();
-      if(k==='in')go({dist:Math.max(4,cam.dist*.75)},500);if(k==='out')go({dist:Math.min(50,cam.dist*1.33)},500);if(k==='fit'){card.hidden=true;focusG=null;fitView(topS())}
+      if(k==='in')go({dist:Math.max(4,cam.dist*.75)},500);if(k==='out')go({dist:Math.min(50,cam.dist*1.33)},500);if(k==='close')closeCard();if(k==='fit'){closeCard();fitView(topS())}
       if(k==='mine'){const s=sess();if(s&&s.g)focus(s.g);else toast('ادخل بمكوكك أول 🔑')}
       if(k==='track'){LS.set('majrah-term-view','track');RENDER()}
       if(k==='q'){toast(Q===2?'⚡ جودة خفيفة… جاري التحديث':'✨ جودة عالية… جاري التحديث');setTimeout(()=>GFX.setQ(Q===2?1:2),600)}return}
@@ -1852,8 +1852,10 @@ const GFX=(()=>{
       if(!e.target.closest('.sm-card')&&!drag){/*nothing*/}});
     function focus(gid){const x=R.find(r=>r.id===gid);if(!x)return;focusG=gid;lastUser=performance.now();const p=shipPos(gid);go({tgt:p,dist:5.5},1300);fillCard(x,gid)}
     // محتوى البطاقة يُبنى من الصلاحية الحالية فقط (يُعاد بناؤه عند الإخفاء)
+    // إغلاق البطاقة يمسح محتواها: البطاقة المغلقة لا تحمل بيانات
+    function closeCard(){card.hidden=true;card.innerHTML='';focusG=null}
     function fillCard(x,gid){const see=canSee(),ns=nextStage(x.win),rk=R.indexOf(x)+1;card.hidden=false;card.style.setProperty('--c',x.g.c);
-      card.innerHTML=`<button type="button" class="x" aria-label="إغلاق" onclick="this.parentNode.hidden=true">✕</button><div class="ct"><b>${esc(x.g.e||'')} ${esc(x.g.n)}</b>${see?`<span>المركز ${AR(rk)}</span>`:''}</div>
+      card.innerHTML=`<button type="button" class="x" aria-label="إغلاق" data-sm="close">✕</button><div class="ct"><b>${esc(x.g.e||'')} ${esc(x.g.n)}</b>${see?`<span>المركز ${AR(rk)}</span>`:''}</div>
       <div class="cs"><div><b>${see?fmt(x.win):'؟'}</b>${UNIT}</div><div><b>${!see?'؟':x.win>0?stageOf(x.win):'🛫'}</b>المرحلة</div><div><b>${AR(x.mem.length)}</b>رواد</div></div>
       ${ns&&see?`<div class="mu" style="font-size:12px">باقي ${fmt(ns[0]-x.win)} ${UNIT} للوصول إلى ${ns[1]}</div>`:''}<button type="button" class="primary" data-go="group/${gid}">زيارة المكوك ←</button>`}
     function lane(gid){const ids=G().map(g=>g.id),i=ids.indexOf(gid),n=ids.length;return (i-(n-1)/2)*.36}
@@ -1861,7 +1863,9 @@ const GFX=(()=>{
       const e=planetPos(0),pad=V3.add(V3.add(e,[0,PLAN[0].r+.45,0]),V3.sc(V3.nrm(V3.sub(PATH[1],PATH[0])),lane(gid)*1.6));const k=s/.35;return V3.lerp(pad,onPath,k*k*(3-2*k))}
     // تحديث البيانات
     function update(rk,opt={}){if(!W)size();R=rk;const nS={};R.forEach(x=>{nS[x.id]=canSee()?sOf(x.win):0});
-      if(!canSee()){stopReveal();tweens={};R.forEach(x=>{Sv[x.id]=0});if(!card.hidden&&focusG){const fx=R.find(r=>r.id===focusG);if(fx)fillCard(fx,focusG);else{card.hidden=true;card.innerHTML='';focusG=null}}}
+      if(!canSee()){stopReveal();tweens={};R.forEach(x=>{Sv[x.id]=0})}
+      // البطاقة: المفتوحة تُبنى من البيانات والصلاحية الحالية في الاتجاهين، والمغلقة تُمسح
+      if(card.hidden||!focusG){if(card.hidden)card.innerHTML=''}else{const fx=R.find(r=>r.id===focusG);if(fx)fillCard(fx,focusG);else closeCard()}
       const now=performance.now();R.forEach(x=>{const from=Sv[x.id]===undefined?(opt.from&&opt.from[x.id]!==undefined?opt.from[x.id]:nS[x.id]):Sv[x.id];if(Sv[x.id]===undefined)Sv[x.id]=from;if(Math.abs(from-nS[x.id])>1e-4)tweens[x.id]={a:from,b:nS[x.id],t0:now+(opt.delay||0),ms:opt.ms||1600}});
       S=nS;
       // عناصر المكوكات
@@ -1923,7 +1927,7 @@ const GFX=(()=>{
     let revT=[];const later=(f,ms)=>{const t=setTimeout(()=>{revT=revT.filter(x=>x!==t);f()},ms);revT.push(t)};
     function stopReveal(){revT.forEach(clearTimeout);revT=[];if(rev){rev=null}cap.classList.remove('on');cap.innerHTML=''}
     function reveal(prevR,curR,week){if(!canSee())return;const from={};prevR.forEach(x=>{from[x.id]=canSee()?sOf(x.win):0});
-      Sv={};tweens={};card.hidden=true;focusG=null;rev=true;update(curR,{from,delay:1500,ms:3600,keepCam:true});
+      Sv={};tweens={};closeCard();rev=true;update(curR,{from,delay:1500,ms:3600,keepCam:true});
       fitView(Math.min(8,Math.max(2.5,Math.min(...Object.values(from))+1)),true);cam.yaw-=.5;go({},0);
       later(()=>{if(!canSee())return;fitView(topS());camTo&&(camTo.ms=4200);camTo&&(camTo.to.yaw=cam.yaw+.5)},1300);
       const P0=prevR.map(x=>x.id),P1=curR.map(x=>x.id),ov=[];P1.forEach((id,i)=>{const j=P0.indexOf(id);if(j>i){const o=gOf(P0[i]);ov.push(`🚀 ${esc(gOf(id).n)} تجاوز ${o?esc(o.n):''}`)}});
