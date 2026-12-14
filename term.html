@@ -1014,7 +1014,6 @@ table td,table th{border-color:var(--line)!important}
 .mc.stu{display:flex;flex-direction:column}.mc.stu>.sbar{order:0}.mc.stu>.mestrip{order:1}.mc.stu>.nstep{order:2}.mc.stu>.con{order:3;margin-top:12px}.mc.stu>.tick{order:4}.mc.stu>.lock{order:5}.mc.stu>.tele{order:6}.mc.stu>.tdots{order:7}
 .nstep{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:10px 14px;min-height:52px;border-radius:var(--r-m,12px);background:var(--surface2);border:1px solid var(--line2);color:var(--ink);text-decoration:none;text-align:start;font:inherit}
 .nstep>span:first-child{font-size:22px}.nstep>span:nth-child(2){flex:1;min-width:0;font-size:15px}.nstep small{display:block;color:var(--sand);font-size:12px}.nstep b{color:var(--gold);font:700 16px Plex,sans-serif}
-.mestrip.guest{flex-wrap:wrap}.mestrip.guest .gbtn{display:flex;gap:8px;flex-wrap:wrap}
 .tdots{display:none}
 .sm-ui{gap:6px}.sm-ui .smb{width:40px;height:40px;display:grid;place-items:center;color:var(--ink)}.sm-ui .smb svg{width:18px;height:18px}.sm-ui .smb>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .sm-ui .sm-x{display:none}.sm-ui.open .sm-x{display:flex;flex-direction:column;gap:6px;position:absolute;top:calc(100% + 6px);inset-inline-start:0;padding:6px;border-radius:12px;background:#0B1129f2;border:1px solid var(--line2)}
@@ -1035,10 +1034,43 @@ dialog .how{margin-top:12px}dialog .how b{display:block;color:var(--sand);font-s
 @media (prefers-reduced-motion:reduce){.stx{animation:none;display:none}}
 fieldset{min-width:0;max-width:100%}fieldset legend{max-width:100%}fieldset legend input{width:min(100%,260px)}fieldset input,fieldset select,.frm input{max-width:100%;min-width:0}
 .adm .side{scrollbar-width:none}
-.empty .ghost,.card.fresh .ghost,.mestrip.guest .ghost{border:1px solid var(--line2);color:var(--ink)}
+.empty .ghost,.card.fresh .ghost{border:1px solid var(--line2);color:var(--ink)}
 #botnav button{white-space:nowrap;line-height:1.3}
 @media (max-width:360px){#botnav button{font-size:11px;padding-inline:0}}
 @media (max-width:760px){.mc.stu .sbar .mclogo,.mc.stu .sbar .live{display:none}.mc.stu .sbar{padding-block:10px}}
+
+/* مدخل السباق */
+.launch{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:var(--r-l);background:#101937}
+.launch .horizon{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+.launch .flight{position:absolute;left:4%;top:2%;width:47%;height:92%;z-index:-1}
+.launch-copy{padding:30px clamp(24px,4vw,68px) 36px}
+.launch-copy small{color:var(--sand);font-size:15px}
+.launch-copy h1{font:700 clamp(34px,4vw,52px)/1.35 Messiri,Plex,serif;color:var(--ink);margin:5px 0}
+.launch-copy p{font-size:17px;color:var(--ink);margin:0 0 20px}
+.launch .gbtn{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.launch .gbtn button{min-height:48px;padding-inline:20px}
+.launch .ghost{color:var(--ink);border:1px solid var(--line2);background:#101937}
+.launch .ghost:hover{background:var(--surface)}
+.mc:has(>.launch) .sbar{margin-top:10px}
+body:not(.big) .mc:has(>.launch) .sbar .ttl b,body:not(.big) .mc .sbar .mclogo{display:none}
+body:not(.big) .mc .sbar .ttl small{font-size:14px}
+.mc .mestrip{padding:18px;gap:16px}
+.mc .mestrip .msi>b{font-size:21px}
+.mc .mestrip .msbar{height:8px;margin-block:9px}
+.mc .mestrip .mss b{font-size:22px}
+@media(max-width:760px){
+ .launch-copy{padding:22px 16px 18px}
+ .launch-copy h1{font-size:clamp(26px,7.6vw,34px);margin-block:7px}
+ .launch-copy p{width:57%;font-size:15px;line-height:1.65;margin-bottom:18px}
+ .launch .flight{width:42%;left:-1%;height:66%;top:0}
+ .launch .gbtn{gap:8px}
+ .launch .gbtn button{flex:auto;font-size:15px;padding-inline:8px}
+ body:not(.big) .mc .sbar{gap:8px;padding:10px 12px;justify-content:space-between}
+ body:not(.big) .mc:has(>.launch) .sbar .ttl,body:not(.big) .mc .sbar .ttl small{display:none}
+ .mc .sbar .sv{padding-inline:6px;font-size:14px}
+ .mc .sbar .live{padding-inline:6px;font-size:12px}
+ .mc .mestrip{gap:10px;padding:14px}
+}
 </style>
 </head>
 <body>
@@ -1890,7 +1922,7 @@ const GFX=(()=>{
 
 /* ---------- غرفة التحكم ---------- */
 /* شريط «أنا»: أهم معلومات الطالب أول ما يفتح */
-function meStrip(){const s=sess();if(!s)return guestStrip();const g=gOf(s.g);if(!g)return'';const R=ranked(),gr=R.findIndex(x=>x.id===g.id)+1,see=canSee();
+function meStrip(){const s=sess();if(!s)return'';const g=gOf(s.g);if(!g)return'';const R=ranked(),gr=R.findIndex(x=>x.id===g.id)+1,see=canSee();
   const st=s.sid&&sOf(s.sid);
   if(!st)return`<a class="mestrip" href="#me" style="--c:${g.c}"><span class="msav">${esc(g.e||ini(g.n))}</span><div class="msi"><b>${esc(g.n)}</b><small>اختر اسمك عشان تشوف نقاطك ورتبتك</small></div><span class="msgo">‹</span></a>`;
   const tot=sTotal(st.id),r=rankOf(tot),nx=RANKS().find(x=>x[0]>tot),pc=nx?Math.max(0,Math.min(100,(tot-r[0])/Math.max(1,nx[0]-r[0])*100)):100,rk=rkOf(studentsRanked(),st.id),fl=streakOf(st.id).n;
@@ -1899,7 +1931,35 @@ function meStrip(){const s=sess();if(!s)return guestStrip();const g=gOf(s.g);if(
    <div class="msi"><b>${esc(st.n.split(' ')[0])} <span class="msrk">${r[2]} ${r[1]}</span></b>
     ${see?`<div class="msbar"><i style="width:${pc}%"></i></div><small>${nx?`باقي ${fmt(r1(nx[0]-tot))} نقطة على «${nx[1]}»`:'وصلت أعلى رتبة'}</small>`:'<small>النقاط مخفية الآن · تنتظر الإعلان</small>'}</div>
    <div class="mss"><div><b>${see?fmt(tot):'؟'}</b><small>نقطة</small></div><div><b>${see?'#'+AR(rk):'؟'}</b><small>ترتيبك</small></div><div><b>${see&&gr?'#'+AR(gr):'؟'}</b><small>مكوكك</small></div>${fl>=2?`<div><b>🔥${AR(fl)}</b><small>شعلة</small></div>`:''}</div></a>`}
-function guestStrip(){if(isStaff())return'';return`<div class="mestrip guest"><div class="msi"><b>أهلًا بك في مجرّة ضياء</b><small>ادخل برمز مكوكك عشان تشوف نقاطك ورتبتك وترتيب مكوكك</small></div><div class="gbtn"><button class="primary" data-act="login">دخول المكوك</button><button class="ghost" data-act="howto">كيف أجمع النقاط؟</button></div></div>`}
+function guestStrip(){return `<section class="launch" aria-labelledby="launch-title">
+ <svg class="horizon" viewBox="0 0 1000 260" preserveAspectRatio="none" aria-hidden="true">
+  <path fill="#262951" d="M0 165Q90 130 210 200T540 204T1000 177V260H0Z"/>
+  <path fill="#59405A" d="M0 225Q145 152 315 211T630 224T1000 218V260H0Z"/>
+  <path fill="#B56E58" d="M0 200Q86 178 206 233T570 241Q820 189 1000 247V260H0Z"/>
+  <path fill="#302744" d="M0 204Q86 179 206 236T570 244Q820 192 1000 250V260H0Z"/>
+  <path fill="#11162F" d="M0 221Q180 284 400 226T760 241L1000 256V260H0Z"/>
+ </svg>
+ <svg class="flight" viewBox="0 0 310 225" aria-hidden="true">
+  <path fill="#F2C46D" d="M61 27a28 28 0 1 0 35 37A31 31 0 0 1 61 27"/>
+  <path d="M10 161Q125 -2 299 58" stroke="#E9C08A" stroke-dasharray="3 7" fill="none" opacity=".55"/>
+  ${[[31,108],[121,32],[274,106],[106,186],[245,24],[64,143],[290,150],[163,17],[12,72],[224,168]].map(([x,y],i)=>`<path fill="${i%2?'#5FB9B2':'#F3EEDF'}" transform="translate(${x} ${y}) scale(${i%3?.48:1})" d="M0-8Q1-1 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8"/>`).join('')}
+  <g transform="translate(177 106) rotate(29)">
+   <path fill="#E58A63" d="M-14 40Q-12 78 0 103Q12 78 14 40"/>
+   <path fill="#F2C46D" d="M-8 42L0 83L8 42"/>
+   <path fill="#5FB9B2" d="M-16 3Q-43 19-37 54L0 33L37 54Q43 19 16 3"/>
+   <path fill="#F3EEDF" d="M0-83Q-35-47-19 39H19Q35-47 0-83"/>
+   <path fill="#E58A63" d="M0-83Q-12-70-16-53H16Q12-70 0-83"/>
+   <circle cy="-29" r="14" fill="#182046"/><circle cy="-29" r="10" fill="#5FB9B2"/>
+   <path d="M-18 40H18" stroke="#E9C08A" stroke-width="7"/>
+   <rect x="-21" y="-7" width="42" height="24" rx="5" fill="#182046"/>
+   <image href="${LOGO_L}" x="-19" y="-6" width="38" height="22"/>
+  </g>
+ </svg>
+ <div class="launch-copy"><small>فريق ضياء · سباق المكوكات</small>
+ <h1 id="launch-title">مجرّة ضياء</h1>
+ <p>تابع نقاطك ورتبتك وشوف وين وصل مكوكك.</p>
+ <div class="gbtn"><button class="primary" data-act="login">دخول برمز المكوك</button><button class="ghost" data-act="howto">كيف أجمع النقاط؟</button></div></div>
+ </section>`}
 function nextStepHTML(st){const cw=curWeek(),ms=msnOf(cw);if(ms&&!wX(cw,st.id)._msn)return`<a class="nstep" href="#me"><span aria-hidden="true">🎯</span><span><small>مهمة الأسبوع</small>${esc(ms.t)}</span><b>+${AR(+ms.p||0)}</b></a>`;
   const t=st.tr&&trOf(st.tr),L=t?TRLES(t.k).filter(l=>!l.hide&&weekOfDate(l.at)===cw):[],mine=t?new Set(trMeetingsOf(st.id).map(l=>l.id)):new Set(),open=L.find(l=>!mine.has(l.id));
   if(open)return`<a class="nstep" href="#track/${t.k}"><span aria-hidden="true">${t.e||'✍️'}</span><span><small>لقاء ${esc(t.n)}</small>اكتب فوائدك من «${esc(open.t)}»</span><b>+${AR(trBonus())}</b></a>`;
@@ -1944,6 +2004,7 @@ function vGalaxy(){
   const FL=all.map(x=>({s:x,n:streakOf(x.id).n,g:gOf(x.g)})).filter(x=>x.n>=2).sort((a,b)=>b.n-a.n).slice(0,4);
   const wcd=weekEndAt(),useMap=GFX.Q()&&LS.get('majrah-term-view')!=='track';
   return `<div class="mc ${s&&s.sid&&!isStaff()?'stu':''}">
+  ${!s&&!isStaff()?guestStrip():''}
   <div class="sbar"><span class="live"><i></i>بث مباشر</span>
    <img class="mclogo" src="${LOGO_L}" alt=""><div class="ttl"><b>مجرّة ضياء</b><small>فريق ضياء · لجنة التحفيزية والمتابعة</small></div>
    <div class="sv hm"><small>الوقت</small><b data-clock>${clockTxt()}</b></div>
