@@ -1251,13 +1251,36 @@ body:not(.big) .mc.stu .tdots{display:none}
 .routeGuide[open] summary:after{transform:rotate(225deg)}
 .routeGuide summary b,.routeGuide .up{color:var(--fl-accent)}
 .routeGuide ol{list-style:none;padding:0;margin:8px 0}
-.routeGuide li{display:flex;align-items:center;gap:10px;min-height:36px;position:relative;padding-inline:5px;flex-wrap:wrap}
-.routeGuide li:before{content:"";width:9px;height:9px;transform:rotate(45deg);border:1px solid var(--fl-copy)}
-.routeGuide li:not(:last-child):after{content:"";width:1px;height:calc(100% - 18px);background:var(--line2);position:absolute;inset-inline-start:10px;top:calc(50% + 9px)}
-.routeGuide .here:before{background:var(--gold);border-color:var(--gold)}
-.routeGuide .up:before{border:2px dotted currentColor}
-.routeGuide li span{margin-inline-start:auto;font-size:14px;color:var(--fl-copy)}
-.routeGuide li b{font-size:14px}
+.routeGuide li{position:relative}
+.routeGuide li:not(:last-child):after{content:"";position:absolute;bottom:-6px;inset-inline-start:19px;height:12px;border-inline-start:1px solid var(--line2);pointer-events:none}
+.starStop{background:none;border:0;padding:6px 4px;border-radius:9px;text-align:start;width:100%;display:flex;align-items:center;gap:8px;min-height:48px;color:var(--ink);font:inherit}
+.starStop svg{width:30px;height:30px;flex:none}
+.starStop span{margin-inline-start:auto;font-size:14px;color:var(--fl-copy)}
+.starStop b{font-size:14px;color:var(--fl-accent)}
+.here .starStop b{color:var(--gold)}
+.starStop:hover,.starStop:focus-visible{background:var(--surface2)}
+.starStop:focus-visible,.raceFold:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.starStop:after{content:"";width:7px;height:7px;flex:none;border-block-end:2px solid var(--teal);border-inline-end:2px solid var(--teal);transform:rotate(45deg);margin-inline:4px}
+.mapDune{position:absolute;inset:0 auto auto 0;width:160px;height:88px;transform-origin:0 0;pointer-events:none}
+.stopNote{display:flex;align-items:center;gap:10px;min-height:52px;color:var(--ink);font-size:16px;overflow-wrap:anywhere}
+.stopNote[hidden]{display:none}
+.stopNote svg{width:42px;height:42px;flex:none}
+.stopNote:focus{outline:0}
+.stopNote b{font:700 16px/1.5 Plex,sans-serif}
+.stopNote button{margin-inline-start:auto;font-size:14px;min-height:44px}
+.raceFold{display:none}
+.raceExtra{display:contents}
+@media(max-width:760px){
+ body:not(.big) .raceFold{width:100%;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;color:var(--ink);background:var(--surface);padding:12px 16px;font:700 17px/1.5 Plex,sans-serif;text-align:start;min-height:54px}
+ body:not(.big) .raceFold:after{content:"";width:9px;height:9px;border:solid var(--teal);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline:5px}
+ body:not(.big) .raceFold[aria-expanded=true]:after{transform:rotate(225deg)}
+ body:not(.big) .raceFold[aria-expanded=false]+.raceExtra{display:none}
+ body:not(.big) #view>.raceFold{margin-top:12px}
+ body:not(.big) #view>.raceFold[aria-expanded=true]{margin-bottom:12px}
+ body:not(.big) .mc.stu .con{grid-template-columns:minmax(0,1fr)}
+ body:not(.big) .mc.stu .tick.paused .tw2{max-height:156px}
+ .starStop{gap:5px;flex-wrap:wrap}
+}
 body.big .routeGuide{display:none}
 .smap:focus-visible,.routeGuide summary:focus-visible,.smap button:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
 .smship:focus-visible .rot{outline:3px solid var(--ink);outline-offset:4px;border-radius:50%}
@@ -1370,7 +1393,7 @@ function dropResToasts(){document.querySelectorAll('.stx[data-res]').forEach(e=>
 const resGuard=()=>{try{if(!S.ready)return
  const hidden=!canSee()
  if(hidden||M().hide&&sess()?.va)document.querySelector('.studentFlight[data-shown]')?.remove()
- if(hidden){document.querySelector('.routeGuide')?.remove();dropResToasts();GFX.stopReveal()}}catch(e){}};/* الإشعار الحساس للنتائج يُعلَّم عند إنشائه بـ{res:1} (data-res)، ويُسحب فورًا مع احتفاله عند زوال صلاحية الرؤية. والإشعار العام الأحدث يمحو العلامة */
+ if(hidden){clearStop();document.querySelector('.routeGuide')?.remove();dropResToasts();GFX.stopReveal()}}catch(e){}};/* الإشعار الحساس للنتائج يُعلَّم عند إنشائه بـ{res:1} (data-res)، ويُسحب فورًا مع احتفاله عند زوال صلاحية الرؤية. والإشعار العام الأحدث يمحو العلامة */
 function toast(m,err,o){const t=$('#toast');t.textContent=m;t.className='toast on'+(err?' err':'');if(o&&o.res)t.dataset.res='1';else delete t.dataset.res;clearTimeout(toastT);toastT=setTimeout(()=>{t.className='toast'+(err?' err':'');toastT=setTimeout(()=>{t.textContent='';delete t.dataset.res},400)},3200)}
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const codeHash=(g,c)=>sha('majrah-term:'+g+':'+String(c).trim());
@@ -1845,9 +1868,29 @@ function firstRecAt(){const s=new Date(M().start+'T00:00:00');s.setDate(s.getDat
 function cdBox(label){const t=firstRecAt();return t>Date.now()?`<div class="cdbox"><small>${label||'الرصد الأول بعد'}</small><b data-cd="${t}">${tLeft(t-Date.now())}</b></div>`:''}
 function teaser(icon,title,sub,extra=''){return `<div class="teaser"><div class="tz-orb"><span>${icon}</span></div><h3>${title}</h3><p>${sub}</p>${extra}</div>`}
 /* رسومات الكواكب الصغيرة للمحطات */
-function destArt(i,big){if(!i)return'';const C=['','#DCE3FF','#BFD8FF','#FFB27A','#FFEFC0','#D2E4FF','#D8E6FF','#FFF7E8','#F2C9A0'][i]||'#fff',id='da'+i+(big?'b':'');
- const cl=i===2?[[50,50],[68,40],[32,36],[56,70],[40,64],[72,62],[24,54]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.2" fill="#fff"/>`).join(''):i===8?'<ellipse cx="50" cy="50" rx="44" ry="12" fill="url(#'+id+')" transform="rotate(-25 50 50)"/>':`<circle cx="50" cy="50" r="8" fill="#fff"/><path d="M50 16V84M16 50H84" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>`;
- return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="${id}"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${C}"/><stop offset="1" stop-color="${C}" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="40" fill="url(#${id})" opacity=".55"/>${cl}</svg>`}
+// رموز المحطات مشتركة بين الدليل والمضمار ومشهد الرحلة.
+function duneArt(large=false){
+ return `<svg viewBox="0 0 160 88" aria-hidden="true">
+ ${large?`<defs>
+ <linearGradient id="atlasSand" x1="80%" y1="0%" x2="20%" y2="100%">
+ <stop stop-color="var(--fl-dune-light)"/><stop offset=".56" stop-color="var(--fl-dune-base)"/><stop offset="1" stop-color="var(--fl-dune-shade)"/></linearGradient>
+ </defs>`:''}
+ <path fill="var(--fl-dune-indigo)" d="M1 53Q26 37 48 40Q67 39 97 24Q114 21 159 54L126 71L42 69Z"/>
+ <path fill="${large?'url(#atlasSand)':'var(--fl-dune-base)'}" d="M4 54Q38 50 84 14Q105 10 157 54L101 74L45 69Z"/>
+ <path fill="var(--fl-dune-shade)" d="M4 54Q38 50 84 14Q72 28 78 41T52 67Z"/>
+ <path fill="var(--fl-dune-light)" d="M31 47Q61 31 84 14Q99 11 134 37Q104 19 85 17Q53 40 31 47"/>
+ <path fill="var(--fl-dune-near)" d="M1 53Q44 70 113 44Q133 42 159 54Q81 101 1 53"/>
+ <path fill="var(--fl-dune-base)" d="M18 58Q55 63 113 44Q133 42 159 54Q139 50 119 53Q69 74 18 58"/>
+ <path stroke="var(--fl-star-sand)" stroke-width="1.2" fill="none" d="M64 57Q90 52 113 44Q130 42 149 50M89 31q8-3 17 1M92 35q10-2 19 1"/>
+ ${large?`<path fill="none" stroke="var(--fl-dune-marker)" stroke-width=".7" d="M87 39q13-4 30 0M84 43q14-4 22-2M55 46q6 0 13-9M51 50q11-1 17-9" opacity=".6"/>
+ <ellipse cx="81" cy="16" rx="15" ry="2.1" stroke="var(--fl-halo-core)" fill="none" stroke-width=".9" stroke-dasharray="1.5 3"/>`:''}
+ </svg>`
+}
+function destArt(i){
+ if(!i)return duneArt()
+ const half=[0,23,39,33,48,52,41,36,84][i]
+ return `<svg aria-hidden="true" viewBox="-${half} -${half} ${2*half} ${2*half}">${Flight.mark(i,0,0,false)}</svg>`
+}
 function raceTop(R){const lead=Math.max(0,...R.map(x=>x.win)),D=DEST();const i=D.findIndex((d,j)=>j>=3&&d[0]>=lead*1.12);return i<0?D.length-1:i}
 
 function orbitHTML(R){
@@ -2002,8 +2045,12 @@ const GFX=(()=>{
      float a=0.0;for(int i=0;i<7;i++){a+=star(uv-o[i],0.32+0.08*sin(spin*0.7+float(i)*1.7));}
      gl_FragColor=vec4(mix(atm,vec3(1.0),clamp(a-0.6,0.0,1.0)),clamp(a,0.0,1.0)*0.95);return;}
    if(T>5.5){float tw=0.92+0.08*sin(spin*1.3);float a=star(uv,0.9*tw);gl_FragColor=vec4(mix(atm,vec3(1.0),clamp(a-0.7,0.0,1.0)),clamp(a,0.0,1.0));return;}
-   if(T>4.5){float ang=atan(uv.y,uv.x);float sw=sin(ang*3.0+d*9.0-spin*1.6);float core=smoothstep(0.35,0.0,d);float a=smoothstep(1.25,0.15,d)*(0.45+0.35*sw)+core;
-     vec3 col=mix(vec3(0.95,0.72,0.5),vec3(0.62,0.6,0.95),0.5+0.5*sw);gl_FragColor=vec4(mix(col,vec3(1.0),core),clamp(a,0.0,1.0)*0.85);return;}
+   if(T>4.5){
+     vec2 b=vec2(.91*uv.x+.415*uv.y,.91*uv.y-.415*uv.x);
+     float dust=fbm(vec3(b*vec2(4.,12.),1.));
+     float band=exp(-abs(b.y)*8.)*(1.-smoothstep(.55,1.28,abs(b.x)));
+     float a=band*(.28+dust)+star(uv,.36);
+     gl_FragColor=vec4(mix(atm,vec3(.72,.8,1.),dust),min(1.,a));return;}
    if(d>1.0){float a=smoothstep(1.32,1.0,d);vec3 dir=normalize(vec3(uv,0.0));float lit=0.25+0.75*max(dot(dir.xy,L.xy)*0.6+0.5,0.0);gl_FragColor=vec4(atm,a*a*0.55*lit);return;}
    vec3 n=vec3(uv,sqrt(1.0-d*d));vec3 o=rotY(VR*n,spin);float lat=o.y;vec3 col;
    if(T<0.5){float h=fbm(o*2.4);col=h>0.53?mix(vec3(0.26,0.5,0.3),vec3(0.62,0.56,0.4),clamp((h-0.53)*4.0,0.0,1.0)):mix(vec3(0.04,0.17,0.42),vec3(0.1,0.38,0.6),h*1.4);
@@ -2035,10 +2082,10 @@ const GFX=(()=>{
   function makeMap(){
     const el=document.createElement('div');el.className='smap';el.tabIndex=0;el.setAttribute('role','region')
     el.setAttribute('aria-label','خريطة السباق. الأسهم للتدوير، زائد وناقص للتقريب والتبعيد، صفر لعرض الكل، وحرف M لمكوكي')
-    el.innerHTML=`<canvas class="sm-gl"></canvas><canvas class="sm-2d"></canvas><div class="sm-ships"></div>
+    el.innerHTML=`<canvas class="sm-gl"></canvas><div class="mapDune">${duneArt(true)}</div><canvas class="sm-2d"></canvas><div class="sm-ships"></div>
      <div class="sm-ui" role="toolbar" aria-label="أدوات الخريطة">${[['fit','عرض الكل',SMI.fit],['mine','مكوكي',SMI.mine],['in','تقريب',SMI.in],['out','تبعيد',SMI.out]].map(([k,n,i])=>`<button type="button" data-sm="${k}" class="smb smb-${k}" aria-label="${n}" title="${n}">${i}<span>${n}</span></button>`).join('')}<button type="button" class="smb smb-more" data-act="smmore" aria-expanded="false" aria-label="أدوات أخرى" title="أدوات أخرى">${SMI.more}<span>المزيد</span></button><div class="sm-x"><button type="button" class="smb" data-sm="track" aria-label="المضمار العادي">${SMI.track}<span>المضمار العادي</span></button><button type="button" class="smb" data-sm="q" aria-label="جودة الرسوم: ${Q===2?'كاملة':'خفيفة'}">${SMI.q}<span>الرسوم: ${Q===2?'كاملة':'خفيفة'}</span></button></div></div>
      <img class="sm-wm" src="${LOGO_L}" alt="" aria-hidden="true"><div class="sm-hint">اسحب لتدوير الكاميرا · اضغط على مكوك</div><div class="sm-cap" aria-live="polite"></div><div class="sm-card" role="region" aria-label="بيانات المكوك" hidden></div>`;
-    const cg=el.querySelector('.sm-gl'),c2=el.querySelector('.sm-2d'),shipsEl=el.querySelector('.sm-ships'),cap=el.querySelector('.sm-cap'),card=el.querySelector('.sm-card');
+    const dune=el.querySelector('.mapDune'),cg=el.querySelector('.sm-gl'),c2=el.querySelector('.sm-2d'),shipsEl=el.querySelector('.sm-ships'),cap=el.querySelector('.sm-cap'),card=el.querySelector('.sm-card');
     const gl=cg.getContext('webgl',{alpha:true,antialias:Q===2,premultipliedAlpha:false});if(!gl)throw new Error('no webgl');
     const x2=c2.getContext('2d');
     const PL=prog(gl,PLV,PLF),RG=prog(gl,RGV,RGF),PT=prog(gl,PTV,PTF);
@@ -2076,6 +2123,7 @@ const GFX=(()=>{
       const k=e.key,sh=e.target.closest('.smship')
       if(k==='Escape'){
         if(ui.classList.contains('open')){collapseTools();more.focus()}
+        else if(visiting!==null){el.querySelector('.smb-fit').click()}
         else if(!card.hidden){closeCard();el.focus({preventScroll:true})}
         return
       }
@@ -2101,10 +2149,16 @@ const GFX=(()=>{
       if(k==='q'){toast(Q===2?'⚡ جودة خفيفة… جاري التحديث':'✨ جودة عالية… جاري التحديث');setTimeout(()=>GFX.setQ(Q===2?1:2),600)}return}
       const sh=e.target.closest('.smship');if(sh){focus(sh.dataset.g);return}
       if(!e.target.closest('.sm-card')&&!drag){/*nothing*/}});
-    function focus(gid){const x=R.find(r=>r.id===gid);if(!x)return;focusG=gid;lastUser=performance.now();const p=shipPos(gid);go({tgt:p,dist:5.5},1300);fillCard(x,gid)}
+    let visiting=null
+    function visitStation(i){
+      if(!canSee()||!PLAN[i])return
+      closeCard();visiting=i;collapseTools();lastUser=performance.now()
+      go({tgt:planetPos(i),dist:Math.max(5.5,PLAN[i].r*4.5),pit:.45},850)
+    }
+    function focus(gid){const x=R.find(r=>r.id===gid);if(!x)return;visiting=null;clearStop();focusG=gid;lastUser=performance.now();const p=shipPos(gid);go({tgt:p,dist:5.5},1300);fillCard(x,gid)}
     // محتوى البطاقة يُبنى من الصلاحية الحالية فقط (يُعاد بناؤه عند الإخفاء)
     // إغلاق البطاقة يمسح محتواها: البطاقة المغلقة لا تحمل بيانات
-    function closeCard(){if(!card.hidden)start();card.hidden=true;card.innerHTML='';focusG=null}
+    function closeCard(){visiting=null;clearStop();if(!card.hidden)start();card.hidden=true;card.innerHTML='';focusG=null}
     function fillCard(x,gid){const see=canSee(),ns=nextStage(x.win),rk=R.indexOf(x)+1;card.hidden=false;card.style.setProperty('--c',x.g.c);
       card.innerHTML=`<button type="button" class="x" aria-label="إغلاق" data-sm="close">✕</button><div class="ct"><b>${esc(x.g.n)}</b>${see?`<span>المركز ${AR(rk)}</span>`:''}</div>
       <div class="cs"><div><b>${see?fmt(x.win):'؟'}</b>${UNIT}</div><div><b>${!see?'؟':stageOf(x.win)}</b>المرحلة</div><div><b>${AR(x.mem.length)}</b>رواد</div></div>
@@ -2125,6 +2179,7 @@ const GFX=(()=>{
       const me=sess(),see=canSee(),lead=see&&R[0]&&R[0].win>0?R[0].id:null;
       shipsEl.innerHTML=(see?R:G().map(g=>R.find(x=>x.id===g.id)).filter(Boolean)).map((x,i)=>`<div class="smship" data-g="${x.id}" ${x.id===lead||(me&&me.g===x.id)?'data-al="1"':''} style="--c:${x.g.c}" role="button" tabindex="0" aria-label="${esc(x.g.n)}"><div class="rot">${planetSVG(x,{w:40,k:'sm'+x.id})}</div><div class="lb">${x.id===lead?'👑 ':''}${me&&me.g===x.id?'<i>مكوكك</i>':''}${esc(x.g.n.replace(/^(نجم|مكوك|أسرة)\s+/,''))}</div></div>`).join('');
       const started=R.some(x=>x.win>0)&&canSee();if(canSee()&&!started&&!rev){const t=firstRecAt();cap.innerHTML=`<small>🛫 كل المكوكات على منصة الإطلاق</small><b style="font-size:20px">${t>Date.now()?`الرصد الأول بعد <span data-cd="${t}">${tLeft(t-Date.now())}</span>`:'بانتظار أول رصد للنقاط'}</b>`;cap.classList.add('on')}else if(!rev)cap.classList.remove('on');
+      if(visiting!==null&&!$('.stopNote:not([hidden])')){visiting=null;fitView(topS(),true)}
       if(changed&&!rev){
         if(focusG)go({tgt:shipPos(focusG,nS[focusG]),dist:5.5},0)
         else fitView(topS(),true)
@@ -2152,8 +2207,14 @@ const GFX=(()=>{
       gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(PT.p);gl.uniformMatrix4fv(PT.u.M,false,VP);gl.uniform1f(PT.u.dpr,dpr);
       [[bpp,'p',3],[bpc,'c',3],[bps,'s',1]].forEach(([b,n,k])=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(PT.a[n]);gl.vertexAttribPointer(PT.a[n],k,gl.FLOAT,false,0,0)});
       gl.drawArrays(gl.POINTS,0,np);[PT.a.c,PT.a.s].forEach(a=>gl.disableVertexAttribArray(a));
-      // الكواكب مرتّبة من البعيد للقريب
-      const list=Object.keys(PLAN).map(Number).map(i=>{const w=planetPos(i),v=M4.tx(V,[w[0],w[1],w[2],1]);return{i,w,v}}).sort((a,b)=>a.v[2]-b.v[2]);
+      // الكثيب في موضع الانطلاق، ثم النجوم من البعيد إلى القريب
+      const sand=project(VP,planetPos(0))
+      dune.hidden=!sand
+      if(sand){
+        const scale=Math.min(W/204,2.25,H/(48*sand.w))
+        dune.style.transform=`translate(${sand.x}px,${sand.y}px) scale(${scale}) translate(-50%,-50%)`
+      }
+      const list=Object.keys(PLAN).map(Number).filter(i=>i!==0).map(i=>{const w=planetPos(i),v=M4.tx(V,[w[0],w[1],w[2],1]);return{i,w,v}}).sort((a,b)=>a.v[2]-b.v[2]);
       const drawRing=(it,front)=>{const pl=PLAN[it.i];gl.useProgram(RG.p);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(RG.a.q);gl.vertexAttribPointer(RG.a.q,2,gl.FLOAT,false,0,0);
         gl.uniformMatrix4fv(RG.u.P,false,P);gl.uniformMatrix4fv(RG.u.V,false,V);gl.uniform3fv(RG.u.C,it.w);const tl=.42;gl.uniform3fv(RG.u.E1,[1,0,0]);gl.uniform3fv(RG.u.E2,[0,Math.sin(tl),Math.cos(tl)]);gl.uniform1f(RG.u.R,pl.r*2.35);gl.uniform1f(RG.u.cz,it.v[2]);gl.uniform1f(RG.u.front,front);gl.uniform1f(RG.u.lit,.95);gl.drawArrays(gl.TRIANGLES,0,6)};
       for(const it of list){const pl=PLAN[it.i];if(pl.ring)drawRing(it,0);
@@ -2173,6 +2234,7 @@ const GFX=(()=>{
       x2.textAlign='center';x2.direction='rtl';
       D.forEach((d,i)=>{const p=project(VP,PATH[i]);if(!p)return;const k=Math.max(.6,Math.min(1.25,16/p.w)),reached=lead>=i-.001;
         x2.save();x2.translate(p.x,p.y);x2.rotate(Math.PI/4);x2.fillStyle=reached?'#ffd27d':'rgba(255,255,255,.45)';x2.fillRect(-3*k,-3*k,6*k,6*k);x2.restore();
+        if(visiting!==null&&visiting!==i)return
         const pl=PLAN[i];const lp=pl?project(VP,V3.add(planetPos(i),[0,-pl.r-.35,0])):{x:p.x,y:p.y+16*k};if(!lp)return;
         if(lp.x<0||lp.x>W||lp.y<0||lp.y>H-20)return
         x2.font=`${reached?700:400} ${Math.max(14,Math.round(14*k))}px Plex, sans-serif`
@@ -2183,17 +2245,17 @@ const GFX=(()=>{
         if(!p){n.style.display='none';continue}n.style.display='';const k=Math.max(.5,Math.min(1.7,9/p.w)),ang=q2?Math.atan2(q2.y-p.y,q2.x-p.x)*180/Math.PI+90:0;
         n.style.transform=`translate(${p.x}px,${p.y}px)`;n.style.zIndex=1000-Math.round(p.w*10);n.firstChild.style.transform=`translate(-50%,-50%) rotate(${s<.02?0:ang}deg) scale(${k})`;const label=n.lastChild,own=!!label.querySelector('i')
         label.style.transform=`translate(-50%,${n.dataset.al&&!own?-22*k-30:22*k}px)`
-        label.style.opacity=(focusG?id===focusG:(n.dataset.al||k>1.15))?1:0}
+        label.style.opacity=visiting!==null?0:(focusG?id===focusG:(n.dataset.al||k>1.15))?1:0}
       if(RM()&&!camTo&&!Object.keys(tweens).length){cancelAnimationFrame(raf);raf=0}}
     function start(){if(!raf){t0=t0||performance.now();raf=requestAnimationFrame(frame)}}
     // كشف نتائج الأسبوع
     // مؤقتات الكشف تُتتبع لتُلغى فورًا عند إخفاء النتائج
     let revT=[];const later=(f,ms)=>{const t=setTimeout(()=>{revT=revT.filter(x=>x!==t);f()},ms);revT.push(t)};
-    function stopReveal(){revT.forEach(clearTimeout);revT=[];if(rev){rev=null}cap.classList.remove('on');cap.innerHTML=''}
+    function stopReveal(){if(!canSee()){visiting=null;clearStop()}revT.forEach(clearTimeout);revT=[];if(rev){rev=null}cap.classList.remove('on');cap.innerHTML=''}
     function reveal(prevR,curR,week){if(!canSee())return;const from={};prevR.forEach(x=>{from[x.id]=canSee()?sOf(x.win):0});
       Sv={};tweens={};closeCard();rev=true;update(curR,{from,delay:1500,ms:3600,keepCam:true});
       fitView(Math.min(8,Math.max(2.5,Math.min(...Object.values(from))+1)),true);cam.yaw-=.5;go({},0);
-      later(()=>{if(!canSee())return;fitView(topS());camTo&&(camTo.ms=4200);camTo&&(camTo.to.yaw=cam.yaw+.5)},1300);
+      later(()=>{if(!canSee()||visiting!==null)return;fitView(topS());camTo&&(camTo.ms=4200);camTo&&(camTo.to.yaw=cam.yaw+.5)},1300);
       const P0=prevR.map(x=>x.id),P1=curR.map(x=>x.id),ov=[];P1.forEach((id,i)=>{const j=P0.indexOf(id);if(j>i){const o=gOf(P0[i]);ov.push(`🚀 ${esc(gOf(id).n)} تجاوز ${o?esc(o.n):''}`)}});
       const say=(h,ms)=>{if(!canSee()){stopReveal();return}cap.innerHTML=h;cap.classList.remove('on');void cap.offsetWidth;cap.classList.add('on');later(()=>cap.classList.remove('on'),ms)};
       say(`<small>📡 بث مباشر من مركز القيادة</small><b>نتائج ${wLabel(week).split(' (')[0]}</b>`,2600);
@@ -2201,7 +2263,7 @@ const GFX=(()=>{
       const lead=curR[0];later(()=>{if(!canSee()){stopReveal();return}if(lead&&lead.win>0)say(`<small>المتصدّر</small><b style="color:${lead.g.c}">👑 ${esc(lead.g.n)}</b>`,2400);rev=null},2900+Math.min(3,ov.length)*2100);
       buzz([20,40,20])}
     size();start();
-    return{el,update,reveal,start,focus,stopReveal,fit:()=>fitView(topS())}}
+    return{el,update,reveal,start,focus,visitStation,stopReveal,fit:()=>fitView(topS())}}
 
   return{Q:()=>Q,setQ(q){LS.set(KQ,q);location.reload()},galaxy,map,sOf,stopReveal:()=>MAP?.stopReveal()}
 })();
@@ -2390,7 +2452,7 @@ function mark(i,x,y,goal){
  window.addEventListener('resize',fit)
  document.fonts?.ready.then(fit)
  document.fonts?.addEventListener?.('loadingdone',fit)
- return {panel,badge,fit,hull}
+ return {panel,badge,fit,hull,mark}
 })();
 
 function meStrip(){const s=sess();if(!s)return'';const g=gOf(s.g);if(!g)return'';const R=ranked(),gr=R.findIndex(x=>x.id===g.id)+1,see=canSee();
@@ -2440,15 +2502,32 @@ function pointsGuide(){return`<button type="button" class="nstep" data-act="howt
 function mobRace(R){if(!canSee()||!R.length)return'';const top=Math.max(1,...R.map(x=>x.win)),s=sess();
   return`<section class="mrace" aria-label="ترتيب المكوكات">${R.map((x,i)=>`<a href="#group/${x.id}" class="${s&&s.g===x.id?'mine':''}" style="--c:${x.g.c}"><span class="n">${AR(i+1)}</span><span class="e">${esc(x.g.e||'')}</span><span class="t">${esc(x.g.n.replace(/^مكوك\s+/,''))}</span><span class="b"><i style="width:${Math.max(3,x.win/top*100)}%"></i></span><span class="v">${fmt(x.win)}</span></a>`).join('')}</section>`}
 // دليل نصي واحد للخريطة والمضمار. لا تُنشأ محطات عند الإخفاء.
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&e.target.closest?.('.stopNote'))e.target.closest('.stopNote').querySelector('button')?.click()
+})
+function clearStop(){
+ const note=$('.stopNote')
+ if(note){note.hidden=true;note.replaceChildren()}
+}
+function selectStation(i){
+ const guide=$('.routeGuide'),map=$('.mc .smap'),note=$('.stopNote'),d=DEST()[i]
+ if(!guide||!note||!d||!canSee())return
+ if(map)GFX.map().visitStation(i)
+ guide.open=false
+ note.hidden=false
+ note.innerHTML=`${destArt(i)}<b>${d[1]}، ${fmt(d[0])} كم</b><button class="sm" data-act="leaveStop">${map?'عرض الكل':'رجوع للدليل'}</button>`
+ note.querySelector('button').focus({preventScroll:true})
+ $('.mc .col.mid').scrollIntoView({block:'start',behavior:RM()?'instant':'smooth'})
+}
 function routeGuide(R,s){
   if(!canSee())return ''
   const x=s&&R.find(r=>r.id===s.g),here=x&&stageOf(x.win),next=x&&nextStage(x.win)
   const title=x?`دليل المحطات، <b>مكوكك عند ${here}</b>`:'دليل المحطات'
   const remaining=x?(next?`باقي ${fmt(next[0]-x.win)} كم إلى ${next[1]}`:'وصلتم إلى درب التبانة!'):''
-  return `<details class="routeGuide"><summary><span>${title}</span></summary>${remaining?`<p>${remaining}</p>`:''}<ol aria-label="محطات السباق">${DEST().map(([km,name])=>{
+  return `<details class="routeGuide"><summary><span>${title}</span></summary>${remaining?`<p>${remaining}</p>`:''}<ol aria-label="محطات السباق">${DEST().map(([km,name],i)=>{
     const at=here===name,up=next&&next[1]===name
-    return `<li${at?' class="here" aria-current="step"':up?' class="up"':''}>${name}${at?'<b>مكوكك</b>':up?'<b>التالية</b>':''}<span>${fmt(km)} كم</span></li>`
-  }).join('')}</ol></details>`
+    return `<li${at?' class="here" aria-current="step"':up?' class="up"':''}><button class="starStop" type="button" data-act="visitStar" data-i="${i}">${destArt(i)}${name}${at?'<b>مكوكك</b>':up?'<b>التالية</b>':''}<span>${fmt(km)} كم</span></button></li>`
+  }).join('')}</ol></details><div class="stopNote" hidden tabindex="-1" role="status"></div>`
 }
 const pnl=(code,title,body,cls='')=>`<section class="pn ${cls}"><div class="ph"><i></i>${title}<code>${code}</code></div>${body}</section>`;
 const idle=t=>`<div class="idle"><i></i>${t}</div>`;
@@ -2475,6 +2554,10 @@ function tickerItems(R){const o=[],lead=R[0],started=lead&&lead.win>0,see=canSee
   const bn=S.ben.filter(b=>!b.hide&&weekOfDate(b.at)===curWeek()).length;if(bn)o.push(`✍️ ${AR(bn)} فائدة جديدة في الجدارية هذا الأسبوع`);
   return o}
 const T_=()=>termMax();
+const expandedRace=new Set()
+function raceFold(key,title,enabled){
+ return enabled?`<button class="raceFold" type="button" data-act="atlasFold" data-part="${key}" aria-controls="extra-${key}" aria-expanded="${expandedRace.has(key)}">${title}</button><div class="raceExtra" id="extra-${key}">`:''
+}
 function vGalaxy(){
   const R=ranked(),s=sess(),m=M(),see=canSee(),lead=R[0],started=lead&&lead.win>0,lw=lastW();
   const all=ST(),tot=see?r1(all.reduce((a,x)=>a+sTotal(x.id),0)):0,avg=all.length?r1(tot/all.length):0;
@@ -2509,22 +2592,25 @@ function vGalaxy(){
    <div><small>🚀 أبعد مكوك</small><b ${see&&started?`data-n="${lead.win}"`:''}>${see&&started?fmt(lead.win):see?'٠':'؟'}</b><em>${see?`${UNIT} عند ${started?stageOf(lead.win):'🛫 منصة الإطلاق'}`:'مخفي حتى الإعلان'}</em></div>
    <div><small>✍️ فوائد الجدارية</small><b>${AR(bn)}</b><em>هذا الأسبوع</em></div></div><div class="tdots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
   <div class="con">
-   <div class="col">
+   <div class="col">${raceFold('events',ev||duels.length?'حدث الأسبوع والتحديات الحيّة':'أحداث الأسبوع والتحديات',student)}
     ${pnl('EVT-01','⚡ حدث الأسبوع الكوني',ev?`<div class="evm"><div class="e">${esc(ev.e||'🌌')}</div><div><h4>${esc(ev.t)}</h4>${ev.d?`<p>${esc(ev.d)}</p>`:''}</div></div>`:idle('لا يوجد حدث معلن · المجرة مستقرة'))}
     ${pnl('DUEL-02','⚔️ التحديات الحية',duels.length?duels.map(d=>{const A=gOf(d.a),B=gOf(d.b);if(!A||!B)return'';const st=duelState(d),t=st.sa+st.sb,pa=t?st.sa/t*100:50,Wn=see&&st.win&&gOf(st.win);
       return `<div class="dmini"><div class="dl"><div style="color:${A.c}">${esc(A.n.replace(/^مكوك\s+/,''))}${see?`<b>${st.sa||st.done?fmt(st.sa):'—'}</b>`:''}</div><div style="color:#ffd27d;font-weight:700">⚡</div><div style="color:${B.c}">${esc(B.n.replace(/^مكوك\s+/,''))}${see?`<b>${st.sb||st.done?fmt(st.sb):'—'}</b>`:''}</div></div>
       ${see?`<div class="tug"><i style="width:${pa}%;background:${A.c}"></i><i style="width:${100-pa}%;background:${B.c}"></i></div>`:''}<div class="ds2">${st.done&&!see?'🔒 نتيجة التحدي تنتظر الإعلان':st.done?(Wn?'🏆 فاز '+esc(Wn.n)+' +'+AR(d.r)+' '+UNIT:'🤝 تعادل'):'🔥 جارٍ · الجائزة +'+AR(d.r)+' '+UNIT}</div></div>`}).join(''):idle('لا تحديات نشطة'))}
     ${!AUCON()?'':pnl('STN-03','🛰️ محطة الفضاء',aucs.length?aucs.map(a=>{const it=shopItem(a.type,a.item),st=auctionState(a),g=st.top&&gOf(st.top.g);
       return `<div class="am" data-go="station" style="cursor:pointer"><span class="ic">${it.e}</span><div><b>${esc(it.n)}</b><div class="mu" style="font-size:12px">${g?`<span style="color:${g.c}">${esc(g.n)}</span> · ${AR(st.top.amt)} ⛽`:'بانتظار أول مزايدة'}</div></div><span class="cd" data-cd="${a.ends}">${tLeft(+a.ends-Date.now())}</span></div>`}).join(''):idle('المحطة هادئة… لا مزادات'))}
-   </div>
-   <div class="col mid">${pnl('MAIN-00',useMap?'🪐 خريطة الفضاء — بث حيّ':'🏁 شاشة السباق الرئيسية'+(GFX.Q()?' <button class="sm" data-act="mapview" style="margin-inline-start:8px">🪐 خريطة الفضاء</button>':''),routeGuide(R,s)+(useMap?'<div id="smapSlot" class="smslot"></div>':orbitHTML(R)),'scr')}${mobRace(R)}${rescueHTML()}</div>
-   <div class="col">
+   ${student?'</div>':''}</div>
+   <div class="col mid">${pnl('MAIN-00',useMap?'🪐 خريطة الفضاء — بث حيّ':'🏁 شاشة السباق الرئيسية'+(GFX.Q()?' <button class="sm" data-act="mapview" style="margin-inline-start:8px">🪐 خريطة الفضاء</button>':''),routeGuide(R,s)+(useMap?'<div id="smapSlot" class="smslot"></div>':orbitHTML(R)),'scr')}${student&&see&&R.length?raceFold('order','ترتيب المكوكات',true)+mobRace(R)+'</div>':mobRace(R)}${rescueHTML()}</div>
+   <div class="col">${raceFold('weekly','نجوم الأسبوع وشعلة الحلقة',student)}
     ${pnl('RDR-04','📡 رادار المكوكات',radarHTML(R)+(started&&see?`<div class="ldr"><span style="font-size:26px">👑</span><div><b style="color:${lead.g.c}">${esc(lead.g.n)}</b><small>${fmt(lead.win)} ${UNIT} · ${stageOf(lead.win)}</small></div></div>`:''))}
     ${pnl('STAR-05','🌟 نجوم '+wLabel(lw).split(' (')[0],see&&W3.length?W3.map((x,i)=>`<div class="row2"><span class="nm"><b>${['🥇','🥈','🥉'][i]}</b><span class="av" style="--c:${x.g?x.g.c:'#888'};width:24px;height:24px;font-size:12px">${esc(ini(x.s.n))}</span>${esc(x.s.n)}${s&&s.sid===x.s.id?' <span class="chip">أنت</span>':''}</span><b>${fmt(x.t)}</b></div>`).join(''):idle(see?'بانتظار أول رصد':'مخفي حتى الإعلان'))}
     ${pnl('FIRE-06','🔥 شعلة الحلقة',see&&FL.length?FL.map(x=>`<div class="row2"><span class="nm"><span class="av" style="--c:${x.g?x.g.c:'#888'};width:24px;height:24px;font-size:12px">${esc(ini(x.s.n))}</span>${esc(x.s.n)}</span>${flame(x.s.id)}</div>`).join(''):idle('احضر الحلقة كاملة أسبوعين ورا بعض وتشتعل'))}
-   </div></div></div>
+   ${student?'</div>':''}</div></div></div>
+   ${raceFold('top','الصعود للقمة وأبطال الترم',student)}
    <div style="height:22px"></div>
    ${starsHTML(true)}
+   ${student?'</div>':''}
+   ${raceFold('fleet','بطاقات المكوكات',student)}
    <h3 style="margin:4px 0 12px">🛸 المكوكات</h3>${see?'':'<p class="mu">نتائج المكوكات مخفية حتى الإعلان</p>'}
    <div class="galaxy raceFleet stag">${(see?R:G().map(g=>R.find(x=>x.id===g.id)).filter(Boolean)).map((x,i)=>{const ns=nextStage(x.win),pv=DEST().filter(q=>q[0]<=x.win).pop();return `<article role="link" class="pl ${s&&s.g===x.id?'mine':''}" style="--c:${x.g.c}" data-go="group/${x.id}" tabindex="0" aria-label="${esc(x.g.n)}">
      ${see?`<span class="rk r${i+1}">${AR(i+1)}</span>`:''}
@@ -2536,7 +2622,7 @@ function vGalaxy(){
      </div>
      ${see&&x.win>0?ns?`<div class="nxt">باقي ${fmt(ns[0]-x.win)} ${UNIT} إلى ${ns[1]}<div class="bar" style="--c:${x.g.c}"><i style="width:${(x.win-pv[0])/(ns[0]-pv[0])*100}%"></i></div></div>`:'<div class="ready nxt">وصلوا حافة المجرة!</div>':''}
      ${x.g.sup?`<div class="mu">${esc(x.g.sup)}</div>`:''}
-   </article>`}).join('')}</div>
+   </article>`}).join('')}</div>${student?'</div>':''}
    ${!s&&!isStaff()?`<div class="card" style="margin-top:18px;text-align:center"><b>ادخل بمجموعتك</b> عشان تشوف رحلتك${AUCON()?' وتزايد في محطة الفضاء':''} وتكتب فوائدك في الجدارية <div style="margin-top:10px"><button class="primary" data-act="login">دخول المجموعة</button></div></div>`:''}`}
 vGalaxy.after=()=>{Flight.fit();(()=>{const T=$('.mc .tele'),D=$$('.tdots i');if(!T||!D.length)return;const up=()=>{const m=T.scrollWidth-T.clientWidth,f=m>0?Math.abs(T.scrollLeft)/m:1,i=Math.min(D.length-1,Math.round(f*(D.length-1)));D.forEach((x,j)=>x.classList.toggle('on',j===i));T.classList.toggle('end',f>.97)};T.addEventListener('scroll',up,{passive:true});up()})();
   const slot=$('#smapSlot');if(!slot){orbitStart();return}
@@ -3572,6 +3658,18 @@ document.addEventListener('click',async e=>{
   if(d.at!==undefined){aucType=d.at;RENDER()}
   if(d.bid)placeBid(d.bid);
   if(d.act==='share')shareCard();
+  if(d.act==='visitStar')selectStation(Number(d.i))
+  if(d.act==='leaveStop'){
+    const guide=$('.routeGuide')
+    if($('.mc .smap'))$('.mc .smb-fit').click()
+    else if(guide)guide.open=true
+    clearStop();guide?.querySelector('summary').focus({preventScroll:true})
+  }
+  if(d.act==='atlasFold'){
+    const open=t.getAttribute('aria-expanded')!=='true'
+    t.setAttribute('aria-expanded',String(open))
+    if(open)expandedRace.add(d.part);else expandedRace.delete(d.part)
+  }
   if(d.act==='allstops'){
     if(GFX.Q()&&!$('#smapSlot')&&!$('.mc .sm-gl')){LS.set('majrah-term-view','map');RENDER()}
     const el=$('.mc .col.mid');if(el){el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'start'})}
