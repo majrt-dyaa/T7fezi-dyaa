@@ -1243,6 +1243,55 @@ body:not(.big) .mc.stu .tdots{display:none}
 .raceFleet .pl .nxt .bar i{background:var(--c)}
 .raceFleet .pl .ready{margin-top:6px}
 @media(max-width:365px){.raceFleet .pl{grid-template-columns:62px minmax(0,1fr);padding:12px;column-gap:10px}.raceFleet .pl h4{font-size:18px}}
+/* دليل الرحلة وأدوات الخريطة */
+.routeGuide{margin-bottom:10px;color:var(--ink);font:400 15px/1.65 Plex,sans-serif}
+.routeGuide summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 0;border-block-end:1px solid var(--line);list-style:none}
+.routeGuide summary::-webkit-details-marker{display:none}
+.routeGuide summary:after{content:"";width:9px;height:9px;flex:none;margin-inline:6px;border:solid var(--teal);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.routeGuide[open] summary:after{transform:rotate(225deg)}
+.routeGuide summary b,.routeGuide .up{color:var(--fl-accent)}
+.routeGuide ol{list-style:none;padding:0;margin:8px 0}
+.routeGuide li{display:flex;align-items:center;gap:10px;min-height:36px;position:relative;padding-inline:5px;flex-wrap:wrap}
+.routeGuide li:before{content:"";width:9px;height:9px;transform:rotate(45deg);border:1px solid var(--fl-copy)}
+.routeGuide li:not(:last-child):after{content:"";width:1px;height:calc(100% - 18px);background:var(--line2);position:absolute;inset-inline-start:10px;top:calc(50% + 9px)}
+.routeGuide .here:before{background:var(--gold);border-color:var(--gold)}
+.routeGuide .up:before{border:2px dotted currentColor}
+.routeGuide li span{margin-inline-start:auto;font-size:14px;color:var(--fl-copy)}
+.routeGuide li b{font-size:14px}
+body.big .routeGuide{display:none}
+.smap:focus-visible,.routeGuide summary:focus-visible,.smap button:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+.smship:focus-visible .rot{outline:3px solid var(--ink);outline-offset:4px;border-radius:50%}
+.smship .lb,.smship .lb i,.sm-hint,.sm-card .ct span,.sm-card .cs,.sm-card .mu{font-size:14px}
+.sm-card .ct{padding-inline-end:42px;min-height:40px;flex-wrap:wrap;overflow-wrap:anywhere}
+.sm-card .cs{margin-block:8px}
+.sm-card .cs b{font-size:16px;overflow-wrap:anywhere}
+.sm-card .x,.sm-ui .smb{width:44px;height:44px}
+.sm-card .primary{min-height:44px}
+.sm-card{max-height:calc(100% - 24px);overflow:auto;animation:none}
+.sm-card>*{flex-shrink:0}
+.smship .lb{max-width:155px;overflow:hidden;text-overflow:ellipsis}
+.sm-ui{background:var(--night);border:1px solid var(--line2);border-radius:14px;gap:2px;padding:3px}
+.sm-ui .smb-mine{color:var(--fl-accent)}
+.sm-ui.open .sm-x{top:0;inset-inline-start:calc(100% + 4px);background:var(--night)}
+@media(max-width:760px){
+ .smap .sm-ui{top:auto;bottom:8px;inset-inline:0;margin:auto;width:max-content;flex-direction:row}
+ .sm-ui.open .sm-x{top:auto;bottom:calc(100% + 5px);inset-inline-start:auto;inset-inline-end:0}
+ .smap{min-height:416px}
+ .smap .sm-card{bottom:68px;max-height:calc(100% - 212px);inset-inline:8px;margin:auto;width:min(360px,100% - 16px)}
+ .smap .sm-hint{display:none}
+ .raceFleet .pl:not(.mine){grid-template-columns:46px minmax(0,1fr);padding:10px 12px;gap:4px 10px}
+ .raceFleet .pl:not(.mine) h4{font-size:17px}
+ .raceFleet .pl:not(.mine) .win{font-size:18px;margin-top:0}
+ .raceFleet .pl:not(.mine) .bar{margin-top:4px;height:4px}
+}
+@media(max-width:760px) and (max-height:800px){
+ .smap .sm-card{padding:8px;gap:4px}
+ .smap .sm-card .ct{min-height:44px;align-items:center;line-height:1.35}
+ .smap .sm-card .cs{margin:0;line-height:1.35}
+ .smap .sm-card .cs div{padding:3px 1px}
+ .smap .sm-card .mu{line-height:1.45}
+ .smap .sm-card .primary{padding-block:4px}
+}
 </style>
 </head>
 <body>
@@ -1321,7 +1370,7 @@ function dropResToasts(){document.querySelectorAll('.stx[data-res]').forEach(e=>
 const resGuard=()=>{try{if(!S.ready)return
  const hidden=!canSee()
  if(hidden||M().hide&&sess()?.va)document.querySelector('.studentFlight[data-shown]')?.remove()
- if(hidden){dropResToasts();GFX.stopReveal()}}catch(e){}};/* الإشعار الحساس للنتائج يُعلَّم عند إنشائه بـ{res:1} (data-res)، ويُسحب فورًا مع احتفاله عند زوال صلاحية الرؤية. والإشعار العام الأحدث يمحو العلامة */
+ if(hidden){document.querySelector('.routeGuide')?.remove();dropResToasts();GFX.stopReveal()}}catch(e){}};/* الإشعار الحساس للنتائج يُعلَّم عند إنشائه بـ{res:1} (data-res)، ويُسحب فورًا مع احتفاله عند زوال صلاحية الرؤية. والإشعار العام الأحدث يمحو العلامة */
 function toast(m,err,o){const t=$('#toast');t.textContent=m;t.className='toast on'+(err?' err':'');if(o&&o.res)t.dataset.res='1';else delete t.dataset.res;clearTimeout(toastT);toastT=setTimeout(()=>{t.className='toast'+(err?' err':'');toastT=setTimeout(()=>{t.textContent='';delete t.dataset.res},400)},3200)}
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const codeHash=(g,c)=>sha('majrah-term:'+g+':'+String(c).trim());
@@ -1984,10 +2033,11 @@ const GFX=(()=>{
   let MAP=null;
   function map(){if(!Q)return null;if(MAP)return MAP;try{MAP=makeMap()}catch(e){console.warn('gfx map',e);MAP=null}return MAP}
   function makeMap(){
-    const el=document.createElement('div');el.className='smap';
+    const el=document.createElement('div');el.className='smap';el.tabIndex=0;el.setAttribute('role','region')
+    el.setAttribute('aria-label','خريطة السباق. الأسهم للتدوير، زائد وناقص للتقريب والتبعيد، صفر لعرض الكل، وحرف M لمكوكي')
     el.innerHTML=`<canvas class="sm-gl"></canvas><canvas class="sm-2d"></canvas><div class="sm-ships"></div>
      <div class="sm-ui" role="toolbar" aria-label="أدوات الخريطة">${[['fit','عرض الكل',SMI.fit],['mine','مكوكي',SMI.mine],['in','تقريب',SMI.in],['out','تبعيد',SMI.out]].map(([k,n,i])=>`<button type="button" data-sm="${k}" class="smb smb-${k}" aria-label="${n}" title="${n}">${i}<span>${n}</span></button>`).join('')}<button type="button" class="smb smb-more" data-act="smmore" aria-expanded="false" aria-label="أدوات أخرى" title="أدوات أخرى">${SMI.more}<span>المزيد</span></button><div class="sm-x"><button type="button" class="smb" data-sm="track" aria-label="المضمار العادي">${SMI.track}<span>المضمار العادي</span></button><button type="button" class="smb" data-sm="q" aria-label="جودة الرسوم: ${Q===2?'كاملة':'خفيفة'}">${SMI.q}<span>الرسوم: ${Q===2?'كاملة':'خفيفة'}</span></button></div></div>
-     <img class="sm-wm" src="${LOGO_L}" alt="" aria-hidden="true"><div class="sm-hint">اسحب لتدوير الكاميرا · اضغط على مكوك</div><div class="sm-cap" aria-live="polite"></div><div class="sm-card" hidden></div>`;
+     <img class="sm-wm" src="${LOGO_L}" alt="" aria-hidden="true"><div class="sm-hint">اسحب لتدوير الكاميرا · اضغط على مكوك</div><div class="sm-cap" aria-live="polite"></div><div class="sm-card" role="region" aria-label="بيانات المكوك" hidden></div>`;
     const cg=el.querySelector('.sm-gl'),c2=el.querySelector('.sm-2d'),shipsEl=el.querySelector('.sm-ships'),cap=el.querySelector('.sm-cap'),card=el.querySelector('.sm-card');
     const gl=cg.getContext('webgl',{alpha:true,antialias:Q===2,premultipliedAlpha:false});if(!gl)throw new Error('no webgl');
     const x2=c2.getContext('2d');
@@ -2000,25 +2050,52 @@ const GFX=(()=>{
     for(let j=0;j<ns;j++){const i=nb+j,u=rnd()*2-1,t=rnd()*6.283,r=70,q=Math.sqrt(1-u*u);pp.set([q*Math.cos(t)*r,u*r,q*Math.sin(t)*r],i*3);pc.set(rnd()<.25?[.75,.88,1]:[1,1,1],i*3);ps[i]=.5+rnd()*1.1}
     const bpp=buf(gl,pp),bpc=buf(gl,pc),bps=buf(gl,ps);
     // الحالة
-    const cam={yaw:-.9,pit:.62,dist:22,tgt:[0,0,0]};let camTo=null,lastUser=0,W=0,H=0,dpr=1,R=[],S={},Sv={},tweens={},rev=null,focusG=null;
+    const cam={yaw:-.9,pit:.62,dist:22,tgt:[0,0,0]};let camTo=null,lastUser=0,W=0,H=0,dpr=1,R=[],S={},Sv={},tweens={},rev=null,focusG=null,wasVisible=null;
     const Lw=V3.nrm([-.55,.5,.65]);
     function size(){const r=el.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,Q===2?2:1.25);[cg,c2].forEach(c=>{c.width=W*dpr|0;c.height=H*dpr|0});gl.viewport(0,0,cg.width,cg.height)}
-    const ro=new ResizeObserver(()=>{size()});ro.observe(el);
+    // نعيد القياس عند تغير أبعاد الخريطة أو البطاقة، خارج حلقة الرسم.
+    let cardShift=0
+    function measureCard(){
+      cardShift=!card.hidden&&H&&(W<690||matchMedia('(max-width:760px)').matches)?card.offsetTop/H-1:0
+    }
+    const ro=new ResizeObserver(entries=>{
+      if(entries.some(e=>e.target===el))size()
+      measureCard();start()
+    });ro.observe(el);ro.observe(card);
     function fitView(sTop,instant){if(!W)size();const pts=[];const lo=Math.max(0,Math.min(...R.map(x=>S[x.id]||0),sTop)-.8);for(let s=lo;s<=sTop;s+=.25)pts.push(curve(s));if(lo<.5)pts.push(planetPos(0));const ci=Math.min(8,Math.ceil(sTop));if(PLAN[ci])pts.push(planetPos(ci));
       let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];pts.forEach(p=>{for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],p[k]);mx[k]=Math.max(mx[k],p[k])}});
       const c=V3.sc(V3.add(mn,mx),.5),rad=V3.len(V3.sub(mx,mn))/2+1.2,asp=Math.max(.5,W/Math.max(1,H)),d=rad/Math.tan(.5)/(asp<1?asp*1.1:1)*.86;
       const port=asp<1;go(Object.assign({tgt:c,dist:Math.max(7,Math.min(46,d*(port?1.45:1)))},port?{pit:1.02}:{}),instant?0:1400)}
-    function go(o,ms){if(!ms){Object.assign(cam,o);camTo=null;return}camTo={from:{tgt:cam.tgt.slice(),dist:cam.dist,yaw:cam.yaw,pit:cam.pit},to:Object.assign({tgt:cam.tgt,dist:cam.dist,yaw:cam.yaw,pit:cam.pit},o),t0:performance.now(),ms}}
+    function go(o,ms){start();if(!ms||RM()){Object.assign(cam,o);camTo=null;return}camTo={from:{tgt:cam.tgt.slice(),dist:cam.dist,yaw:cam.yaw,pit:cam.pit},to:Object.assign({tgt:cam.tgt,dist:cam.dist,yaw:cam.yaw,pit:cam.pit},o),t0:performance.now(),ms}}
     function topS(){const lead=Math.max(0,...R.map(x=>S[x.id]||0));return Math.min(8,Math.max(lead>.01?2.6:1.3,lead+.9))}
     // التفاعل
+    const ui=el.querySelector('.sm-ui'),more=ui.querySelector('.smb-more')
+    function collapseTools(){ui.classList.remove('open');more.setAttribute('aria-expanded','false')}
+    el.addEventListener('keydown',e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey)return
+      const k=e.key,sh=e.target.closest('.smship')
+      if(k==='Escape'){
+        if(ui.classList.contains('open')){collapseTools();more.focus()}
+        else if(!card.hidden){closeCard();el.focus({preventScroll:true})}
+        return
+      }
+      if(sh&&(k==='Enter'||k===' ')){e.preventDefault();sh.click();card.querySelector('.x')?.focus({preventScroll:true});return}
+      if(e.target.closest('.sm-card'))return
+      const action=e.code==='KeyM'?'mine':new Map([['+','in'],['=','in'],['-','out'],['0','fit'],['٠','fit'],['m','mine'],['M','mine']]).get(k)
+      if(action){e.preventDefault();ui.querySelector('[data-sm="'+action+'"]').click();return}
+      if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(k))return
+      e.preventDefault();camTo=null;lastUser=performance.now()
+      cam.yaw+=(k==='ArrowLeft'?1:k==='ArrowRight'?-1:0)*.12
+      cam.pit=Math.max(.12,Math.min(1.3,cam.pit+(k==='ArrowUp'?-.08:k==='ArrowDown'? .08:0)));start()
+    })
     let drag=null;
     el.addEventListener('pointerdown',e=>{if(e.target.closest('button,.smship,.sm-card'))return;drag={x:e.clientX,y:e.clientY,yaw:cam.yaw,pit:cam.pit,id:e.pointerId,mv:0,touch:e.pointerType==='touch'}});
     el.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.mv=Math.max(drag.mv,Math.abs(dx)+Math.abs(dy));
-      if(drag.touch&&Math.abs(dy)>Math.abs(dx)*1.2&&drag.mv<20)return;camTo=null;cam.yaw=drag.yaw-dx*.006;if(!drag.touch)cam.pit=Math.max(.12,Math.min(1.3,drag.pit+dy*.005));lastUser=performance.now()});
+      if(drag.touch&&Math.abs(dy)>Math.abs(dx)*1.2&&drag.mv<20)return;camTo=null;start();cam.yaw=drag.yaw-dx*.006;if(!drag.touch)cam.pit=Math.max(.12,Math.min(1.3,drag.pit+dy*.005));lastUser=performance.now()});
     addEventListener('pointerup',()=>{drag=null});
-    el.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();cam.dist=Math.max(4,Math.min(50,cam.dist*(e.deltaY>0?1.1:.9)));lastUser=performance.now()},{passive:false});
-    el.addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(b){const k=b.dataset.sm;lastUser=performance.now();
-      if(k==='in')go({dist:Math.max(4,cam.dist*.75)},500);if(k==='out')go({dist:Math.min(50,cam.dist*1.33)},500);if(k==='close')closeCard();if(k==='fit'){closeCard();fitView(topS())}
+    el.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();camTo=null;start();cam.dist=Math.max(4,Math.min(50,cam.dist*(e.deltaY>0?1.1:.9)));lastUser=performance.now()},{passive:false});
+    el.addEventListener('click',e=>{if(!e.target.closest('.smb-more'))collapseTools();const b=e.target.closest('[data-sm]');if(b){const k=b.dataset.sm;lastUser=performance.now();
+      if(k==='in')go({dist:Math.max(4,cam.dist*.75)},500);if(k==='out')go({dist:Math.min(50,cam.dist*1.33)},500);if(k==='close'){closeCard();el.focus({preventScroll:true})}if(k==='fit'){closeCard();fitView(topS())}
       if(k==='mine'){const s=sess();if(s&&s.g)focus(s.g);else toast('ادخل بمكوكك أول 🔑')}
       if(k==='track'){LS.set('majrah-term-view','track');RENDER()}
       if(k==='q'){toast(Q===2?'⚡ جودة خفيفة… جاري التحديث':'✨ جودة عالية… جاري التحديث');setTimeout(()=>GFX.setQ(Q===2?1:2),600)}return}
@@ -2027,17 +2104,19 @@ const GFX=(()=>{
     function focus(gid){const x=R.find(r=>r.id===gid);if(!x)return;focusG=gid;lastUser=performance.now();const p=shipPos(gid);go({tgt:p,dist:5.5},1300);fillCard(x,gid)}
     // محتوى البطاقة يُبنى من الصلاحية الحالية فقط (يُعاد بناؤه عند الإخفاء)
     // إغلاق البطاقة يمسح محتواها: البطاقة المغلقة لا تحمل بيانات
-    function closeCard(){card.hidden=true;card.innerHTML='';focusG=null}
+    function closeCard(){if(!card.hidden)start();card.hidden=true;card.innerHTML='';focusG=null}
     function fillCard(x,gid){const see=canSee(),ns=nextStage(x.win),rk=R.indexOf(x)+1;card.hidden=false;card.style.setProperty('--c',x.g.c);
-      card.innerHTML=`<button type="button" class="x" aria-label="إغلاق" data-sm="close">✕</button><div class="ct"><b>${esc(x.g.e||'')} ${esc(x.g.n)}</b>${see?`<span>المركز ${AR(rk)}</span>`:''}</div>
-      <div class="cs"><div><b>${see?fmt(x.win):'؟'}</b>${UNIT}</div><div><b>${!see?'؟':x.win>0?stageOf(x.win):'🛫'}</b>المرحلة</div><div><b>${AR(x.mem.length)}</b>رواد</div></div>
-      ${ns&&see?`<div class="mu" style="font-size:12px">باقي ${fmt(ns[0]-x.win)} ${UNIT} للوصول إلى ${ns[1]}</div>`:''}<button type="button" class="primary" data-go="group/${gid}">زيارة المكوك ←</button>`}
+      card.innerHTML=`<button type="button" class="x" aria-label="إغلاق" data-sm="close">✕</button><div class="ct"><b>${esc(x.g.n)}</b>${see?`<span>المركز ${AR(rk)}</span>`:''}</div>
+      <div class="cs"><div><b>${see?fmt(x.win):'؟'}</b>${UNIT}</div><div><b>${!see?'؟':stageOf(x.win)}</b>المرحلة</div><div><b>${AR(x.mem.length)}</b>رواد</div></div>
+      ${ns&&see?`<div class="mu">باقي ${fmt(ns[0]-x.win)} ${UNIT} للوصول إلى ${ns[1]}</div>`:''}<button type="button" class="primary" data-go="group/${gid}">زيارة المكوك ←</button>`
+      measureCard()}
     function lane(gid){const ids=G().map(g=>g.id),i=ids.indexOf(gid),n=ids.length;return (i-(n-1)/2)*.36}
     function shipPos(gid,s){s=s===undefined?(Sv[gid]||0):s;const onPath=V3.add(V3.add(curve(s),V3.sc(lateral(s),lane(gid))),[0,.18,0]);if(s>=.35)return onPath;
       const e=planetPos(0),pad=V3.add(V3.add(e,[0,PLAN[0].r+.45,0]),V3.sc(V3.nrm(V3.sub(PATH[1],PATH[0])),lane(gid)*1.6));const k=s/.35;return V3.lerp(pad,onPath,k*k*(3-2*k))}
     // تحديث البيانات
     function update(rk,opt={}){if(!W)size();R=rk;const nS={};R.forEach(x=>{nS[x.id]=canSee()?sOf(x.win):0});
-      if(!canSee()){stopReveal();tweens={};R.forEach(x=>{Sv[x.id]=0})}
+      const changed=wasVisible!==null&&wasVisible!==canSee();wasVisible=canSee()
+      if(!wasVisible){stopReveal();tweens={};R.forEach(x=>{Sv[x.id]=0})}
       // البطاقة: المفتوحة تُبنى من البيانات والصلاحية الحالية في الاتجاهين، والمغلقة تُمسح
       if(card.hidden||!focusG){if(card.hidden)card.innerHTML=''}else{const fx=R.find(r=>r.id===focusG);if(fx)fillCard(fx,focusG);else closeCard()}
       const now=performance.now();R.forEach(x=>{const from=Sv[x.id]===undefined?(opt.from&&opt.from[x.id]!==undefined?opt.from[x.id]:nS[x.id]):Sv[x.id];if(Sv[x.id]===undefined)Sv[x.id]=from;if(Math.abs(from-nS[x.id])>1e-4)tweens[x.id]={a:from,b:nS[x.id],t0:now+(opt.delay||0),ms:opt.ms||1600}});
@@ -2046,7 +2125,10 @@ const GFX=(()=>{
       const me=sess(),see=canSee(),lead=see&&R[0]&&R[0].win>0?R[0].id:null;
       shipsEl.innerHTML=(see?R:G().map(g=>R.find(x=>x.id===g.id)).filter(Boolean)).map((x,i)=>`<div class="smship" data-g="${x.id}" ${x.id===lead||(me&&me.g===x.id)?'data-al="1"':''} style="--c:${x.g.c}" role="button" tabindex="0" aria-label="${esc(x.g.n)}"><div class="rot">${planetSVG(x,{w:40,k:'sm'+x.id})}</div><div class="lb">${x.id===lead?'👑 ':''}${me&&me.g===x.id?'<i>مكوكك</i>':''}${esc(x.g.n.replace(/^(نجم|مكوك|أسرة)\s+/,''))}</div></div>`).join('');
       const started=R.some(x=>x.win>0)&&canSee();if(canSee()&&!started&&!rev){const t=firstRecAt();cap.innerHTML=`<small>🛫 كل المكوكات على منصة الإطلاق</small><b style="font-size:20px">${t>Date.now()?`الرصد الأول بعد <span data-cd="${t}">${tLeft(t-Date.now())}</span>`:'بانتظار أول رصد للنقاط'}</b>`;cap.classList.add('on')}else if(!rev)cap.classList.remove('on');
-      if(!opt.keepCam&&!focusG&&!rev)fitView(topS(),opt.instantCam)}
+      if(changed&&!rev){
+        if(focusG)go({tgt:shipPos(focusG,nS[focusG]),dist:5.5},0)
+        else fitView(topS(),true)
+      }else if(!opt.keepCam&&!focusG&&!rev)fitView(topS(),opt.instantCam)}
     // الرسم
     let raf=0,t0=performance.now(),lastF=0;
     function project(VP,p){const v=M4.tx(VP,[p[0],p[1],p[2],1]);if(v[3]<=.05)return null;return{x:(v[0]/v[3]*.5+.5)*W,y:(1-(v[1]/v[3]*.5+.5))*H,w:v[3]}}
@@ -2056,10 +2138,13 @@ const GFX=(()=>{
       // حركة الكاميرا والمكوكات
       if(camTo){const k=Math.min(1,(now-camTo.t0)/camTo.ms),e=ease(k),f=camTo.from,o=camTo.to;cam.tgt=V3.lerp(f.tgt,o.tgt,e);cam.dist=f.dist+(o.dist-f.dist)*e;cam.yaw=f.yaw+(o.yaw-f.yaw)*e;cam.pit=f.pit+(o.pit-f.pit)*e;if(k>=1)camTo=null}
       for(const id in tweens){const w=tweens[id],k=Math.max(0,Math.min(1,(now-w.t0)/w.ms));Sv[id]=w.a+(w.b-w.a)*ease(k);if(k>=1)delete tweens[id]}
-      if(focusG&&!camTo){cam.tgt=V3.lerp(cam.tgt,shipPos(focusG),.08)}
+      if(focusG&&!camTo){cam.tgt=RM()?shipPos(focusG):V3.lerp(cam.tgt,shipPos(focusG),.08)}
       const idle=now-lastUser>7000&&!drag&&!RM();const yaw=cam.yaw+(idle?Math.sin(t*.06)*.12:0);
       const eye=V3.add(cam.tgt,[Math.sin(yaw)*Math.cos(cam.pit)*cam.dist,Math.sin(cam.pit)*cam.dist,Math.cos(yaw)*Math.cos(cam.pit)*cam.dist]);
-      const asp=W/Math.max(1,H),P=M4.persp(.95,asp,.1,300),V=M4.look(eye,cam.tgt,[0,1,0]),VP=M4.mul(P,V);
+      const asp=W/Math.max(1,H),P=M4.persp(.95,asp,.1,300),V=M4.look(eye,cam.tgt,[0,1,0]);
+      // ضع المكوك فوق بطاقة الجوال مع إبقاء كل طبقات الرسم في الإسقاط نفسه.
+      if(!card.hidden)P[9]=cardShift
+      const VP=M4.mul(P,V);
       const VR=[V[0],V[4],V[8],V[1],V[5],V[9],V[2],V[6],V[10]];// view->world (transpose of view rot)
       const Lv=V3.nrm([V[0]*Lw[0]+V[4]*Lw[1]+V[8]*Lw[2],V[1]*Lw[0]+V[5]*Lw[1]+V[9]*Lw[2],V[2]*Lw[0]+V[6]*Lw[1]+V[10]*Lw[2]]);
       gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);
@@ -2089,11 +2174,16 @@ const GFX=(()=>{
       D.forEach((d,i)=>{const p=project(VP,PATH[i]);if(!p)return;const k=Math.max(.6,Math.min(1.25,16/p.w)),reached=lead>=i-.001;
         x2.save();x2.translate(p.x,p.y);x2.rotate(Math.PI/4);x2.fillStyle=reached?'#ffd27d':'rgba(255,255,255,.45)';x2.fillRect(-3*k,-3*k,6*k,6*k);x2.restore();
         const pl=PLAN[i];const lp=pl?project(VP,V3.add(planetPos(i),[0,-pl.r-.35,0])):{x:p.x,y:p.y+16*k};if(!lp)return;
-        x2.font=`${reached?700:400} ${Math.max(12,Math.round(14*k))}px Plex, sans-serif`;x2.fillStyle=reached?'rgba(242,196,109,1)':'rgba(220,226,250,.78)';x2.strokeStyle='rgba(7,20,48,.75)';x2.lineWidth=3;x2.strokeText(d[1],lp.x,lp.y+(pl?14*k:0));x2.fillText(d[1],lp.x,lp.y+(pl?14*k:0))});
+        if(lp.x<0||lp.x>W||lp.y<0||lp.y>H-20)return
+        x2.font=`${reached?700:400} ${Math.max(14,Math.round(14*k))}px Plex, sans-serif`
+        const edge=x2.measureText(d[1]).width/2+6,lx=Math.max(edge,Math.min(W-edge,lp.x))
+        x2.fillStyle=reached?'rgba(242,196,109,1)':'rgba(220,226,250,.78)';x2.strokeStyle='rgba(7,20,48,.75)';x2.lineWidth=3;x2.strokeText(d[1],lx,lp.y+(pl?14*k:0));x2.fillText(d[1],lx,lp.y+(pl?14*k:0))});
       // المكوكات (عناصر HTML)
       const nodes=shipsEl.children;for(const n of nodes){const id=n.dataset.g,s=Sv[id]||0,p=project(VP,shipPos(id)),q2=project(VP,shipPos(id,Math.min(8,s+.06)));
         if(!p){n.style.display='none';continue}n.style.display='';const k=Math.max(.5,Math.min(1.7,9/p.w)),ang=q2?Math.atan2(q2.y-p.y,q2.x-p.x)*180/Math.PI+90:0;
-        n.style.transform=`translate(${p.x}px,${p.y}px)`;n.style.zIndex=1000-Math.round(p.w*10);n.firstChild.style.transform=`translate(-50%,-50%) rotate(${s<.02?0:ang}deg) scale(${k})`;n.lastChild.style.transform=`translate(-50%,${22*k}px)`;n.lastChild.style.opacity=(n.dataset.al||k>1.15||id===focusG)?1:0}
+        n.style.transform=`translate(${p.x}px,${p.y}px)`;n.style.zIndex=1000-Math.round(p.w*10);n.firstChild.style.transform=`translate(-50%,-50%) rotate(${s<.02?0:ang}deg) scale(${k})`;const label=n.lastChild,own=!!label.querySelector('i')
+        label.style.transform=`translate(-50%,${n.dataset.al&&!own?-22*k-30:22*k}px)`
+        label.style.opacity=(focusG?id===focusG:(n.dataset.al||k>1.15))?1:0}
       if(RM()&&!camTo&&!Object.keys(tweens).length){cancelAnimationFrame(raf);raf=0}}
     function start(){if(!raf){t0=t0||performance.now();raf=requestAnimationFrame(frame)}}
     // كشف نتائج الأسبوع
@@ -2349,6 +2439,17 @@ function pointsGuide(){return`<button type="button" class="nstep" data-act="howt
 /* قائمة السباق المختصرة للجوال (تحت الخريطة) */
 function mobRace(R){if(!canSee()||!R.length)return'';const top=Math.max(1,...R.map(x=>x.win)),s=sess();
   return`<section class="mrace" aria-label="ترتيب المكوكات">${R.map((x,i)=>`<a href="#group/${x.id}" class="${s&&s.g===x.id?'mine':''}" style="--c:${x.g.c}"><span class="n">${AR(i+1)}</span><span class="e">${esc(x.g.e||'')}</span><span class="t">${esc(x.g.n.replace(/^مكوك\s+/,''))}</span><span class="b"><i style="width:${Math.max(3,x.win/top*100)}%"></i></span><span class="v">${fmt(x.win)}</span></a>`).join('')}</section>`}
+// دليل نصي واحد للخريطة والمضمار. لا تُنشأ محطات عند الإخفاء.
+function routeGuide(R,s){
+  if(!canSee())return ''
+  const x=s&&R.find(r=>r.id===s.g),here=x&&stageOf(x.win),next=x&&nextStage(x.win)
+  const title=x?`دليل المحطات، <b>مكوكك عند ${here}</b>`:'دليل المحطات'
+  const remaining=x?(next?`باقي ${fmt(next[0]-x.win)} كم إلى ${next[1]}`:'وصلتم إلى درب التبانة!'):''
+  return `<details class="routeGuide"><summary><span>${title}</span></summary>${remaining?`<p>${remaining}</p>`:''}<ol aria-label="محطات السباق">${DEST().map(([km,name])=>{
+    const at=here===name,up=next&&next[1]===name
+    return `<li${at?' class="here" aria-current="step"':up?' class="up"':''}>${name}${at?'<b>مكوكك</b>':up?'<b>التالية</b>':''}<span>${fmt(km)} كم</span></li>`
+  }).join('')}</ol></details>`
+}
 const pnl=(code,title,body,cls='')=>`<section class="pn ${cls}"><div class="ph"><i></i>${title}<code>${code}</code></div>${body}</section>`;
 const idle=t=>`<div class="idle"><i></i>${t}</div>`;
 function weekEndAt(){const s=new Date(M().start+'T00:00:00');s.setDate(s.getDate()+7*curWeek());return +s}
@@ -2405,7 +2506,7 @@ function vGalaxy(){
    <div><small>📊 إجمالي نقاط الفريق</small><b ${see?`data-n="${tot}"`:''}>${see?fmt(tot):'؟'}</b><em>كل الأسابيع المعتمدة</em></div>
    <div><small>🧑‍🚀 متوسط الرائد</small><b ${see?`data-n="${avg}"`:''}>${see?fmt(avg):'؟'}</b><em>من ${AR(termMax())} نقطة للترم</em></div>
    <div><small>📡 رواد رُصدوا</small><b>${AR(act)}/${AR(all.length)}</b><em>${wLabel(lw).split(' (')[0]}</em></div>
-   <div><small>🚀 أبعد مكوك</small><b ${see&&started?`data-n="${lead.win}"`:''}>${see&&started?fmt(lead.win):see?'٠':'؟'}</b><em>${see?`${UNIT} · ${started?stageOf(lead.win):'🛫 منصة الإطلاق'}`:'مخفي حتى الإعلان'}</em></div>
+   <div><small>🚀 أبعد مكوك</small><b ${see&&started?`data-n="${lead.win}"`:''}>${see&&started?fmt(lead.win):see?'٠':'؟'}</b><em>${see?`${UNIT} عند ${started?stageOf(lead.win):'🛫 منصة الإطلاق'}`:'مخفي حتى الإعلان'}</em></div>
    <div><small>✍️ فوائد الجدارية</small><b>${AR(bn)}</b><em>هذا الأسبوع</em></div></div><div class="tdots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
   <div class="con">
    <div class="col">
@@ -2416,7 +2517,7 @@ function vGalaxy(){
     ${!AUCON()?'':pnl('STN-03','🛰️ محطة الفضاء',aucs.length?aucs.map(a=>{const it=shopItem(a.type,a.item),st=auctionState(a),g=st.top&&gOf(st.top.g);
       return `<div class="am" data-go="station" style="cursor:pointer"><span class="ic">${it.e}</span><div><b>${esc(it.n)}</b><div class="mu" style="font-size:12px">${g?`<span style="color:${g.c}">${esc(g.n)}</span> · ${AR(st.top.amt)} ⛽`:'بانتظار أول مزايدة'}</div></div><span class="cd" data-cd="${a.ends}">${tLeft(+a.ends-Date.now())}</span></div>`}).join(''):idle('المحطة هادئة… لا مزادات'))}
    </div>
-   <div class="col mid">${pnl('MAIN-00',useMap?'🪐 خريطة الفضاء · بث حيّ':'🏁 شاشة السباق الرئيسية'+(GFX.Q()?' <button class="sm" data-act="mapview" style="margin-inline-start:8px">🪐 خريطة الفضاء</button>':''),useMap?'<div id="smapSlot" class="smslot"></div>':orbitHTML(R),'scr')}${mobRace(R)}${rescueHTML()}</div>
+   <div class="col mid">${pnl('MAIN-00',useMap?'🪐 خريطة الفضاء — بث حيّ':'🏁 شاشة السباق الرئيسية'+(GFX.Q()?' <button class="sm" data-act="mapview" style="margin-inline-start:8px">🪐 خريطة الفضاء</button>':''),routeGuide(R,s)+(useMap?'<div id="smapSlot" class="smslot"></div>':orbitHTML(R)),'scr')}${mobRace(R)}${rescueHTML()}</div>
    <div class="col">
     ${pnl('RDR-04','📡 رادار المكوكات',radarHTML(R)+(started&&see?`<div class="ldr"><span style="font-size:26px">👑</span><div><b style="color:${lead.g.c}">${esc(lead.g.n)}</b><small>${fmt(lead.win)} ${UNIT} · ${stageOf(lead.win)}</small></div></div>`:''))}
     ${pnl('STAR-05','🌟 نجوم '+wLabel(lw).split(' (')[0],see&&W3.length?W3.map((x,i)=>`<div class="row2"><span class="nm"><b>${['🥇','🥈','🥉'][i]}</b><span class="av" style="--c:${x.g?x.g.c:'#888'};width:24px;height:24px;font-size:12px">${esc(ini(x.s.n))}</span>${esc(x.s.n)}${s&&s.sid===x.s.id?' <span class="chip">أنت</span>':''}</span><b>${fmt(x.t)}</b></div>`).join(''):idle(see?'بانتظار أول رصد':'مخفي حتى الإعلان'))}
@@ -2424,14 +2525,14 @@ function vGalaxy(){
    </div></div></div>
    <div style="height:22px"></div>
    ${starsHTML(true)}
-   <h3 style="margin:4px 0 12px">🛸 المكوكات</h3>
+   <h3 style="margin:4px 0 12px">🛸 المكوكات</h3>${see?'':'<p class="mu">نتائج المكوكات مخفية حتى الإعلان</p>'}
    <div class="galaxy raceFleet stag">${(see?R:G().map(g=>R.find(x=>x.id===g.id)).filter(Boolean)).map((x,i)=>{const ns=nextStage(x.win),pv=DEST().filter(q=>q[0]<=x.win).pop();return `<article role="link" class="pl ${s&&s.g===x.id?'mine':''}" style="--c:${x.g.c}" data-go="group/${x.id}" tabindex="0" aria-label="${esc(x.g.n)}">
      ${see?`<span class="rk r${i+1}">${AR(i+1)}</span>`:''}
      ${planetSVG(x,{w:110})}
      <div>
       <h4>${esc(x.g.n)}</h4>
       <div class="meta">${s&&s.g===x.id?'<b>مكوكك</b>':''}<span>عدد الروّاد ${AR(x.mem.length)}</span>${x.moons.length?`<span>🧩 ${AR(x.moons.length)}</span>`:''}${AUCON()&&see&&x.avail>0?`<span>⛽ ${fmt(x.avail)}</span>`:''}</div>
-      ${!see?'<div class="ready">مخفي حتى الإعلان</div>':x.win>0?`<div class="win"><span data-n="${x.win}">${fmt(x.win)}</span><small>${UNIT} · ${stageOf(x.win)}</small></div>`:'<div class="ready">جاهز للإطلاق</div>'}
+      ${!see?'':x.win>0?`<div class="win"><span data-n="${x.win}">${fmt(x.win)}</span><small>${UNIT} عند ${stageOf(x.win)}</small></div>`:'<div class="ready">جاهز للإطلاق</div>'}
      </div>
      ${see&&x.win>0?ns?`<div class="nxt">باقي ${fmt(ns[0]-x.win)} ${UNIT} إلى ${ns[1]}<div class="bar" style="--c:${x.g.c}"><i style="width:${(x.win-pv[0])/(ns[0]-pv[0])*100}%"></i></div></div>`:'<div class="ready nxt">وصلوا حافة المجرة!</div>':''}
      ${x.g.sup?`<div class="mu">${esc(x.g.sup)}</div>`:''}
