@@ -1335,13 +1335,18 @@ body.big .routeGuide{display:none}
 .journey :is(small,.mu,.badges small){font-size:14px;color:var(--mute)}
 .journey h3{font:700 21px Messiri,Plex;margin:8px 0}
 .jBio{grid-area:bio}.jNow{grid-area:now}.jHero,.jLog{background:var(--surface);border-radius:18px;padding:16px}
-.jHero{position:relative;isolation:isolate;overflow:hidden}
-.jSky{position:absolute;inset:0 0 auto;height:172px;background:linear-gradient(135deg,var(--surface2),var(--night));z-index:-1}
-.jSky svg{width:100%;height:100%}.jHero .jFire{left:5%}.jBars button{font-variant-numeric:tabular-nums}
+.jHero{overflow:hidden}
+.jIntro{position:relative;isolation:isolate;margin:-16px -16px 8px;padding:14px 16px 72px;min-height:206px}
+.jBio>details>summary span{color:var(--fl-accent);margin-inline-start:8px}
+.jHero .flame{font-size:14px}
+.jSky{position:absolute;inset:0;background:linear-gradient(135deg,var(--surface2),var(--night));z-index:-1}
+.jSky svg{position:absolute;left:0;width:100%;height:100%}
+.jSky .jCompass{width:40%;height:112px;top:4px}
+.jSky .jDunes{bottom:0;height:54px}.jHero .jFire{left:5%}.jBars button{font-variant-numeric:tabular-nums}
 .jHero h3{font-size:25px;margin:0}
-.jHero>h3,.jHero>.jPoints,.jName{padding-inline-end:42%;display:block}
+.jIntro h3,.jIntro .jPoints,.jName{padding-inline-end:42%;display:block}
 .jFire{position:absolute;left:6%;top:110px;border-radius:20px;background:var(--night);color:var(--sand);padding:2px 9px;font-size:14px}
-.jPoints{min-height:82px;display:flex;align-items:center;gap:6px;margin-bottom:16px}
+.jPoints{min-height:52px;line-height:1.2;margin-top:4px}
 .jPoints strong{color:var(--gold);font-size:42px}
 .jRow,.jFoot{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;min-height:44px}
 .jRow,.journey details{border-top:1px solid var(--line)}
@@ -1370,7 +1375,7 @@ body.big .routeGuide{display:none}
 .journey.waiting{grid-template-areas:"bio now" "foot now"}
 .jLog:not([open]){padding:16px}
 }
-@media(prefers-reduced-motion:reduce){.journey *{animation:none;transition:none}}
+@media(prefers-reduced-motion:reduce){.journey *,.journey *::before,.journey *::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -1446,9 +1451,16 @@ const norm=s=>String(s||'').trim().replace(/[ًٌٍَُِّْـ]/g,'').replace(/
 const ini=n=>String(n||'؟').trim().replace(/^(ال)/,'').charAt(0)||'؟';
 let toastT;
 function dropResToasts(){document.querySelectorAll('.stx[data-res]').forEach(e=>e.remove());/* نجوم النتائج مستقلة عن الإشعار الحالي */const t=$('#toast');if(!t||t.dataset.res!=='1')return;clearTimeout(toastT);t.className='toast';t.textContent='';delete t.dataset.res}
+let retainedWeek=null
 const resGuard=()=>{try{if(!S.ready)return
  const active=document.querySelector('.journey.published')
- if(active&&(+active.dataset.limit!==(+M().upTo||0)||active.querySelector('#jLog')?.dataset.owner!==sess()?.sid))active.remove()
+ if(active&&(+active.dataset.limit!==(+M().upTo||0)||active.querySelector('#jLog')?.dataset.owner!==sess()?.sid)){
+  const log=active.querySelector('#jLog')
+  if(log?.open&&journeyVisible()&&log.dataset.owner===sess()?.sid)
+   retainedWeek={sid:log.dataset.owner,w:Number(log.querySelector('[aria-pressed=true]')?.dataset.jweek)}
+  active.remove()
+ }
+ if(!journeyVisible()||route().p!=='me'||retainedWeek?.sid!==sess()?.sid)retainedWeek=null
  if(!isStaff())document.querySelector('.publishBox')?.remove()
  const hidden=!canSee()
  if(hidden||M().hide&&sess()?.va)document.querySelector('.journey.published')?.remove()
@@ -2945,7 +2957,13 @@ function progressText(id,short=false){
  if(!ahead)return 'واصل تقدّمك'
  // تساوي النقاط يمنح مركزًا مشتركًا. نعرض هدفًا صحيحًا يتجاوز الرصيد السابق.
  const need=Math.floor(r1(ahead.t-me.t))+1
- return 'باقٍ لك '+(need===1?'نقطة واحدة':need===2?'نقطتان':AR(need)+(need<=10?' نقاط':' نقطة'))+(short?'':' لتتجاوز من أمامك')
+ if(short)return (need===1?'نقطة':need===2?'نقطتان':AR(need)+(need<=10?' نقاط':' نقطة'))+' للتجاوز'
+ return 'باقٍ لك '+(need===1?'نقطة واحدة':need===2?'نقطتان':AR(need)+(need<=10?' نقاط':' نقطة'))+' لتتجاوز من أمامك'
+}
+function weekWins(w,x){
+ if(!w)return ''
+ return (x._msn?`<p><b>✓ أنجزت مهمة الأسبوع ${AR(w)}</b></p>`:'')+
+        (x._bud?`<p><b>✓ راجعت مع رفيقك في الأسبوع ${AR(w)}</b></p>`:'')
 }
 function journeyWeek(st,w){
  const sc=wScore(w,st.id),bonus=BON().filter(b=>b.s===st.id&&!b.void&&+b.w===w)
@@ -2954,15 +2972,16 @@ function journeyWeek(st,w){
   return {done,html:`<div class="jRow"><span><small>${esc(i.cn)}</small><br>${esc(i.n)}</span>
    <span>${done?'✓ ':''}${has?fmt(v)+' من '+fmt(max):'لم يُسجّل'}${has&&!done&&r1(max-v)>0?`<br><small>باقٍ لك ${fmt(max-v)} من نقاط البند</small>`:''}</span></div>`}
  }).sort((a,b)=>Number(b.done)-Number(a.done))
- return `<h3>${esc(wLabel(w))}</h3>${rows.map(x=>x.html).join('')}
- <details><summary>البونص${bonus.some(b=>+b.v<0)?' والخصم':''} · ${fmt(bonusSum(w,st.id))}</summary>
+ return `<h3>${esc(wLabel(w))}</h3>${weekWins(w,wX(w,st.id))}${rows.map(x=>x.html).join('')}
+ <details><summary>البونص${bonus.some(b=>+b.v<0)?' والخصم':''} <bdi>${fmt(bonusSum(w,st.id))}</bdi> نقطة</summary>
  ${bonus.map(b=>`<div class="jRow"><span>${esc((M().bonus||[]).find(x=>x.k===b.k)?.n||b.k)} ${esc(b.note||'')}</span><bdi dir="ltr">${fmt(b.v)}</bdi></div>`).join('')||'<p>لا توجد إضافات يدوية لهذا الأسبوع.</p>'}</details>
  <div class="jRow"><b>مجموع الأسبوع</b><b>${fmt(sWeek(w,st.id))} نقطة</b></div>`
 }
 function journeyLog(st,g,ws,tot){
  const R=ranked(),i=R.findIndex(x=>x.id===st.g),team=flightGap(R,i)||(i<0||!R[0]?.win?'جاهزون للانطلاق':'المركز '+AR(i+1))
  const old=$('#jLog')
- const saved=old?.dataset.owner===st.id&&old.open?Number($('[aria-pressed=true]',old)?.dataset.jweek):0
+ const saved=old?.dataset.owner===st.id&&old.open?Number($('[aria-pressed=true]',old)?.dataset.jweek):retainedWeek?.sid===st.id?retainedWeek.w:0
+ retainedWeek=null
  const last=ws.includes(saved)?saved:ws.slice().reverse().find(w=>Object.keys(wScore(w,st.id)).length||sWeek(w,st.id))||ws[ws.length-1]
  const mx=Math.max(1,weekMax(),...ws.map(w=>sWeek(w,st.id)))
  return `<details class="jLog" id="jLog" data-owner="${esc(st.id)}" ${ws.includes(saved)?'open':''}><summary>سجلّي</summary>
@@ -2985,25 +3004,31 @@ function vMe(){
  const x=ws.includes(cw)?wX(cw,st.id):{},ms=msnOf(cw),buddy=sOf(budOf(st.id)),tr=st.tr&&trOf(st.tr)
  const tot=see?sTotal(st.id):0,r=rankOf(tot),next=RANKS().find(a=>a[0]>tot),fl=see?streakOf(st.id).n:0
  const fresh=!ws.some(w=>Object.keys(wScore(w,st.id)).length||sWeek(w,st.id))
- const msg=Object.hasOwn(MSG_T,x._msg)?MSG_T[x._msg]:''
- return `${s.va&&isStaff()?'<div class="vabar">معاينة الطالب<button data-act="vaexit">رجوع للإدارة</button></div>':''}
+ // عند النشر الفوري نستخدم أحدث أسبوع فيه رصد، لا أحدث رسالة.
+ const approved=+M().upTo?ws[ws.length-1]:ws.slice().reverse().find(w=>
+   ST().some(a=>Object.keys(wX(w,a.id)).length)||BON().some(b=>!b.void&&+b.w===w))
+ const approvedData=approved?wX(approved,st.id):{}
+ const msg=Object.hasOwn(MSG_T,approvedData._msg)?MSG_T[approvedData._msg]:''
+ const full=ws.filter(w=>qLevel(w,st.id)>=.9).length
+ return `${s.va&&isStaff()?'<div class="vabar">معاينة الطالب '+esc(st.n)+'<button data-act="vaexit">رجوع للإدارة</button></div>':''}
  ${evBanner()}<section class="journey ${see?'published':'waiting'}" ${see?'data-limit="'+(+M().upTo||0)+'"':''}>
- <div class="jBio"><h2>رحلتي</h2><div class="jHero"><div class="jSky" aria-hidden="true"><svg viewBox="0 0 358 178" aria-hidden="true" preserveAspectRatio="xMinYMax meet" style="position:absolute;top:0;left:0">
+ <div class="jBio"><h2>رحلتي</h2><div class="jHero"><div class="jIntro"><div class="jSky" aria-hidden="true"><svg viewBox="0 0 358 178" preserveAspectRatio="xMidYMid slice">
 <circle cx="9" cy="124" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="75" cy="15" r="0.5" fill="#eeeaff" opacity="0.32"/><circle cx="277" cy="63" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="78" cy="12" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="72" cy="63" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="232" cy="138" r="0.85" fill="#eeeaff" opacity="0.32"/><circle cx="306" cy="27" r="0.5" fill="#eeeaff" opacity="0.32"/><circle cx="209" cy="91" r="0.5" fill="#eeeaff" opacity="0.32"/><circle cx="172" cy="104" r="0.85" fill="#eeeaff" opacity="0.72"/><circle cx="129" cy="57" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="216" cy="153" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="33" cy="17" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="71" cy="56" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="18" cy="26" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="227" cy="59" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="191" cy="53" r="0.85" fill="#eeeaff" opacity="0.72"/><circle cx="115" cy="127" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="175" cy="79" r="0.85" fill="#eeeaff" opacity="0.72"/><circle cx="205" cy="127" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="164" cy="58" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="159" cy="49" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="282" cy="79" r="0.5" fill="#eeeaff" opacity="0.32"/><circle cx="101" cy="11" r="1.1" fill="#eeeaff" opacity="0.55"/><circle cx="51" cy="106" r="0.85" fill="#eeeaff" opacity="0.55"/><circle cx="335" cy="54" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="106" cy="89" r="0.85" fill="#eeeaff" opacity="0.55"/><circle cx="27" cy="147" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="140" cy="29" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="102" cy="55" r="0.85" fill="#eeeaff" opacity="0.32"/><circle cx="80" cy="125" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="316" cy="135" r="0.85" fill="#eeeaff" opacity="0.55"/><circle cx="316" cy="129" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="22" cy="32" r="0.85" fill="#eeeaff" opacity="0.32"/><circle cx="313" cy="131" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="253" cy="124" r="0.85" fill="#eeeaff" opacity="0.32"/><circle cx="8" cy="28" r="0.85" fill="#eeeaff" opacity="0.72"/><circle cx="147" cy="118" r="0.5" fill="#eeeaff" opacity="0.32"/><circle cx="70" cy="35" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="28" cy="56" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="97" cy="145" r="0.85" fill="#eeeaff" opacity="0.72"/><circle cx="265" cy="138" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="208" cy="62" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="317" cy="122" r="0.85" fill="#eeeaff" opacity="0.72"/><circle cx="242" cy="87" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="66" cy="137" r="0.85" fill="#eeeaff" opacity="0.72"/><circle cx="101" cy="78" r="1.1" fill="#eeeaff" opacity="0.55"/><circle cx="299" cy="46" r="0.5" fill="#eeeaff" opacity="0.72"/><circle cx="63" cy="112" r="0.5" fill="#eeeaff" opacity="0.32"/><circle cx="128" cy="101" r="0.85" fill="#eeeaff" opacity="0.32"/><circle cx="220" cy="82" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="127" cy="72" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="19" cy="124" r="1.1" fill="#eeeaff" opacity="0.55"/><circle cx="135" cy="141" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="189" cy="57" r="0.85" fill="#eeeaff" opacity="0.32"/><circle cx="230" cy="102" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="125" cy="58" r="0.85" fill="#eeeaff" opacity="0.55"/><circle cx="155" cy="98" r="0.5" fill="#eeeaff" opacity="0.32"/><circle cx="36" cy="67" r="1.1" fill="#eeeaff" opacity="0.72"/><path d="M0 93Q114 65 127 9M0 133Q143 100 155 0" fill="none" stroke="#9bbfd3" opacity=".2" />
-<circle cx="80" cy="76" r="52" stroke="#c8e6ea" opacity=".35" fill="none"/><g transform="translate(19 5) scale(.74)"><path transform="rotate(0 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(6 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(12 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(18 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(24 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(30 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(36 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(42 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(48 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(54 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(60 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(66 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(72 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(78 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(84 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(90 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(96 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(102 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(108 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(114 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(120 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(126 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(132 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(138 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(144 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(150 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(156 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(162 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(168 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(174 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(180 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(186 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(192 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(198 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(204 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(210 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(216 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(222 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(228 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(234 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(240 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(246 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(252 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(258 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(264 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(270 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(276 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(282 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(288 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(294 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(300 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(306 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(312 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(318 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(324 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(330 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(336 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(342 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(348 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(354 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/>
+</svg><svg class="jCompass" viewBox="14 0 132 132"><circle cx="80" cy="76" r="52" stroke="#c8e6ea" opacity=".35" fill="none"/><g transform="translate(19 5) scale(.74)"><path transform="rotate(0 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(6 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(12 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(18 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(24 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(30 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(36 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(42 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(48 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(54 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(60 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(66 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(72 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(78 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(84 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(90 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(96 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(102 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(108 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(114 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(120 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(126 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(132 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(138 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(144 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(150 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(156 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(162 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(168 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(174 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(180 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(186 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(192 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(198 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(204 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(210 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(216 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(222 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(228 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(234 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(240 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(246 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(252 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(258 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(264 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(270 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(276 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(282 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(288 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(294 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(300 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(306 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(312 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(318 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(324 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(330 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(336 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(342 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(348 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(354 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/>
 <g transform="rotate(22 80 76)"><path fill="#649497" d="M80 12 89 67 126 76 89 85 80 140 71 85 34 76 71 67Z"/><path fill="#fff3d7" d="M80 12 89 67 80 76 71 67Z"/><path fill="#88e2d7" d="M80 12V76L71 67M80 76 89 85 80 140M80 76 126 76 89 67M80 76 34 76 71 85"/><circle cx="80" cy="76" r="7" fill="#142342" stroke="#fff6dc" stroke-width="2"/></g></g>
-<path d="M0 115 Q40 144 106 143T216 167L0 178" fill="#505078"/><path d="M0 152Q93 121 162 150T358 142V178H0" fill="#925f65"/><path d="M0 152Q93 121 162 150 Q95 129 62 169H0" fill="#e69e78"/><path d="M0 165 Q91 140 161 154T358 139V178H0" fill="#2e3055"/><path d="M0 169Q176 163 226 154T358 139Q328 140 262 165L0 178" fill="#615079"/><path d="M0 152Q82 171 193 163T358 154V178H0Z" fill="#182046"/></svg></div>
+</svg><svg class="jDunes" viewBox="0 115 358 63" preserveAspectRatio="xMidYMax slice"><path d="M0 115 Q40 144 106 143T216 167L0 178" fill="#505078"/><path d="M0 152Q93 121 162 150T358 142V178H0" fill="#925f65"/><path d="M0 152Q93 121 162 150 Q95 129 62 169H0" fill="#e69e78"/><path d="M0 165 Q91 140 161 154T358 139V178H0" fill="#2e3055"/><path d="M0 169Q176 163 226 154T358 139Q328 140 262 165L0 178" fill="#615079"/><path d="M0 152Q82 171 193 163T358 154V178H0Z" fill="#182046"/></svg></div>
  <h3>حيّاك، ${esc(st.n)}</h3><span class="jName">${esc(g.n||'')}</span>
- ${fl>=2?`<span class="jFire">${flame(st.id)} أسابيع</span>`:''}
- <div class="jPoints">${!see?'بانتظار الإعلان':fresh?'تبدأ رحلتك مع أول رصد':`<strong>${fmt(tot)}</strong> نقطة`}</div>
+ ${fl>=2?`<span class="jFire">${fl===2?'🔥 أسبوعان':flame(st.id)+(fl<=10?' أسابيع':' أسبوعًا')}</span>`:''}
+ <div class="jPoints">${!see?'بانتظار الإعلان':fresh?'تبدأ رحلتك مع أول رصد':`<strong>${fmt(tot)}</strong> نقطة`}</div></div>
  ${!see?'تظهر نتائجك بعد إعلان المشرف.':fresh?'احضر الحلقة واكتب فائدة في الجدارية.':`<div class="jRow">${r[1]}<span>${next?.[1]||''}</span></div>
  <div class="jTrack"><i style="width:${next?Math.max(0,100*(tot-r[0])/(next[0]-r[0])):100}%"></i></div>
  ${next?'باقٍ لك '+fmt(next[0]-tot)+' نقطة للرتبة الجاية':'وصلت أعلى رتبة'}`}</div>
- ${see?`<details><summary>منازل الحفظ · ${AR(ws.filter(w=>qLevel(w,st.id)>=.9).length)} مكتملة</summary>${quranMap(st)}</details><div id="jAward" role="status"></div>`:''}</div>
+ ${see?`<details><summary>منازل الحفظ <span style="display:inline-block">${full===1?'منزلة مكتملة':full===2?'منزلتان مكتملتان':full?AR(full)+' منازل مكتملة':'عرض الخريطة'}</span></summary>${quranMap(st)}</details><div id="jAward" role="status"></div>`:''}</div>
  <div class="jNow"><div class="jRow"><h3>هذا الأسبوع</h3>الأسبوع ${AR(cw)}</div>
- ${ms?`<p>مهمّتك · ${esc(ms.t)} ${x._msn?'<b>✓ أنجزتها</b>':see?'(+'+fmt(ms.p||0)+' نقاط)':''}</p>`:''}
- ${buddy?`<p>رفيقك في المراجعة · ${esc(buddy.n)} ${x._bud?'✓ تراجعتوا هالأسبوع':see?'(+'+fmt(M().budPts??3)+' نقاط)':''}</p>`:''}
- ${msg?`<div class="jMsg"><b>رسالة مشرفك</b><br>${esc(msg)}</div>`:''}
+ ${approved!==cw?weekWins(approved,approvedData):''}
+ ${ms?`<p>مهمّتك — ${esc(ms.t)} ${x._msn?'<b>✓ أنجزتها</b>':see?'(+'+fmt(ms.p||0)+' نقاط)':''}</p>`:''}
+ ${buddy?`<p>رفيقك في المراجعة — ${esc(buddy.n)} ${x._bud?'✓ تراجعتوا هالأسبوع':see?'(+'+fmt(M().budPts??3)+' نقاط)':''}</p>`:''}
+ ${msg?`<div class="jMsg"><b>رسالة مشرفك عن الأسبوع ${AR(approved)}</b><br>${esc(msg)}</div>`:''}
  ${!ms&&!buddy&&!msg?'<p>شارك زملاءك فائدة من الحلقة في الجدارية.</p>':''}
  ${tr?`<a class="jRow" href="#track/${esc(tr.k)}"><span>مساري · ${esc(tr.n)}<br><small>${AR(trMeetingsOf(st.id).filter(l=>l.tr===tr.k).length)} من ${AR(TRLES(tr.k).filter(l=>!l.hide).length)} لقاءات</small></span>اللقاءات ←</a>`:''}
  <details><summary>فوائدي في الجدارية</summary>${S.ben.filter(b=>b.s===st.id&&!b.hide&&benVisible(b)).map(b=>`<p>${esc(b.txt||'')}</p>`).join('')}<a href="#wall">الجدارية ←</a></details></div>
@@ -3081,11 +3106,11 @@ vMe.after=()=>{
     const earned=names.filter(n=>!seen.includes(n))
     if(!earned.length)return
     box.dataset.res='1'
-    box.innerHTML=`<b>اكتسبت ${earned.length===1?'وسام':'أوسمة'} ${esc(earned.join('، '))}</b> <button>أوسمتي ←</button>`
+    box.innerHTML=`<b>اكتسبت ${earned.length===1?'وسام':'أوسمة'} ${esc(earned.join('، '))}</b> <button>أوسمتي ←</button> <button aria-label="إغلاق إشعار الوسام">إغلاق</button>`
     $('button',box).onclick=()=>{log.open=true;$('#jAwards').open=true;$('#jAwards summary').focus();box.remove()}
     if(!(typeof o==='number'&&i>o))confetti({res:1})
     LS.set(key,seen.concat(earned))
-    setTimeout(()=>box.remove(),8500)
+    box.lastElementChild.onclick=()=>box.remove()
   })
 }
 /* ---------- بطاقة رائد الفضاء v2 ---------- */
@@ -3145,7 +3170,7 @@ function quranMap(st){const n=+M().weeks||16,cw=curWeek(),rel=released(),per=4,r
    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="خريطة الإنجاز: ${AR(full)} منازل مكتملة"><path d="${path}" fill="none" stroke="var(--line2)" stroke-width="2" stroke-dasharray="4 6"/>
    ${L.map(p=>`<g class="qn lv${p.l}${p.w===cw?' cur':''}" data-act="qm" data-w="${p.w}" data-l="${p.l}" tabindex="0" role="button" aria-label="${wLabel(p.w).split(' (')[0]}: ${nm[p.l]}">${p.l==='a'?star(p.x,p.y):`<circle cx="${p.x}" cy="${p.y}" r="15"/>`}${p.w===cw?`<circle class="ring" cx="${p.x}" cy="${p.y}" r="21"/>`:''}<text x="${p.x}" y="${p.y+(p.l==='a'?32:5)}">${AR(p.w)}</text></g>`).join('')}</svg>
    <div class="qlg"><span><i class="qa"></i>مكتملة</span><span><i class="qb"></i>قوية</span><span><i class="qc"></i>على الطريق</span><span><i class="qn0"></i>لم تُرصد</span></div>
-   <p class="qcap" id="qcap">${full?`🌟 ${AR(full)} ${full===1?'منزلة مكتملة':'منازل مكتملة'}${best?' · أفضل أسبوع: '+wLabel(best.w).split(' (')[0]:''}`:best?'أفضل أسبوع لك: '+wLabel(best.w).split(' (')[0]+' · أول منزلة مكتملة قريبة':'تبدأ خريطتك مع أول رصد للحلقة'}</p></div>`}
+   <p class="qcap" id="qcap">${full?`🌟 ${AR(full)} ${full===1?'منزلة مكتملة':'منازل مكتملة'}${best?' — أفضل أسبوع: '+wLabel(best.w).split(' (')[0]:''}`:best?'أفضل أسبوع لك: '+wLabel(best.w).split(' (')[0]+' — أول منزلة مكتملة قريبة':'تبدأ خريطتك مع أول رصد للحلقة'}</p></div>`}
 function astroCard(st,g,tot){const r=rankOf(tot),nx=RANKS().find(x=>x[0]>tot),pv=r[0],id='DY-'+AR(String(Math.abs([...st.id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))%9000+1000));
   const L=studentsRanked(),rk=rkOf(L,st.id),B=badges(st.id),fl=streakOf(st.id);
   const pk=rkIdx(tot);return `<section class="astro2 ${pk>=3?'pk3':pk>=1?'pk1':''}" style="--c:${g.c||'#4FB3AE'}"><div class="ah"><span>بطاقة رائد فضاء · مجرّة ضياء</span><span class="tn">${id}</span></div>
@@ -3860,7 +3885,7 @@ $('#show').addEventListener('click',()=>{if(si<SL.length-1){si++;drawSlide()}els
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,[data-act]');if(!t)return;const d=t.dataset;
   if(t.hasAttribute('data-close'))$('#dlg').close();
-  if(d.act==='qm'){const c=$('#qcap'),w=+d.w,nm={a:'منزلة مكتملة 🌟',b:'منزلة قوية',c:'على الطريق',n:'لم تُرصد بعد',f:'قادمة'};if(c)c.textContent=wLabel(w).split(' (')[0]+' · '+nm[d.l]}
+  if(d.act==='qm'){const c=$('#qcap'),w=+d.w,nm={a:'منزلة مكتملة 🌟',b:'منزلة قوية',c:'على الطريق',n:'لم تُرصد بعد',f:'قادمة'};if(c)c.textContent=wLabel(w).split(' (')[0]+' — '+nm[d.l]}
   if(d.viewas&&isStaff()){const st=sOf(d.viewas);if(st){setSess({g:st.g,sid:st.id,va:1});go('me');toast('تشوف الآن صفحة '+st.n.split(' ')[0])}}
   if(d.act==='vaexit'){setSess(null);go('admin/students');RENDER()}
   if(d.act==='harvestImg')harvestImg(d.sid);
