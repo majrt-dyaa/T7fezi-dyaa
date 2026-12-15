@@ -974,7 +974,10 @@ table td,table th{border-color:var(--line)!important}
 @media (max-width:360px){#botnav span{font-size:12px;white-space:nowrap}.mestrip .mss div{min-width:44px}.mestrip .mss b{font-size:16px}.mc .tele div{flex-basis:56%}}
 
 .qmap svg{width:100%;max-width:440px;display:block;margin:10px auto 0}
-.qmap .qn{cursor:pointer;outline:none}.qmap .qn text{font:700 12px Plex,sans-serif;text-anchor:middle;fill:var(--ink)}
+.qmap .qn{cursor:pointer;outline:none}.qmap .qn text{font:700 16px Plex,sans-serif;text-anchor:middle;fill:var(--ink)}
+/* أرقام الخريطة تصغر مع إطار الرسم ذي العرض 340 وحدة. */
+@media(max-width:380px){.qmap .qn text{font-size:20px}}
+.jNow details>a[href="#wall"]{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding-inline:8px}
 .qmap .lvb circle:not(.ring){fill:var(--teal)}.qmap .lvb text{fill:#08122A}
 .qmap .lvc circle:not(.ring){fill:color-mix(in srgb,var(--sand) 35%,var(--surface2));stroke:var(--sand);stroke-width:1.5}
 .qmap .lvn circle:not(.ring),.qmap .lvf circle:not(.ring){fill:var(--sunk);stroke:var(--line2);stroke-width:1.5}
