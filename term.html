@@ -1379,6 +1379,94 @@ body.big .routeGuide{display:none}
 .jLog:not([open]){padding:16px}
 }
 @media(prefers-reduced-motion:reduce){.journey *,.journey *::before,.journey *::after{animation:none!important;transition:none!important}}
+.diyaPage{max-width:1120px;margin:auto;overflow-wrap:anywhere;font-size:16px;line-height:1.6}
+.diyaPage :is(h2,h3,h4,p){margin:0}
+.diyaPage :is(h2,h3,h4){font-family:Messiri,Plex,sans-serif;line-height:1.5}
+.diyaPage h2{font-size:clamp(26px,4vw,34px)}
+.diyaPage h3{font-size:21px}
+.diyaPage>h3{margin:22px 0 10px}
+.diyaPage small,.diyaPage .mu,.diyaPage .trcol small{font:400 14px/1.65 Plex,sans-serif;color:var(--fl-copy)}
+.diyaPage a{color:inherit;text-decoration:none}
+.diyaPage :is(button,select,summary,.trm){min-height:44px;font-size:16px}
+.diyaPage :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.skyTitle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 18px;padding:6px 0 14px;border-bottom:1px solid var(--line)}
+.skyTitle p{color:var(--fl-copy);font-size:15px}
+.skyTitle svg{width:clamp(74px,20vw,123px);flex:none;color:var(--sand)}
+.diyaPage .pageHint{margin:12px 0 20px;font-size:15px;color:var(--fl-copy)}
+.fleetGrid,.wallBooks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px;align-items:start}
+.fleetCard,.honorList,.pageWait{border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.fleetCard{border-inline-start:4px solid var(--ship);padding-inline:16px}
+.fleetCard.own{background:linear-gradient(122deg,var(--surface2),var(--surface))}
+.fleetCard>a{display:block;padding:14px 0}
+.fleetLine{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.fleetLine .planet{height:auto}
+.fleetLine strong,.fleetKm,.fleetFoot a,.pageTabs button[aria-current=true]{color:var(--fl-accent)}
+.fleetLine strong,.fleetPos,.fleetFoot a{font-size:14px}
+.fleetPos{color:var(--sand);margin-block-start:4px}
+.fleetKm{text-align:end;max-width:100px}
+.fleetKm b{font:700 25px/1.2 Plex;display:block}
+.own .fleetKm b{font-size:32px}
+.fleetRail{height:5px;background:var(--line);margin:10px 0 6px;border-radius:8px}
+.fleetRail i{display:block;height:100%;background:var(--ship);border-radius:inherit}
+.fleetFoot{position:relative;border-top:1px solid var(--line)}
+.fleetFoot summary{cursor:pointer;padding:10px 0;padding-inline-end:120px;font-size:15px}
+.fleetFoot a{position:absolute;left:0;top:0;display:flex;align-items:center;min-height:44px}
+.crewLine,.wallBook div,.honorTools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.crewLine{padding:9px 0;border-top:1px solid var(--line)}
+.crewLine b{flex:none;font-size:14px}
+.pageWait{text-align:center;padding:32px 16px}
+.pageWait p{margin:10px auto 22px}
+.honorTools{flex-wrap:wrap;margin-bottom:16px}
+.honorTools select{width:auto;max-width:100%;min-width:0}
+.pageTabs{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+.pageTabs button{background:none;border:0;border-radius:0;padding:8px 12px;border-bottom:2px solid transparent;color:var(--fl-copy);box-shadow:none}
+.pageTabs button[aria-current=true]{border-color:currentColor}
+.honorList{list-style:none;padding:0;margin:0;overflow:hidden}
+.honorRow{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,180px) 90px;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line)}
+.honorRow:last-child{border:0}
+.honorRow small:not(b small){display:block}
+.honorRow .place{text-align:center;font:700 20px Plex;color:var(--fl-copy)}
+.honorRow.leader .place{position:relative;color:var(--gold);aspect-ratio:44/48;display:grid;place-items:center;font-size:17px}
+.honorRow.leader .place svg{position:absolute;inset:0;width:100%;fill:var(--night);stroke:currentColor;stroke-width:1.5}
+.honorRow.leader .place span{z-index:1;padding-top:22%}
+.honorRow.leader{background:linear-gradient(270deg,var(--surface2),var(--surface))}
+@media(min-width:800px){
+ .fleetCard.own .fleetMain{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding:22px 14px}
+ .fleetCard.own .fleetLine h3{font-size:26px}
+ .fleetCard.own .fleetPos{font-size:18px}
+ .fleetCard.own .fleetRail{height:8px}
+ .fleetCard.own .fleetProgress small{font-size:16px}
+ .fleet:not([data-published]) .own .fleetMain{display:block}
+ .fleetCard.own .fleetMain:has(.fleetProgress:empty){display:block}
+}
+.honorRow.own{background:var(--surface2);box-shadow:inset -4px 0 var(--teal)}
+.honorRow b small{color:var(--fl-accent)}
+.honorScore{grid-column:-2;grid-row:1;text-align:end;color:var(--sand);font-size:20px}
+.honorExtra{grid-column:3;grid-row:1}
+.wallBook{display:block;padding:16px 20px;border-radius:4px 15px 15px 4px;background:var(--surface);border-inline-start:5px solid var(--sand)}
+.wallBook h4{font-size:21px;margin:6px 0 14px}
+.wallBook div{padding-top:10px;border-top:1px solid var(--line);font-size:14px}
+.wallBook strong{color:var(--fl-accent)}
+.diyaPage .trcol,.diyaPage .trm{min-width:0;overflow-wrap:anywhere}
+.diyaPage .trm{color:var(--ink)}
+.diyaPage .trm .mu{white-space:normal}
+@media(max-width:650px){
+ .honorRow{grid-template-columns:32px minmax(0,1fr) 64px;gap:2px 8px;padding:12px 10px}
+ .honorExtra{grid-column:2/-1;grid-row:2}
+ .honorTools select{width:100%}
+ .honorTools{gap:0}
+ .honorTools .pageTabs{flex:1}
+ .honorTools button{flex:1}
+ .fleetLine .planet{width:48px}
+ .own .fleetLine .planet{width:66px}
+ .fleetLine{gap:7px}
+ .fleetLine h3{font-size:18px}
+ .fleetCard{padding-inline:12px}
+ .own .fleetKm b{font-size:25px}
+ .fleetKm{max-width:72px}
+ .diyaPage .trk3{grid-template-columns:minmax(0,1fr)}
+}
+@media(hover:hover){.wallBook:hover,.fleetCard:hover{background-color:var(--surface2)}}
 </style>
 </head>
 <body>
@@ -1468,7 +1556,7 @@ const resGuard=()=>{try{if(!S.ready)return
  const hidden=!canSee()
  if(hidden||M().hide&&sess()?.va)document.querySelector('.journey.published')?.remove()
  if(hidden||M().hide&&sess()?.va)document.querySelector('.studentFlight[data-shown]')?.remove()
- if(hidden){clearStop();document.querySelector('.routeGuide')?.remove();dropResToasts();GFX.stopReveal()}}catch(e){}};/* الإشعار الحساس للنتائج يُعلَّم عند إنشائه بـ{res:1} (data-res)، ويُسحب فورًا مع احتفاله عند زوال صلاحية الرؤية. والإشعار العام الأحدث يمحو العلامة */
+ if(hidden){document.querySelector('.diyaPage[data-published]')?.remove();clearStop();document.querySelector('.routeGuide')?.remove();dropResToasts();GFX.stopReveal()}}catch(e){}};/* الإشعار الحساس للنتائج يُعلَّم عند إنشائه بـ{res:1} (data-res)، ويُسحب فورًا مع احتفاله عند زوال صلاحية الرؤية. والإشعار العام الأحدث يمحو العلامة */
 function toast(m,err,o){const t=$('#toast');t.textContent=m;t.className='toast on'+(err?' err':'');if(o&&o.res)t.dataset.res='1';else delete t.dataset.res;clearTimeout(toastT);toastT=setTimeout(()=>{t.className='toast'+(err?' err':'');toastT=setTimeout(()=>{t.textContent='';delete t.dataset.res},400)},3200)}
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const codeHash=(g,c)=>sha('majrah-term:'+g+':'+String(c).trim());
@@ -2768,7 +2856,93 @@ const tkPaused=()=>{const p=tkPref();return p?p==='off':RM()};
 function hiddenNote(){return M().hide?`<div class="lock">🔒 النقاط مخفية حتى الإعلان${isStaff()?' (أنت ترى كل شيء لأنك مشرف)':''}</div>`:''}
 
 /* ---------- المجموعات ---------- */
+// واجهات الطالب. الحسابات ومصادر البيانات مشتركة مع عروض المشرف.
+function skyTitle(title,caption,kind){
+ const mark=kind==='wall'?'<path d="M24 62Q43 60 60 70Q77 60 96 62V23Q77 22 60 32Q43 22 24 23ZM60 32V70M33 34L50 39M33 44L50 49M70 39L87 34M70 49L87 44"/>':
+ kind==='board'?'<path d="M39 19H81V33Q81 52 60 57Q39 52 39 33ZM39 24H26Q26 44 44 44M81 24H94Q94 44 76 44M60 57V68M45 70H75"/><path fill="currentColor" stroke="none" d="M60 24Q61 35 71 36Q61 37 60 48Q59 37 49 36Q59 35 60 24"/>':
+ '<path d="M12 66Q60 77 97 15M44 46L58 17L72 46L58 40Z M78 69L87 48L96 69L87 65Z M15 48L24 27L33 48L24 44Z"/>'
+ return `<header class="skyTitle"><div><h2>${title}</h2><p>${caption}</p></div><svg aria-hidden="true" viewBox="0 0 120 88" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+ <ellipse cx="60" cy="44" rx="59" ry="28" transform="rotate(-27 60 44)" opacity=".22" stroke-width="1"/>
+ <path d="M13 13v8m-4-4h8m85 32v10m-5-5h10M40 76h1m41-67h1" stroke="var(--ink)"/>${mark}</svg></header>`
+}
+function studentFleet(){
+ const see=canSee(),s=sess(),R=see?ranked():G().map(g=>({g,id:g.id,mem:members(g.id)}))
+ const own=R.find(x=>x.id===s?.g)
+ function card(x){
+  const mine=x===own,i=R.indexOf(x),n=see?nextStage(x.win):null
+  const pos=see&&R[0].win?(flightGap(R,i,!mine)||'المركز '+AR(i+1)):''
+  const previous=see?DEST().filter(a=>a[0]<=x.win).pop()?.[0]||0:0
+  const crew=x.mem.map(a=>({a,t:see?sTotal(a.id):0})).sort((u,v)=>v.t-u.t||String(u.a.n).localeCompare(String(v.a.n),'ar'))
+  return `<article class="fleetCard ${mine?'own':''}" style="--ship:${safeC(x.g.c)}">
+  <a class="fleetMain" href="#group/${esc(x.id)}"><div class="fleetLine">${planetSVG(x,{w:mine?90:58})}
+    <div>${mine?'<strong>مكوكك</strong>':''}<h3>${esc(x.g.n)}</h3>
+    <small>${see?stageOf(x.win):esc(x.g.sup||'')}${see&&x.g.sup?' — '+esc(x.g.sup):''}</small></div>
+    ${see?`<div class="fleetKm"><b>${fmt(x.win)}</b> كم</div>`:'<span aria-hidden="true">←</span>'}</div>
+    <div class="fleetProgress">${pos?`<div class="fleetPos">${pos}</div>`:''}
+    ${see&&x.win>0?`<div class="fleetRail"><i style="width:${n?Math.max(0,Math.min(100,100*(x.win-previous)/(n[0]-previous))):100}%"></i></div>
+    <small>${n?'باقي '+fmt(n[0]-x.win)+' كم للوصول إلى '+n[1]:'وصلتم إلى درب التبانة'}</small>`:''}
+    ${see&&AUCON()?`<small> المحركات +${fmt(x.size)}، الوحدات ${AR(x.moons.length)}، الوقود ${fmt(x.avail)}</small>`:''}
+    </div></a>
+    <div class="fleetFoot"><details><summary>الروّاد (${AR(crew.length)})</summary>
+    ${crew.map(({a,t})=>`<div class="crewLine"><span>${esc(a.n)} ${see?flame(a.id):''}</span>${see&&t?`<b>${fmt(t)} نقطة</b>`:''}</div>`).join('')}</details><a href="#group/${esc(x.id)}">تفاصيل المكوك ←</a></div>
+  </article>`
+ }
+ return `<section class="diyaPage fleet" ${see?'data-published':''}>${skyTitle('المكوكات',AR(R.length)+' مكوكات تضم '+AR(ST().length)+' من الروّاد','fleet')}
+ ${see?'':'<p class="pageHint">تظهر المسافات والمراكز بعد إعلان المشرف.</p>'}
+ ${own?card(own):''}${own&&R.length===1?'':`<h3>${own?'بقية المكوكات':'كل المكوكات'}</h3>`}
+ <div class="fleetGrid">${R.filter(x=>x!==own).map(card).join('')}</div></section>`
+}
+function studentHonors(){
+ const title=skyTitle('لوحة الشرف',canSee()?AR(ST().length)+' رائد فضاء في '+AR(G().length)+' مكوكات':'تعرّف على إنجازات الروّاد ومكوكاتهم','board')
+ if(!canSee()||!anyScores())return `<section class="diyaPage">${title}<div class="pageWait"><h3>${canSee()?'تبدأ اللوحة مع أول رصد':'ننتظر إعلان النتائج'}</h3>
+ <p>واصل حفظك ومراجعتك، وشارك زملاءك فائدة من الحلقة.</p><button data-act="howto">كيف أجمع النقاط؟</button>
+ ${!sess()?'<button class="primary" data-act="login">دخول برمز المكوك</button>':''}</div></section>`
+ const s=sess(),weeksNow=released(),seasons=Array.from({length:curSeason()},(_,i)=>i+1).filter(i=>seasonWeeks(i).length)
+ const choice=lbWeek>0?weeksNow.includes(lbWeek):seasons.includes(-lbWeek)
+ const period=choice?lbWeek:0,ws=period>0?[period]:period<0?seasonWeeks(-period):weeksNow
+ const group=lbMode==='g',last=period>0?period:lastW()
+ const list=group?G().map(g=>{const gp=gPts(g.id,ws);return {g,t:gp.pts,avg:r1(gp.avg),n:members(g.id).length}}).sort((a,b)=>b.avg-a.avg):studentsRanked(ws)
+ const rows=list.map((x,i)=>{
+  const rank=group?i+1:x.rk,me=group?s?.g===x.g.id:s?.sid===x.s.id,name=group?x.g.n:x.s.n
+  const value=group?x.avg:x.t,star=rank<=3&&value>0
+  return `<li class="honorRow ${me?'own':''} ${star?'leader':''}">
+   <span class="place">${star?'<svg aria-hidden="true" viewBox="0 0 44 48"><path d="M8 2H36L28 16H16Z"/><circle cx="22" cy="29" r="16"/></svg>':''}${rank<=(group?3:10)&&value>0?`<span aria-label="المركز ${AR(rank)}">${AR(rank)}</span>`:''}</span>
+   <div><b>${esc(name)} ${me?'<small>'+(group?'مكوكك':'أنت')+'</small>':''}${group?'':nameMark(x.s.id,'lb')+flame(x.s.id)}</b>
+   <small>${group?AR(x.n)+' من الروّاد':esc(x.g?.n||'')+' — '+rankOf(x.t)[1]}</small></div>
+   <div class="honorScore"><b>${fmt(value)}</b><small>${group?'المتوسط':'نقطة'}</small></div>
+   ${group||!period?`<small class="honorExtra">${group?'المجموع '+fmt(x.t):'الأسبوع '+AR(last)+' — '+fmt(sWeek(last,x.s.id))+' نقطة'}</small>`:''}
+  </li>`
+ }).join('')
+ return `<section class="diyaPage" data-published>${title}<div class="honorTools">
+ <div class="pageTabs"><button data-lb="s" aria-current="${!group}">الطلاب</button><button data-lb="g" aria-current="${group}">المجموعات</button></div>
+ <select id="lbw" aria-label="الفترة"><option value="0">كل الأسابيع المعتمدة</option>
+ ${seasons.map(i=>`<option value="-${i}" ${period===-i?'selected':''}>الموسم ${AR(i)}</option>`).join('')}
+ ${weeksNow.map(w=>`<option value="${w}" ${period===w?'selected':''}>${wLabel(w)}</option>`).join('')}</select></div>
+ ${period<0?`<p>الأسابيع المعتمدة من الموسم ${AR(-period)}. ينال بطل الموسم وسام «بطل الموسم».</p>`:''}
+ ${group?'<p class="pageHint">نرتّب المجموعات بمتوسط نقاط الطالب حتى تتساوى الفرص بين المكوكات المختلفة في العدد.</p>':''}
+ <ul class="honorList">${rows}</ul></section>`
+}
+
+function studentWall(lessons,featured){
+ const m=M(),s=sess(),bonus=+m.benBonus||0,limit=+m.benMax||3
+ const categories=WC(),note=bonus?`لك ${fmt(bonus)} نقطة لكل فائدة، حتى ${AR(limit)} فوائد أسبوعيًا.`:''
+ return `<section class="diyaPage studentWall">
+ ${skyTitle('الجدارية','اختر سبورة واكتب فائدة من الدرس أو الرحلة.','wall')}
+ <h3>سبورات الدروس والرحلات</h3>
+ <div class="pageTabs"><button data-wc="" aria-current="${!wallCat}">الكل</button>
+ ${categories.map(c=>`<button data-wc="${esc(c)}" aria-current="${wallCat===c}">${esc(c)}</button>`).join('')}</div>
+ <div class="wallBooks">${lessons.map(l=>{
+  const posts=S.ben.filter(b=>b.l===l.id&&benCounts(b)),did=s?.sid&&posts.some(b=>b.s===s.sid)
+  return `<a class="wallBook" href="#lesson/${esc(l.id)}"><small>${esc(l.cat&&l.cat!==l.t?l.cat:'سبورة')}</small>
+  <h4>${esc(l.t)}</h4><div><span>${AR(posts.length)} فائدة</span><strong>${did?'كتبت هنا':'افتح السبورة'} ←</strong></div></a>`
+ }).join('')||'<p>لا توجد سبورات في هذا القسم حاليًا.</p>'}</div>
+ <p class="pageHint">${note} ${+m.featBonus?'للفائدة المميّزة '+fmt(m.featBonus)+' نقاط إضافية.':''}</p>
+ ${tracksWallHTML()}
+ ${featured.length?`<h3>فوائد مميّزة</h3><div class="grid2">${featured.slice(0,8).map(b=>benCard(b,1)).join('')}</div>`:''}</section>`
+}
+
 function vGroups(){
+  if(!isStaff())return studentFleet()
   const R=ranked(),started=R[0]&&R[0].win>0,see=canSee(),L=see?R:G().map(g=>R.find(x=>x.id===g.id)).filter(Boolean);
   return `<div class="vh"><div><div class="k">ترتيب السباق</div><h2>🛸 المكوكات</h2><div class="mu">${AR(G().length)} مكوكات · ${AR(ST().length)} رائد فضاء</div></div></div>${hiddenNote()}
   <div style="display:flex;flex-direction:column;gap:12px" class="stag">${L.map((x,i)=>{const mem=x.mem.map(s=>({s,t:sTotal(s.id)})).sort((a,b)=>see?b.t-a.t:String(a.s.n).localeCompare(String(b.s.n),'ar')),ns=nextStage(x.win),pv=DEST().filter(q=>q[0]<=x.win).pop();
@@ -2854,6 +3028,7 @@ async function placeBid(aid){
 /* ---------- لوحة الشرف ---------- */
 let lbMode='s',lbWeek=0;
 function vBoard(){
+  if(!isStaff())return studentHonors()
   if(!canSee())return `<div class="vh"><div><div class="k">لوحة الشرف</div><h2>🏆 الترتيب</h2></div></div><div class="empty"><b>🔒</b>الترتيب مخفي حتى يعلنه المنظّم… استمروا في جمع النقاط 💪</div>`;
   if(!anyScores())return `<div class="vh"><div><div class="k">لوحة الشرف</div><h2>الترتيب</h2></div></div><div class="empty"><b>🏆</b><p>لوحة الشرف تمتلي مع أول رصد للدرجات. كل الرواد يبدؤون من نفس النقطة، والفرق يصنعه حضورك وحفظك وفوائدك.</p><div class="row" style="justify-content:center;gap:8px">${sess()?'':'<button class="primary" data-act="login">ادخل بمكوكك</button>'}<button class="ghost" data-act="howto">كيف أجمع النقاط؟</button></div></div>`;
   const ws=lbWeek>0?[lbWeek]:lbWeek<0?seasonWeeks(-lbWeek):released(),s=sess();
@@ -2906,6 +3081,7 @@ let wallCat='';
 function vWall(){
   const L=LES().filter(l=>!l.tr&&(!l.hide||isStaff())&&(!wallCat||l.cat===wallCat)).sort((a,b)=>b.at-a.at);
   const feat=S.ben.filter(b=>b.feat&&!b.hide).sort((a,b)=>b.at-a.at);
+  if(!isStaff())return studentWall(L,feat)
   return `<div class="vh"><div><div class="k">الجدارية</div><h2>📌 الجدارية</h2><div class="mu">اقرأ فوائد إخوانك وشارك بفائدتك. في سبورات الدروس والرحلات: لك ${AR(M().benBonus||1)} نقطة عن كل فائدة (حتى ${AR(M().benMax||3)} في الأسبوع)، و${AR(M().featBonus||3)} إذا اختيرت من المميزة ⭐</div></div></div>
   ${tracksWallHTML()}
   <h3 style="margin:26px 0 10px">📌 سبورات الدروس والرحلات</h3>
@@ -3951,8 +4127,8 @@ document.addEventListener('click',async e=>{
   if(d.act==='big'){const on=!document.body.classList.contains('big');document.body.classList.toggle('big',on);try{if(on&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(err){}t.textContent=on?'↩ خروج من الشاشة الكبيرة':'🖥 الشاشة الكبيرة'}
   if(d.evp&&isAdmin()){const p=EVP.find(x=>x.k===d.evp);if(p){$('#eE').value=p.e;$('#eT').value=p.t;$('#eD').value=p.d}}
   if(d.dudel&&isAdmin()){await Store.put('duels',{list:DUELS().filter(x=>x.id!==d.dudel)});toast('حُذف التحدي')}
-  if(d.lb){lbMode=d.lb;RENDER()}
-  if(d.wc!==undefined){wallCat=d.wc;RENDER()}
+  if(d.lb){lbMode=d.lb;RENDER();$('.diyaPage [data-lb][aria-current=true]')?.focus({preventScroll:true})}
+  if(d.wc!==undefined){wallCat=d.wc;RENDER();$('.diyaPage [data-wc][aria-current=true]')?.focus({preventScroll:true})}
   if(d.sc){scC=d.sc;RENDER()}
   if(d.stg){stG=d.stg;RENDER()}
   if(d.benadd){const s=sess(),st=s&&s.sid&&sOf(s.sid),txt=($('#benT')||{}).value.trim();if(!st)return;if(txt.length<5)return toast('اكتب فائدة أوضح',1);
