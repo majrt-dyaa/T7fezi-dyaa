@@ -1316,6 +1316,14 @@ body.big .routeGuide{display:none}
  .smap .sm-card .mu{line-height:1.45}
  .smap .sm-card .primary{padding-block:4px}
 }
+.publishBox{margin-bottom:16px;overflow-wrap:anywhere}
+.publishBox .warn,.publishBox .unpublished{padding:12px 14px;border-inline-start:4px solid var(--sand);background:var(--night);color:var(--sand);font-weight:700;margin-block:12px}
+.publishBox button{min-height:44px;white-space:normal}
+.publishBox .previewLine{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.publishBox .previewLine b{color:var(--fl-accent)}
+.publishBox .previewLine span{font-size:15px}
+.publishBox .previewActions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-block:10px}
+.publishBox .previewActions>*{max-width:100%}
 </style>
 </head>
 <body>
@@ -1392,6 +1400,7 @@ const ini=n=>String(n||'؟').trim().replace(/^(ال)/,'').charAt(0)||'؟';
 let toastT;
 function dropResToasts(){document.querySelectorAll('.stx[data-res]').forEach(e=>e.remove());/* نجوم النتائج مستقلة عن الإشعار الحالي */const t=$('#toast');if(!t||t.dataset.res!=='1')return;clearTimeout(toastT);t.className='toast';t.textContent='';delete t.dataset.res}
 const resGuard=()=>{try{if(!S.ready)return
+ if(!isStaff())document.querySelector('.publishBox')?.remove()
  const hidden=!canSee()
  if(hidden||M().hide&&sess()?.va)document.querySelector('.studentFlight[data-shown]')?.remove()
  if(hidden){clearStop();document.querySelector('.routeGuide')?.remove();dropResToasts();GFX.stopReveal()}}catch(e){}};/* الإشعار الحساس للنتائج يُعلَّم عند إنشائه بـ{res:1} (data-res)، ويُسحب فورًا مع احتفاله عند زوال صلاحية الرؤية. والإشعار العام الأحدث يمحو العلامة */
@@ -1518,7 +1527,7 @@ function fbStore(){
       const one=(id,crit)=>{docSubs[id]=fs.doc('term/'+id).onSnapshot(d=>{if(d.exists)S.raw[id]=d.data();else delete S.raw[id];if(crit){S.ready=true;setSync(true,d.metadata.fromCache?'📴 آخر نسخة محفوظة':'☁️ المزامنة شغّالة')}if(id==='meta')onMeta();emit()},
         e=>{delete S.raw[id];if(crit&&e.code==='permission-denied'){denied();return}if(crit){S.ready=true;setSync(false,'⚠️ تعذّر الاتصال')}emit()})};
       docSync=()=>{const m=S.raw.meta||{},n=+m.weeks||16,u=+m.upTo||0,want=new Set(['meta','groups','students','wall','bonus','duels','hall','auctions']);
-        for(let i=1;i<=n;i++){want.add('bw'+i);if(!m.hide&&(!u||i<=u))want.add('w'+i)}
+        for(let i=1;i<=n;i++){want.add('bw'+i);if(S.raw.meta&&!m.hide&&(!u||i<=u))want.add('w'+i)}
         for(const id in docSubs)if(!want.has(id)){try{docSubs[id]()}catch(e){}delete docSubs[id];delete S.raw[id]}
         for(const id of want)if(!docSubs[id])one(id,id==='students')};
       docSync();
@@ -1624,7 +1633,7 @@ const safeC=c=>/^#[0-9a-f]{6}$/i.test(String(c||''))?c:'#4FB3AE';
 const G=()=>((S.raw.groups&&Array.isArray(S.raw.groups.list))?S.raw.groups.list:DEF_GROUPS).map(g=>g.c===safeC(g.c)?g:Object.assign({},g,{c:safeC(g.c)}));
 const ST=()=>((S.raw.students&&S.raw.students.list)||[]).filter(s=>!s.x);
 const STALL=()=>(S.raw.students&&S.raw.students.list)||[];
-const BON=()=>(S.raw.bonus&&S.raw.bonus.list)||[];
+const BON=()=>{const list=S.raw.bonus?.list||[];return isStaff()?list:list.filter(b=>weekAllowed(b.w))};
 const AUC=()=>(S.raw.auctions&&S.raw.auctions.list)||[];
 const DEF_WALL=[{id:'l1',t:'الدرس العلمي الأول',cat:'درس علمي',at:1},{id:'l2',t:'رحلة قائد',cat:'رحلة قائد',at:2},{id:'l3',t:'مع العتيق',cat:'مع العتيق (الديوانية)',at:3},{id:'l4',t:'فوائد عامة',cat:'فائدة عامة',at:4}];
 const LES=()=>(S.raw.wall&&Array.isArray(S.raw.wall.list))?S.raw.wall.list:DEF_WALL;
@@ -1653,10 +1662,13 @@ async function benArchive(){if(!isAdmin()||arcBusy||!S.benLiveOk)return;const cu
     for(const w in by)await Store.merge(w,by[w]);await Store.merge('meta',{benCut:cut})}catch(e){console.warn('benArchive',e)}arcBusy=false}
 function weekOfDate(t){const s=new Date(M().start+'T00:00:00');return Math.min(Math.max(Math.floor((t-s)/6048e5)+1,1),+M().weeks||16)}
 /* الأسابيع المعتمدة = اللي تُحسب للوقود والترتيب العام. upTo=0 تعني كل الأسابيع */
-const released=()=>{const m=M(),n=+m.weeks||16,u=+m.upTo||0;const o=[];for(let i=1;i<=(u?Math.min(u,n):n);i++)o.push(i);return o};
+// حد مؤقت لحساب معاينة متزامنة داخل الإدارة فقط، يشمل مكافآت التحديات.
+let previewLimit=null
+const released=()=>{const m=M(),n=+m.weeks||16,u=previewLimit??(+m.upTo||0);const o=[];for(let i=1;i<=(u?Math.min(u,n):n);i++)o.push(i);return o};
 const canSee=()=>isStaff()||!M().hide;
-const wScore=(w,sid)=>{const x=(S.raw['w'+w]||{})[sid]||{};let c=null;for(const k in x)if(k[0]==='_'){c=c||Object.assign({},x);delete c[k]}return c||x};
-const wX=(w,sid)=>(S.raw['w'+w]||{})[sid]||{};
+const weekAllowed=w=>isStaff()||!!S.raw.meta&&(!+S.raw.meta.upTo||+w<=+S.raw.meta.upTo)
+const wScore=(w,sid)=>{const x=wX(w,sid);let c=null;for(const k in x)if(k[0]==='_'){c=c||Object.assign({},x);delete c[k]}return c||x};
+const wX=(w,sid)=>weekAllowed(w)?S.raw['w'+w]?.[sid]||{}:{};
 /* ---------- الإضافات التحفيزية ---------- */
 const MSN=()=>(M().msn||[]).filter(x=>x&&x.t);
 const msnOf=w=>MSN().find(x=>+x.w===+w);
@@ -2867,7 +2879,7 @@ function vMe(){
   const all=[];for(let w=1;w<=cw;w++)all.push(w);const vals=all.map(w=>({w,v:ws.includes(w)?sWeek(w,st.id):null}));const mx=Math.max(weekMax(),...vals.map(x=>x.v||0),1);
   const lastW=[...ws].reverse().find(w=>Object.keys(wScore(w,st.id)).length)||ws[ws.length-1];
   const sc=lastW?wScore(lastW,st.id):{};
-  const myB=BON().filter(b=>b.s===st.id&&!b.void).sort((a,b)=>b.at-a.at);
+  const myB=BON().filter(b=>b.s===st.id&&!b.void&&ws.includes(+b.w)).sort((a,b)=>b.at-a.at);
   if(!canSee())return `<div class="vh"><div><div class="k">رحلتي</div><h2>${esc(st.n)}</h2></div></div><div class="empty"><b>🔒</b><p>النقاط مخفية حتى الإعلان، وكل جهد تبذله الحين محسوب لك.</p><button class="ghost" data-act="howto">كيف أجمع النقاط؟</button></div>`;
   return `${s.va&&isStaff()?`<div class="vabar">👁 تشوف صفحة <b>${esc(st.n)}</b> كما يراها هو<button class="sm" data-act="vaexit">رجوع للإدارة</button></div>`:''}<div class="vh"><div><div class="k" style="color:${g.c}">${esc(g.e||'')} ${esc(g.n||'')}</div><h2>رحلتي في المجرة</h2><div class="mu">${esc(st.n)} · <button class="ghost sm" data-act="pickname">لست أنا</button></div></div></div>
   ${evBanner()}${astroCard(st,g,tot)}${(()=>{const t=st.tr&&trOf(st.tr);if(!t)return'';const L=TRLES(t.k).filter(l=>!l.hide),k=trMeetingsOf(st.id).filter(l=>l.tr===t.k).length;return`<div class="card trme" data-go="track/${t.k}" style="margin-top:10px;cursor:pointer"><span style="font-size:30px">${t.e}</span><div style="flex:1"><div class="mu" style="font-size:12px">مسارك التطويري</div><b>${esc(t.n)}</b><div class="bar" style="margin-top:6px"><i style="width:${L.length?k/L.length*100:0}%"></i></div></div><div style="text-align:center"><b class="tn" style="font-size:20px">${AR(k)}/${AR(L.length)}</b><div class="mu" style="font-size:12px">لقاء كتبت فيه</div></div></div>`})()}${CERT().on?`<button class="primary" data-act="mycert" style="width:100%;margin-top:10px;padding:12px;border-radius:14px">🏅 شهادتي · طباعة أو حفظ PDF</button>`:''}
@@ -3135,7 +3147,7 @@ function aDash(){
   const top=stu.map(s=>({s,v:sWeek(cw,s.id)})).sort((a,b)=>b.v-a.v)[0];
   const ws=[];for(let w=1;w<=cw;w++)ws.push(w);const mx=weekMax()||100;
   const heat=v=>{const p=Math.max(0,Math.min(1,v/mx));return `background:color-mix(in srgb,var(--teal) ${Math.round(p*70)}%,#24406a)`};
-  return `<h3>📊 ${wLabel(cw)}</h3>
+  return `${approvalPanel()}<h3>📊 ${wLabel(cw)}</h3>
   <div class="stats" style="margin:12px 0"><div><b>${AR(stu.length)}</b>طالب</div><div><b>${AR(rec)}/${AR(stu.length)}</b>سُجّلت درجاتهم</div><div><b>${stu.length?AR(Math.round(att/stu.length*100))+'٪':'—'}</b>حضور كامل (${esc((items()[0]||{}).n||'')})</div>
   <div><b>${fmt(avg)}</b>متوسط الطالب ${prevAvg?`<br><small style="color:${avg>=prevAvg?'var(--teal)':'var(--red)'}">${avg>=prevAvg?'↑':'↓'} ${fmt(Math.abs(avg-prevAvg))} عن السابق</small>`:''}</div><div><b style="font-size:16px">${top&&top.v?esc(top.s.n):'—'}</b>الأعلى هذا الأسبوع</div></div>
   ${rec<stu.length?`<div class="lock" style="border-color:var(--teal);color:var(--teal)">✍️ باقي ${AR(stu.length-rec)} طالب بدون درجات هذا الأسبوع <button class="sm" data-go="admin/scores">سجّل الآن</button></div>`:''}
@@ -3378,15 +3390,73 @@ window.after_wall=()=>{const a=$('#wAdd');if(!a)return;const save=L=>Store.put('
   $$('[data-ldel]').forEach(b=>b.onclick=async()=>{if(!confirm('حذف السبورة وفوائدها؟'))return;const id=b.dataset.ldel;await save(LES().filter(l=>l.id!==id));S.ben.filter(x=>x.l===id).forEach(x=>benDel(x.id).catch(()=>{}));toast('حُذفت')})};
 
 /* --- الظهور والإعلان --- */
+// لا تكتب المعاينة شيئًا. ذاكرة الحساب مستقلة وتُستعاد حتى إن فشل الرسم.
+function publicationAt(limit){
+ if(!isStaff())return null
+ const memo=MEMO,prior=previewLimit
+ try{
+  MEMO={};previewLimit=limit
+  return {groups:ranked(),students:studentsRanked()}
+ }finally{previewLimit=prior;MEMO=memo}
+}
+function nextPending(){
+ const u=+M().upTo||0
+ return u>0&&u<weeks().length?u+1:null
+}
+function previewHTML(w){
+ if(!isStaff()||!w||w!==nextPending())return ''
+ const before=ranked(),after=publicationAt(w)
+ return `<div class="unpublished" role="status">معاينة غير منشورة مع الأسبوع ${AR(w)}</div>
+ <h4>ترتيب المكوكات والمسافات</h4>
+ ${after.groups.map((x,i)=>{const j=before.findIndex(y=>y.id===x.id)
+ return `<div class="previewLine"><strong>${AR(i+1)}. ${esc(x.g.n)}</strong><span>المعتمد ${fmt(before[j].win)} كم</span><b>المعاينة ${fmt(x.win)} كم</b></div>`}).join('')}
+ <h4>ترتيب الروّاد في المعاينة</h4>
+ ${after.students.map(x=>`<div class="previewLine"><strong>${AR(x.rk)}. ${esc(x.s.n)}</strong><span>${fmt(x.t)} نقطة</span></div>`).join('')}`
+}
+function approvalPanel(settings=false){
+ if(!isStaff())return ''
+ const m=M(),u=+m.upTo||0,w=nextPending(),prev=curWeek()-1,admin=isAdmin()
+ return `<section class="card publishBox"><h3>الأسابيع المعتمدة</h3>
+ ${!u?`<div class="warn">النتائج تظهر للطلاب فور الرصد${m.hide?' بعد إلغاء الإخفاء':''}.</div>
+ ${admin?`<button type="button" data-act="prevWeek" ${prev?'':'disabled'}>اعتمد حتى الأسبوع السابق</button>
+ <p class="note">${prev?'سيُعتمد حتى الأسبوع '+AR(prev)+' وتبقى الأسابيع اللاحقة معلّقة.':'هذا الأسبوع الأول. لإخفاء النتائج قبل أول اعتماد، فعّل وضع التشويق.'}</p>`:''}`:`<p>معتمد حتى الأسبوع ${AR(u)}${m.hide?'، والنتائج مخفية عن الطلاب.':''}</p>`}
+ ${settings&&admin?`<label>حدّ الاعتماد<select id="vU"><option value="0" ${!u?'selected':''}>كل الأسابيع (بدون حجب)</option>${weeks().map(w=>`<option value="${w.n}" ${u===w.n?'selected':''}>حتى ${wLabel(w.n)}</option>`).join('')}</select></label><button id="vSave">حفظ</button>`:''}
+ ${w?`<div class="previewActions"><button data-act="previewWeek" aria-controls="weekDraft" aria-expanded="false">معاينة قبل الاعتماد</button>
+ ${admin?`<button class="primary" data-act="publishWeek" id="vNext" data-week="${w}">اعتماد ونشر الأسبوع ${AR(w)}</button>`:''}</div><div id="weekDraft" hidden></div>`:''}
+ </section>`
+}
+function biggestShift(oldList,newList,key){
+ let shift=0,label=''
+ newList.forEach((x,i)=>{
+  const j=oldList.findIndex(y=>key==='g'?y.id===x.id:y.s.id===x.s.id)
+  if(j<0)return
+  const a=key==='g'?j+1:oldList[j].rk,b=key==='g'?i+1:x.rk
+  if(Math.abs(a-b)>shift){shift=Math.abs(a-b);label=(key==='g'?x.g.n:x.s.n)+' من '+AR(a)+' إلى '+AR(b)}
+ })
+ return label||'لا تغيير'
+}
+async function setApproval(limit,expected){
+ if(!isAdmin()||!Number.isInteger(limit)||limit<0||limit>weeks().length)return
+ const u=+M().upTo||0
+ if(expected!==undefined&&expected!==u)return toast('تغيّر حدّ الاعتماد، راجع الأسبوع مجددًا.',1)
+ if(limit===u)return toast('لم يتغيّر حدّ الاعتماد')
+ const end=limit||weeks().length,after=publicationAt(limit)
+ const rec=ST().filter(s=>Object.keys(wScore(end,s.id)).length).length
+ const msg=[!limit?'إلغاء حدّ الاعتماد وإتاحة كل الأسابيع فور الرصد؟':limit===nextPending()?'اعتماد ونشر الأسبوع '+AR(limit)+'؟':'اعتماد حتى الأسبوع '+AR(limit)+'؟',
+ 'المرصودون في الأسبوع '+AR(end)+': '+AR(rec)+' من '+AR(ST().length),
+ 'أكبر تغيّر في ترتيب المكوكات: '+biggestShift(ranked(),after.groups,'g'),
+ 'أكبر تغيّر في ترتيب الروّاد: '+biggestShift(studentsRanked(),after.students,'s'),
+ M().hide?'ستبقى النتائج مخفية حتى إلغاء الإخفاء.':'ستظهر النتائج المعتمدة للطلاب.'].join('\n')
+ if(!confirm(msg)||!isAdmin()||(+M().upTo||0)!==u)return
+ try{await Store.merge('meta',{upTo:limit});toast(limit?'تم الاعتماد حتى الأسبوع '+AR(limit):'فُعّل النشر الفوري')}
+ catch(e){toast('تعذّر حفظ الاعتماد',1)}
+}
 function aVis(){const m=M();
-  return `<div class="card"><b>الأسابيع المعتمدة</b><p class="note">هي اللي تُحسب في الترتيب والوقود وتظهر للطلاب. مثلًا: إذا رصدت الأسبوع الحالي وما تبي يظهر إلا يوم الإعلان، اعتمد حتى الأسبوع السابق.</p>
-  <select id="vU" aria-label="الأسابيع المعتمدة للطلاب"><option value="0" ${!+m.upTo?'selected':''}>كل الأسابيع (بدون حجب)</option>${weeks().map(w=>`<option value="${w.n}" ${+m.upTo===w.n?'selected':''}>حتى ${wLabel(w.n)}</option>`).join('')}</select>
-  <div class="row" style="margin-top:10px"><button class="teal" id="vSave">حفظ</button>${+m.upTo?`<button id="vNext">اعتماد الأسبوع التالي (${AR(+m.upTo+1)}) 📣</button>`:''}</div></div>
+  return `${approvalPanel(true)}
   <div class="card" style="margin-top:12px"><b>حدود الرتب والمحطات</b><p class="note">مثبّتة على ${AR(RKMAX())} نقطة حتى لا تتغير رتب الطلاب إذا عدّلت البنود أو عدد الأسابيع.${RKMAX()!==termMax()?` الإعدادات الحالية تعطي ${AR(termMax())}.`:''}</p>${RKMAX()!==termMax()?'<button class="sm" id="rkRe">اعتماد الحد الجديد (تتغير الرتب)</button>':''}</div>
   <div class="card" style="margin-top:12px"><b>وضع التشويق</b><p class="note">يخفي كل النقاط والترتيب والوقود عن الطلاب حتى تعلنه أنت. الكواكب تبقى ظاهرة.</p>
   <button class="${m.hide?'primary':''}" id="vHide">${m.hide?'🙈 النقاط مخفية الآن · اضغط للإعلان':'👁 النقاط ظاهرة · اضغط للإخفاء'}</button></div>`}
-window.after_vis=()=>{const s=$('#vSave');if(!s)return;const rr=$('#rkRe');if(rr)rr.onclick=async()=>{if(!confirm('بتتغير رتب الطلاب ومحطات المكوكات حسب الحد الجديد. متأكد؟'))return;await Store.merge('meta',{rkMax:termMax()});toast('✔ اعتُمد الحد الجديد')};s.onclick=async()=>{await Store.merge('meta',{upTo:+$('#vU').value});toast('✔ حُفظت الأسابيع المعتمدة')};
-  const n=$('#vNext');if(n)n.onclick=async()=>{await Store.merge('meta',{upTo:Math.min(+M().upTo+1,+M().weeks)});toast('📣 اعتُمد '+wLabel(+M().upTo))};
+window.after_vis=()=>{const s=$('#vSave');if(!s)return;const rr=$('#rkRe');if(rr)rr.onclick=async()=>{if(!confirm('بتتغير رتب الطلاب ومحطات المكوكات حسب الحد الجديد. متأكد؟'))return;await Store.merge('meta',{rkMax:termMax()});toast('✔ اعتُمد الحد الجديد')};s.onclick=()=>setApproval(+$('#vU').value);
   $('#vHide').onclick=async()=>{await Store.merge('meta',{hide:!M().hide});toast(M().hide?'👁 النقاط ظاهرة الآن':'🙈 النقاط مخفية')}};
 
 /* --- الإعدادات --- */
@@ -3520,7 +3590,7 @@ function parentSnap(st){const g=gOf(st.g)||{},ws=released().filter(w=>w<=curWeek
    weeks:ws.map(w=>{const x=wScore(w,st.id),h=halWeek(w,st.id);return{w,has:Object.keys(x).length?1:0,p:sWeek(w,st.id),a:Object.fromEntries(A.map(i=>[i.k,statusOf(i,x[i.k])||'none'])),hd:h.days,pct:h.pct==null?null:Math.round(h.pct),tr:Object.fromEntries(TR.map(i=>[i.k,x[i.k]===undefined?null:+x[i.k]]))}}),
    hd:[rep.hdN?r1(rep.hd):null,rep.hdMax],pct:rep.pct==null?null:Math.round(rep.pct),streak:streakOf(st.id),
    badges:badges(st.id).map(b=>({e:b[0],n:b[1],on:b[3]?1:0})),
-   bonus:BON().filter(b=>b.s===st.id&&!b.void).sort((a,b)=>b.at-a.at).slice(0,20).map(b=>({n:((M().bonus||[]).find(x=>x.k===b.k)||{n:b.k}).n,v:+b.v,w:+b.w,note:b.note||''}))}}
+   bonus:BON().filter(b=>b.s===st.id&&!b.void&&ws.includes(+b.w)).sort((a,b)=>b.at-a.at).slice(0,20).map(b=>({n:((M().bonus||[]).find(x=>x.k===b.k)||{n:b.k}).n,v:+b.v,w:+b.w,note:b.note||''}))}}
 let parBusy=false;
 async function publishParents(gid){if(!isAdmin()||parBusy)return;if(M().hide)return toast('النقاط مخفية الآن (وضع التشويق). أعلنها أول ثم حدّث تقارير الأهالي',1);
   const list=ST().filter(s=>!gid||s.g===gid);if(!list.length)return toast('ما فيه طلاب',1);parBusy=true;const tok=Object.assign({},S.ptok||{}),add={};let n=0;
@@ -3687,6 +3757,16 @@ document.addEventListener('click',async e=>{
     t.setAttribute('aria-expanded',String(open))
     if(open)expandedRace.add(d.part);else expandedRace.delete(d.part)
   }
+  if(d.act==='previewWeek'&&isStaff()&&route().p==='admin'){
+    const box=$('#weekDraft'),w=nextPending()
+    if(!box||!w)return
+    box.hidden=!box.hidden
+    box.innerHTML=box.hidden?'':previewHTML(w)
+    t.setAttribute('aria-expanded',String(!box.hidden))
+    t.textContent=box.hidden?'معاينة قبل الاعتماد':'إغلاق المعاينة'
+  }
+  if(d.act==='prevWeek'&&curWeek()>1)await setApproval(curWeek()-1,0)
+  if(d.act==='publishWeek'&&+d.week===nextPending())await setApproval(+d.week,+d.week-1)
   if(d.act==='allstops'){
     if(GFX.Q()&&!$('#smapSlot')&&!$('.mc .sm-gl')){leaveStation();LS.set('majrah-term-view','map');RENDER()}
     const el=$('.mc .col.mid');if(el){el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'start'})}
