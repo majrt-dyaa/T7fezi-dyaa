@@ -186,7 +186,7 @@ header p{margin:0;color:var(--mute);font-size:12px}
 #topnav{display:flex;gap:6px}
 #topnav button{border-radius:99px;padding:6px 14px;font-size:14px;white-space:nowrap}
 #topnav button[aria-current=true],#botnav button[aria-current=true]{background:var(--teal);color:#04110f;border-color:var(--teal);font-weight:700}
-#botnav{position:fixed;bottom:0;inset-inline:0;z-index:20;display:none;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(#17305ad9,#14284af2);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+#botnav{position:fixed;bottom:0;inset-inline:0;z-index:20;display:none;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:#0E1532;border-top:1px solid var(--line)}
 #botnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:6px 2px;border-radius:12px;border-color:transparent;background:none}
 #botnav button b{font-size:19px;line-height:1}
 @media (max-width:860px){#topnav{display:none}#botnav{display:flex}header h1{font-size:16px}}
@@ -360,11 +360,11 @@ header{background:linear-gradient(#10224499,#10224455);border-bottom:1px solid #
 #topnav button i{font-style:normal;font-size:16px;transition:transform .25s}
 #topnav button:hover i{transform:translateY(-2px) scale(1.15)}
 #topnav button[aria-current=true],#botnav button[aria-current=true]{background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 60%,#fff));color:#06121f;border-color:transparent;box-shadow:0 0 22px -4px var(--acc),inset 0 1px 0 #fff8}
-#botnav{inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px;border-radius:24px;background:#13264acc;border:1px solid #ffffff26;box-shadow:0 20px 40px -18px #000c,inset 0 1px 0 #ffffff1f;backdrop-filter:blur(18px) saturate(160%)}
+#botnav{inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px;border-radius:24px;border:1px solid #ffffff26}
 #botnav button{border-radius:18px;transition:background .25s}
 #botnav button i{font-style:normal;font-size:20px;line-height:1;transition:transform .3s var(--ease,cubic-bezier(.23,1,.32,1))}
 #botnav button[aria-current=true] i{transform:translateY(-1px) scale(1.12)}
-@media (max-width:860px){body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}#sync{bottom:calc(92px + env(safe-area-inset-bottom,0px))}.toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:860px){html{--nav-space:calc(var(--nav-height,75px) + 26px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:var(--nav-space)}body{padding-bottom:var(--nav-space)}#sync{bottom:calc(92px + env(safe-area-inset-bottom,0px))}.toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))}}
 /* المضمار v2 */
 .race .goal{position:absolute;top:-46px;inset-inline-end:-46px;width:190px;height:190px;opacity:.8;pointer-events:none}
 .race .goal svg{width:100%;height:100%}
@@ -786,7 +786,7 @@ header .brand{border-inline-end-color:var(--line)}
 #topnav button svg,#botnav button svg{width:20px;height:20px;display:block}
 #topnav button[aria-current=true]{color:var(--teal2)!important;background:#5FB9B21f!important;box-shadow:none!important;font-weight:700}
 #topnav button:hover i{transform:none}
-#botnav{background:#0E1532F7!important;backdrop-filter:none!important;border:1px solid var(--line)!important;box-shadow:0 12px 30px -14px #000c!important}
+#botnav{border:1px solid var(--line)!important;box-shadow:0 12px 30px -14px #000c!important}
 #botnav button{color:var(--faint);gap:2px;font-size:12px}
 #botnav button i{display:grid;place-items:center;height:24px}
 #botnav button[aria-current=true]{background:none!important;color:var(--teal2)!important;box-shadow:none!important;font-weight:700}
@@ -1106,10 +1106,10 @@ body:not(.big) .mc .sbar .ttl small{font-size:14px}
 body.big .studentFlight{display:none}.mc .col.mid{scroll-margin-top:92px}
 @media(max-width:760px){.mc.stu>.studentFlight{margin-inline:-8px}.studentFlight{max-width:520px;width:calc(100% + 16px);align-self:center}}
 @media(max-width:365px){.flScene h2{font-size:17px}.flWait{top:12%}.flGoal b,.flOld b{font-size:14px}.flBio strong{font-size:30px}#botnav{inset-inline:1px;gap:0;padding-inline:0}#botnav button{white-space:nowrap;min-width:0;padding-inline:0;font-size:12px}#botnav button[data-go="board"]{flex-grow:1.32}}
-@media(min-width:761px){.studentFlight{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:1fr 1fr}.flMap{grid-area:1/2/3/3;align-self:center}.flBio{align-self:end}.flBio,.flTeam{padding-inline:5%}.flTeam{align-self:start}.flMap>.flRow{border:none}.studentFlight h2{font-size:26px}.flBio h2{font-size:30px}.flRow,.flRow button,.flRow a,.studentFlight summary,.flOld,.flGoal,.flWait,.flWait small,.flCap{font-size:16px}.flGoal b,.flOld b{font-size:19px}.flTeam .flRow span b{font-size:19px}.flBar{margin-block:10px}}
+@media(min-width:761px){.studentFlight{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto 1fr}.flMap{grid-area:1/2/3/3;align-self:start}.flBio{padding-top:4.68%;padding-bottom:18px}.flBio .flRow:first-child{align-items:flex-start}.flTeam{border-top:1px solid var(--line);margin-inline:5%;padding:16px 0}.flTeam .nstep small,.flTeam p{font-size:16px}.flBio{padding-inline:5%}.flTeam{align-self:start}.flMap>.flRow{border:none}.studentFlight h2{font-size:26px}.flBio h2{font-size:26px}.flRow,.flRow button,.flRow a,.studentFlight summary,.flOld,.flGoal,.flWait,.flWait small,.flCap{font-size:16px}.flGoal b,.flOld b{font-size:19px}.flTeam .flRow span b{font-size:19px}.flBar{margin-block:10px}}
 @media(min-width:861px) and (max-width:1199px){#topnav button{padding-inline:6px}#topnav button i{display:none}header .ttl{min-width:0}}
 body[data-sec=galaxy] #sync:not(.bad){position:static;display:table;margin:10px auto}
-@media(min-width:1200px){.flMap .flGoal,.flMap .flOld{font-size:18px}.flGoal b,.flOld b{font-size:22px}.flGoal{top:9%}.flOld{top:31%}.flBio strong{font-size:42px}.flRow{min-height:44px}.flWait{top:23%}.flWait h2,.flCap h2{font-size:32px}}
+@media(min-width:1200px){.flMap .flGoal,.flMap .flOld{font-size:18px}.flGoal b,.flOld b{font-size:22px}.flGoal{top:9%}.flOld{top:31%}.flBio strong{font-size:42px}.flRow{min-height:44px}.flWait{top:23%}.flWait h2,.flCap h2,.flBio h2{font-size:32px}}
 @media(max-width:860px){#botnav button{font-size:14px;line-height:1.45;white-space:nowrap}#botnav{gap:0}#botnav button[data-go="board"]{flex-grow:1.35}}
 </style>
 </head>
@@ -1599,6 +1599,11 @@ function sess(){let s=null;try{s=JSON.parse(localStorage.getItem('majrah-term-se
 function setSess(v){try{if(v)localStorage.setItem('majrah-term-sess',JSON.stringify(v));else localStorage.removeItem('majrah-term-sess')}catch(e){MEM.sess=v}}
 
 let MORE=[];
+// ارتفاع الشريط الفعلي مع تكبير النص. تحجز الصفحة أيضًا إزاحة الشريط و١٦ بكسل للمحتوى.
+if(window.ResizeObserver)new ResizeObserver(([entry])=>{
+ const h=entry.target.offsetHeight
+ if(h)document.documentElement.style.setProperty('--nav-height',h+'px')
+}).observe(document.getElementById('botnav'))
 function nav(){
   const r=route(),s=sess(),list=PAGES.filter(p=>(!p.staff||isStaff())&&(!p.sess||(s&&s.sid)||false)&&(!p.auc||AUCON()));
   const b=p=>`<button type="button" data-go="${p.k}" aria-current="${r.p===p.k}"><i>${ICON[p.k]||p.e}</i><span>${p.n}</span></button>`;
@@ -2104,8 +2109,8 @@ function mark(i,x,y,goal){
     <div class="flRow">${hint}<a href="#me">رحلتي ←</a></div></div>
    <div class="flMap">${scene(g,win)}<div class="flRow">${see?'مسافة المكوك تعتمد على متوسّط نقاط الفريق.':'تظهر النتائج بعد إعلان المشرف.'}<button data-act="allstops">كل المحطات ←</button></div></div>
    <div class="flTeam"><div class="flRow"><b>${g.n.length>14?esc(g.n):"فريقنا"}</b><a href="#groups">كل المكوكات ←</a></div>
-    <div class="flRow"><span>عدد الروّاد<b>${AR(members(g.id).length)}</b></span>${rank>=0?`<span>ترتيب المكوك<b>${AR(rank+1)} من ${AR(R.length)}</b></span><span>المحطة الحالية<b>${stageOf(win)}</b></span>`:'<button data-act="howto">كيف أجمع النقاط؟ ←</button>'}</div>
-    ${extra}${see?nextStepHTML(st):'<p>يرصد مشرفك درجاتك كل أسبوع. نقاطك ترفع رتبتك وتساهم في تقدّم مكوككم.</p>'}</div></section>`
+    <div class="flRow"><span>عدد الروّاد<b>${AR(members(g.id).length)}</b></span>${rank>=0?`<span>ترتيب المكوك<b>${AR(rank+1)} من ${AR(R.length)}</b></span><span>المحطة الحالية<b>${stageOf(win)}</b></span>`:''}</div>
+    ${extra}${see?nextStepHTML(st):'<p>يرصد مشرفك درجاتك كل أسبوع. نقاطك ترفع رتبتك وتساهم في تقدّم مكوككم.</p>'+pointsGuide()}</div></section>`
  }
  function fit(){
   const scene=$('.flScene');if(!scene)return
@@ -2167,7 +2172,8 @@ function guestStrip(locked=false){return `<section class="launch" aria-labelledb
 function nextStepHTML(st){const cw=curWeek(),ms=msnOf(cw);if(ms&&!wX(cw,st.id)._msn)return`<a class="nstep" href="#me"><span aria-hidden="true">🎯</span><span><small>مهمة الأسبوع</small>${esc(ms.t)}</span><b>+${AR(+ms.p||0)}</b></a>`;
   const t=st.tr&&trOf(st.tr),L=t?TRLES(t.k).filter(l=>!l.hide&&weekOfDate(l.at)===cw):[],mine=t?new Set(trMeetingsOf(st.id).map(l=>l.id)):new Set(),open=L.find(l=>!mine.has(l.id));
   if(open)return`<a class="nstep" href="#track/${t.k}"><span aria-hidden="true">${t.e||'✍️'}</span><span><small>لقاء ${esc(t.n)}</small>اكتب فوائدك من «${esc(open.t)}»</span><b>+${AR(trBonus())}</b></a>`;
-  return`<button type="button" class="nstep" data-act="howto"><span aria-hidden="true">✨</span><span><small>الخطوة الجاية</small>اعرف كيف تجمع نقاط أكثر هالأسبوع</span><b aria-hidden="true">‹</b></button>`}
+  return pointsGuide()}
+function pointsGuide(){return`<button type="button" class="nstep" data-act="howto"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="var(--sand)"><path d="M12 0Q13 11 24 12Q13 13 12 24Q11 13 0 12Q11 11 12 0"/></svg><span><small>الخطوة الجاية</small>اعرف كيف تجمع نقاط أكثر هالأسبوع</span><b aria-hidden="true">‹</b></button>`}
 /* قائمة السباق المختصرة للجوال (تحت الخريطة) */
 function mobRace(R){if(!canSee()||!R.length)return'';const top=Math.max(1,...R.map(x=>x.win)),s=sess();
   return`<section class="mrace" aria-label="ترتيب المكوكات">${R.map((x,i)=>`<a href="#group/${x.id}" class="${s&&s.g===x.id?'mine':''}" style="--c:${x.g.c}"><span class="n">${AR(i+1)}</span><span class="e">${esc(x.g.e||'')}</span><span class="t">${esc(x.g.n.replace(/^مكوك\s+/,''))}</span><span class="b"><i style="width:${Math.max(3,x.win/top*100)}%"></i></span><span class="v">${fmt(x.win)}</span></a>`).join('')}</section>`}
