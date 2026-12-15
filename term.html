@@ -948,7 +948,6 @@ table td,table th{border-color:var(--line)!important}
 .seg{display:flex;gap:6px;margin-top:8px}.seg button{flex:1;min-height:44px}.seg button[aria-checked=true]{background:var(--teal);color:#0B1129;border-color:var(--teal)}
 .stx{position:fixed;z-index:9999;pointer-events:none;animation:stxu 2s var(--ease,ease-out) forwards;opacity:0}.stx svg{width:100%;height:100%;display:block}
 @keyframes stxu{0%{opacity:0;transform:translate(0,0) scale(.4) rotate(0)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(45deg)}}
-#splash.quick{transition:opacity .5s}
 /* بقايا التوهج والتدرجات القديمة */
 .badges div.on,.ben.ft,.band.summit,.cosmic,.tz-orb{background-image:none!important;box-shadow:none!important}
 .badges div.on{background:var(--surface2)!important;border-color:var(--gold)!important}
@@ -3418,18 +3417,14 @@ function constellation(sp){const cv=$('.sp-const',sp),lg=$('.sp-title .lg',sp);i
   const r=lg.getBoundingClientRect();if(!r.width)return;const o=document.createElement('canvas'),ow=Math.round(r.width/3),oh=Math.round(r.height/3);o.width=ow;o.height=oh;const ox=o.getContext('2d');ox.drawImage(lg,0,0,ow,oh);const px=ox.getImageData(0,0,ow,oh).data,P=[];
   for(let j=0;j<oh;j+=2)for(let i=0;i<ow;i+=2)if(px[(j*ow+i)*4+3]>120)P.push({tx:(r.left+i*3)*d,ty:(r.top+j*3)*d,sx:Math.random()*W,sy:Math.random()*H*.9,dl:Math.random()*.35,r:(Math.random()*1.3+.7)*d});
   const t0=performance.now(),D=2100;(function f(t){const k=(t-t0)/D;x.clearRect(0,0,W,H);for(const p of P){const e=Math.max(0,Math.min(1,(k-p.dl)/(1-p.dl))),q=1-Math.pow(1-e,3),X=p.sx+(p.tx-p.sx)*q,Y=p.sy+(p.ty-p.sy)*q;x.globalAlpha=.4+.6*q;x.fillStyle=e>=1?'#dffaf6':'#fff';x.beginPath();x.arc(X,Y,p.r*(1+.6*(1-q)),0,7);x.fill()}x.globalAlpha=1;if(k<1.6&&sp.isConnected)requestAnimationFrame(f)})(t0)}
-(function(){const sp=$('#splash');let seen=false;try{seen=sessionStorage.getItem('majrah-launch')}catch(e){}
-  if(seen||/^#p\//.test(location.hash)||matchMedia('(prefers-reduced-motion:reduce)').matches){sp.remove();return}
-  const T=[];const at=(ms,f)=>T.push(setTimeout(f,ms));
-  let full=false;try{full=localStorage.getItem('majrah-launch-full')}catch(e){}
-  if(full){ /* زيارة متكررة: لمحة قصيرة بالشعار فقط */
-    sp.classList.add('quick','ttl','lgshow');const offQ=()=>{T.forEach(clearTimeout);sp.classList.add('off');setTimeout(()=>sp.remove(),600);try{sessionStorage.setItem('majrah-launch',1)}catch(e){}};
-    $('.sp-skip',sp).onclick=offQ;sp.onclick=offQ;at(1300,offQ);return}
-  try{localStorage.setItem('majrah-launch-full',1)}catch(e){}
-  const off=()=>{T.forEach(clearTimeout);sp.classList.add('off');setTimeout(()=>sp.remove(),900);try{sessionStorage.setItem('majrah-launch',1)}catch(e){}};
+// مقدمة كاملة مع كل تحميل، دون إعادة تشغيلها عند التنقل داخل الموقع.
+(function(){const sp=$('#splash')
+  if(/^#p\//.test(location.hash)||matchMedia('(prefers-reduced-motion:reduce)').matches){sp.remove();return}
+  const T=[],at=(ms,f)=>T.push(setTimeout(f,ms))
+  const off=()=>{T.forEach(clearTimeout);sp.classList.add('off');setTimeout(()=>sp.remove(),900)}
   $('.sp-skip',sp).onclick=off;
   const n=$('#spN'),tk=v=>{n.textContent=v;n.classList.remove('tick');void n.offsetWidth;n.classList.add('tick')};
-  setTimeout(()=>{const s0=sess(),st=s0&&s0.sid&&sOf(s0.sid);if(st)$('#spHi').textContent='أهلًا يا رائد الفضاء '+st.n.split(' ')[0]+' 🧑‍🚀'},300);
+  at(300,()=>{const s0=sess(),st=s0&&s0.sid&&sOf(s0.sid);if(st)$('#spHi').textContent='أهلًا يا رائد الفضاء '+st.n.split(' ')[0]+' 🧑‍🚀'});
   at(250,()=>sp.classList.add('pre1'));at(1700,()=>{sp.classList.remove('pre1');sp.classList.add('pre2')});at(3300,()=>sp.classList.remove('pre2'));
   at(3900,()=>{sp.classList.add('cd');tk('٣')});at(4700,()=>tk('٢'));at(5500,()=>{tk('١');sp.classList.add('ign')});at(6300,()=>{tk('انطلاق!');sp.classList.add('go')});
   at(7900,()=>constellation(sp));at(10200,()=>sp.classList.add('ttl'));at(10700,()=>sp.classList.add('lgshow'));at(14200,off)})();
