@@ -533,6 +533,7 @@ body.big header,body.big #botnav,body.big #sync{display:none!important}body.big{
 /* الرادار */
 .radar{position:relative;width:100%;max-width:260px;aspect-ratio:1;margin:0 auto}
 .radar svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.radar .sweep-frame{position:absolute;inset:0;overflow:hidden}
 .radar .sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#5ff0ff00 0deg,#5ff0ff00 300deg,#5ff0ff55 355deg,#5ff0ffaa 360deg);animation:spin 4s linear infinite;mask:radial-gradient(circle,#000 69%,transparent 70%)}
 .radar .bl{animation:blipp 2s ease-in-out infinite}
 @keyframes blipp{50%{opacity:.55}}
@@ -2287,7 +2288,7 @@ function radarHTML(R){const see=canSee(),D=DEST(),ti=see?raceTop(R):3,T=D[ti][0]
   const rings=D.slice(1,ti+1).filter((d,i,a)=>i===a.length-1||d[0]/T>.3).map(d=>{const r=d[0]/T*RR;return `<circle cx="${C}" cy="${C}" r="${r.toFixed(1)}" fill="none" stroke="#5ff0ff" stroke-opacity=".22" stroke-dasharray="3 4"/><text x="${C}" y="${(C-r-3).toFixed(1)}" font-size="9" fill="#8fc7d8" text-anchor="middle">${d[1]}</text>`}).join('');
   const bl=G().map((g,i)=>{const x=R.find(q=>q.id===g.id)||{win:0},a=(i/n)*Math.PI*2-Math.PI/2,r=Math.max(R[0]&&R[0].win>0?26:64,Math.min(1,x.win/T)*RR),px=C+Math.cos(a)*r,py=C+Math.sin(a)*r,lead=R[0]&&R[0].id===g.id&&R[0].win>0;
     return `<g class="bl" style="animation-delay:${(i*.3).toFixed(1)}s"><line x1="${C}" y1="${C}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="${g.c}" stroke-opacity=".35"/>${lead?`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="13" fill="none" stroke="#ffd27d" stroke-width="2"/>`:''}<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="${g.c}" stroke="#fff" stroke-width="1.5"/><text x="${px.toFixed(1)}" y="${(py-11).toFixed(1)}" font-size="10" fill="#fff" text-anchor="middle" style="paint-order:stroke;stroke:#071430;stroke-width:3px">${esc(g.n.replace(/^(نجم|مكوك|أسرة)\s+/,''))}</text></g>`}).join('');
-  return `<div class="radar"><div class="sweep"></div><svg viewBox="0 0 260 260" aria-label="رادار المكوكات">
+  return `<div class="radar"><div class="sweep-frame" aria-hidden="true"><div class="sweep"></div></div><svg viewBox="0 0 260 260" aria-label="رادار المكوكات">
    <circle cx="${C}" cy="${C}" r="${RR}" fill="#05112a" stroke="#5ff0ff" stroke-opacity=".6"/><line x1="${C-RR}" y1="${C}" x2="${C+RR}" y2="${C}" stroke="#5ff0ff22"/><line x1="${C}" y1="${C-RR}" x2="${C}" y2="${C+RR}" stroke="#5ff0ff22"/>
    ${see?rings:''}<circle cx="${C}" cy="${C}" r="4" fill="var(--fl-radar)"/>${see?bl:''}</svg></div>`}
 function tickerItems(R){const o=[],lead=R[0],started=lead&&lead.win>0,see=canSee();
