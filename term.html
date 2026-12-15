@@ -1276,12 +1276,21 @@ body.big .routeGuide{display:none}
 @media(max-width:760px){
  .smap .sm-ui{top:auto;bottom:8px;inset-inline:0;margin:auto;width:max-content;flex-direction:row}
  .sm-ui.open .sm-x{top:auto;bottom:calc(100% + 5px);inset-inline-start:auto;inset-inline-end:0}
- .smap .sm-card{bottom:68px;max-height:calc(100% - 80px);inset-inline:8px;margin:auto;width:min(360px,100% - 16px)}
+ .smap{min-height:416px}
+ .smap .sm-card{bottom:68px;max-height:calc(100% - 212px);inset-inline:8px;margin:auto;width:min(360px,100% - 16px)}
  .smap .sm-hint{display:none}
  .raceFleet .pl:not(.mine){grid-template-columns:46px minmax(0,1fr);padding:10px 12px;gap:4px 10px}
  .raceFleet .pl:not(.mine) h4{font-size:17px}
  .raceFleet .pl:not(.mine) .win{font-size:18px;margin-top:0}
  .raceFleet .pl:not(.mine) .bar{margin-top:4px;height:4px}
+}
+@media(max-width:760px) and (max-height:800px){
+ .smap .sm-card{padding:8px;gap:4px}
+ .smap .sm-card .ct{min-height:44px;align-items:center;line-height:1.35}
+ .smap .sm-card .cs{margin:0;line-height:1.35}
+ .smap .sm-card .cs div{padding:3px 1px}
+ .smap .sm-card .mu{line-height:1.45}
+ .smap .sm-card .primary{padding-block:4px}
 }
 </style>
 </head>
@@ -2044,7 +2053,15 @@ const GFX=(()=>{
     const cam={yaw:-.9,pit:.62,dist:22,tgt:[0,0,0]};let camTo=null,lastUser=0,W=0,H=0,dpr=1,R=[],S={},Sv={},tweens={},rev=null,focusG=null,wasVisible=null;
     const Lw=V3.nrm([-.55,.5,.65]);
     function size(){const r=el.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,Q===2?2:1.25);[cg,c2].forEach(c=>{c.width=W*dpr|0;c.height=H*dpr|0});gl.viewport(0,0,cg.width,cg.height)}
-    const ro=new ResizeObserver(()=>{size();start()});ro.observe(el);
+    // نعيد القياس عند تغير أبعاد الخريطة أو البطاقة، خارج حلقة الرسم.
+    let cardShift=0
+    function measureCard(){
+      cardShift=!card.hidden&&H&&(W<690||matchMedia('(max-width:760px)').matches)?card.offsetTop/H-1:0
+    }
+    const ro=new ResizeObserver(entries=>{
+      if(entries.some(e=>e.target===el))size()
+      measureCard();start()
+    });ro.observe(el);ro.observe(card);
     function fitView(sTop,instant){if(!W)size();const pts=[];const lo=Math.max(0,Math.min(...R.map(x=>S[x.id]||0),sTop)-.8);for(let s=lo;s<=sTop;s+=.25)pts.push(curve(s));if(lo<.5)pts.push(planetPos(0));const ci=Math.min(8,Math.ceil(sTop));if(PLAN[ci])pts.push(planetPos(ci));
       let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];pts.forEach(p=>{for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],p[k]);mx[k]=Math.max(mx[k],p[k])}});
       const c=V3.sc(V3.add(mn,mx),.5),rad=V3.len(V3.sub(mx,mn))/2+1.2,asp=Math.max(.5,W/Math.max(1,H)),d=rad/Math.tan(.5)/(asp<1?asp*1.1:1)*.86;
@@ -2064,7 +2081,7 @@ const GFX=(()=>{
       }
       if(sh&&(k==='Enter'||k===' ')){e.preventDefault();sh.click();card.querySelector('.x')?.focus({preventScroll:true});return}
       if(e.target.closest('.sm-card'))return
-      const action=new Map([['+','in'],['=','in'],['-','out'],['0','fit'],['٠','fit'],['m','mine'],['M','mine']]).get(k)
+      const action=e.code==='KeyM'?'mine':new Map([['+','in'],['=','in'],['-','out'],['0','fit'],['٠','fit'],['m','mine'],['M','mine']]).get(k)
       if(action){e.preventDefault();ui.querySelector('[data-sm="'+action+'"]').click();return}
       if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(k))return
       e.preventDefault();camTo=null;lastUser=performance.now()
@@ -2091,7 +2108,8 @@ const GFX=(()=>{
     function fillCard(x,gid){const see=canSee(),ns=nextStage(x.win),rk=R.indexOf(x)+1;card.hidden=false;card.style.setProperty('--c',x.g.c);
       card.innerHTML=`<button type="button" class="x" aria-label="إغلاق" data-sm="close">✕</button><div class="ct"><b>${esc(x.g.n)}</b>${see?`<span>المركز ${AR(rk)}</span>`:''}</div>
       <div class="cs"><div><b>${see?fmt(x.win):'؟'}</b>${UNIT}</div><div><b>${!see?'؟':stageOf(x.win)}</b>المرحلة</div><div><b>${AR(x.mem.length)}</b>رواد</div></div>
-      ${ns&&see?`<div class="mu">باقي ${fmt(ns[0]-x.win)} ${UNIT} للوصول إلى ${ns[1]}</div>`:''}<button type="button" class="primary" data-go="group/${gid}">زيارة المكوك ←</button>`}
+      ${ns&&see?`<div class="mu">باقي ${fmt(ns[0]-x.win)} ${UNIT} للوصول إلى ${ns[1]}</div>`:''}<button type="button" class="primary" data-go="group/${gid}">زيارة المكوك ←</button>`
+      measureCard()}
     function lane(gid){const ids=G().map(g=>g.id),i=ids.indexOf(gid),n=ids.length;return (i-(n-1)/2)*.36}
     function shipPos(gid,s){s=s===undefined?(Sv[gid]||0):s;const onPath=V3.add(V3.add(curve(s),V3.sc(lateral(s),lane(gid))),[0,.18,0]);if(s>=.35)return onPath;
       const e=planetPos(0),pad=V3.add(V3.add(e,[0,PLAN[0].r+.45,0]),V3.sc(V3.nrm(V3.sub(PATH[1],PATH[0])),lane(gid)*1.6));const k=s/.35;return V3.lerp(pad,onPath,k*k*(3-2*k))}
@@ -2125,7 +2143,7 @@ const GFX=(()=>{
       const eye=V3.add(cam.tgt,[Math.sin(yaw)*Math.cos(cam.pit)*cam.dist,Math.sin(cam.pit)*cam.dist,Math.cos(yaw)*Math.cos(cam.pit)*cam.dist]);
       const asp=W/Math.max(1,H),P=M4.persp(.95,asp,.1,300),V=M4.look(eye,cam.tgt,[0,1,0]);
       // ضع المكوك فوق بطاقة الجوال مع إبقاء كل طبقات الرسم في الإسقاط نفسه.
-      if(!card.hidden&&W<690)P[9]=-Math.min(.66,310/H)
+      if(!card.hidden)P[9]=cardShift
       const VP=M4.mul(P,V);
       const VR=[V[0],V[4],V[8],V[1],V[5],V[9],V[2],V[6],V[10]];// view->world (transpose of view rot)
       const Lv=V3.nrm([V[0]*Lw[0]+V[4]*Lw[1]+V[8]*Lw[2],V[1]*Lw[0]+V[5]*Lw[1]+V[9]*Lw[2],V[2]*Lw[0]+V[6]*Lw[1]+V[10]*Lw[2]]);
@@ -2425,8 +2443,9 @@ function mobRace(R){if(!canSee()||!R.length)return'';const top=Math.max(1,...R.m
 function routeGuide(R,s){
   if(!canSee())return ''
   const x=s&&R.find(r=>r.id===s.g),here=x&&stageOf(x.win),next=x&&nextStage(x.win)
-  const title=x?`<b>مكوكك عند ${here}</b>${next?'، باقي '+fmt(next[0]-x.win)+' كم إلى '+next[1]:'، وصلتم!' }`:'دليل المحطات'
-  return `<details class="routeGuide"><summary><span>${title}</span></summary><ol aria-label="محطات السباق">${DEST().map(([km,name])=>{
+  const title=x?`دليل المحطات، <b>مكوكك عند ${here}</b>`:'دليل المحطات'
+  const remaining=x?(next?`باقي ${fmt(next[0]-x.win)} كم إلى ${next[1]}`:'وصلتم إلى درب التبانة!'):''
+  return `<details class="routeGuide"><summary><span>${title}</span></summary>${remaining?`<p>${remaining}</p>`:''}<ol aria-label="محطات السباق">${DEST().map(([km,name])=>{
     const at=here===name,up=next&&next[1]===name
     return `<li${at?' class="here" aria-current="step"':up?' class="up"':''}>${name}${at?'<b>مكوكك</b>':up?'<b>التالية</b>':''}<span>${fmt(km)} كم</span></li>`
   }).join('')}</ol></details>`
@@ -2487,7 +2506,7 @@ function vGalaxy(){
    <div><small>📊 إجمالي نقاط الفريق</small><b ${see?`data-n="${tot}"`:''}>${see?fmt(tot):'؟'}</b><em>كل الأسابيع المعتمدة</em></div>
    <div><small>🧑‍🚀 متوسط الرائد</small><b ${see?`data-n="${avg}"`:''}>${see?fmt(avg):'؟'}</b><em>من ${AR(termMax())} نقطة للترم</em></div>
    <div><small>📡 رواد رُصدوا</small><b>${AR(act)}/${AR(all.length)}</b><em>${wLabel(lw).split(' (')[0]}</em></div>
-   <div><small>🚀 أبعد مكوك</small><b ${see&&started?`data-n="${lead.win}"`:''}>${see&&started?fmt(lead.win):see?'٠':'؟'}</b><em>${see?`${UNIT} · ${started?stageOf(lead.win):'🛫 منصة الإطلاق'}`:'مخفي حتى الإعلان'}</em></div>
+   <div><small>🚀 أبعد مكوك</small><b ${see&&started?`data-n="${lead.win}"`:''}>${see&&started?fmt(lead.win):see?'٠':'؟'}</b><em>${see?`${UNIT} عند ${started?stageOf(lead.win):'🛫 منصة الإطلاق'}`:'مخفي حتى الإعلان'}</em></div>
    <div><small>✍️ فوائد الجدارية</small><b>${AR(bn)}</b><em>هذا الأسبوع</em></div></div><div class="tdots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
   <div class="con">
    <div class="col">
@@ -2498,7 +2517,7 @@ function vGalaxy(){
     ${!AUCON()?'':pnl('STN-03','🛰️ محطة الفضاء',aucs.length?aucs.map(a=>{const it=shopItem(a.type,a.item),st=auctionState(a),g=st.top&&gOf(st.top.g);
       return `<div class="am" data-go="station" style="cursor:pointer"><span class="ic">${it.e}</span><div><b>${esc(it.n)}</b><div class="mu" style="font-size:12px">${g?`<span style="color:${g.c}">${esc(g.n)}</span> · ${AR(st.top.amt)} ⛽`:'بانتظار أول مزايدة'}</div></div><span class="cd" data-cd="${a.ends}">${tLeft(+a.ends-Date.now())}</span></div>`}).join(''):idle('المحطة هادئة… لا مزادات'))}
    </div>
-   <div class="col mid">${pnl('MAIN-00',useMap?'🪐 خريطة الفضاء · بث حيّ':'🏁 شاشة السباق الرئيسية'+(GFX.Q()?' <button class="sm" data-act="mapview" style="margin-inline-start:8px">🪐 خريطة الفضاء</button>':''),routeGuide(R,s)+(useMap?'<div id="smapSlot" class="smslot"></div>':orbitHTML(R)),'scr')}${mobRace(R)}${rescueHTML()}</div>
+   <div class="col mid">${pnl('MAIN-00',useMap?'🪐 خريطة الفضاء — بث حيّ':'🏁 شاشة السباق الرئيسية'+(GFX.Q()?' <button class="sm" data-act="mapview" style="margin-inline-start:8px">🪐 خريطة الفضاء</button>':''),routeGuide(R,s)+(useMap?'<div id="smapSlot" class="smslot"></div>':orbitHTML(R)),'scr')}${mobRace(R)}${rescueHTML()}</div>
    <div class="col">
     ${pnl('RDR-04','📡 رادار المكوكات',radarHTML(R)+(started&&see?`<div class="ldr"><span style="font-size:26px">👑</span><div><b style="color:${lead.g.c}">${esc(lead.g.n)}</b><small>${fmt(lead.win)} ${UNIT} · ${stageOf(lead.win)}</small></div></div>`:''))}
     ${pnl('STAR-05','🌟 نجوم '+wLabel(lw).split(' (')[0],see&&W3.length?W3.map((x,i)=>`<div class="row2"><span class="nm"><b>${['🥇','🥈','🥉'][i]}</b><span class="av" style="--c:${x.g?x.g.c:'#888'};width:24px;height:24px;font-size:12px">${esc(ini(x.s.n))}</span>${esc(x.s.n)}${s&&s.sid===x.s.id?' <span class="chip">أنت</span>':''}</span><b>${fmt(x.t)}</b></div>`).join(''):idle(see?'بانتظار أول رصد':'مخفي حتى الإعلان'))}
