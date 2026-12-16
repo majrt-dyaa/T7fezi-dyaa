@@ -3493,7 +3493,7 @@ function weekWins(w,x){
 }
 function journeyWeek(st,w){
  const sc=wScore(w,st.id),bonus=BON().filter(b=>b.s===st.id&&!b.void&&+b.w===w)
- const rows=items().filter(i=>i.cat!=='path'||i.k===st.tr).map(i=>{
+ const rows=items().filter(i=>i.cat!=='path'||i.k===st.tr||(sc[i.k]!=null&&sc[i.k]!=='')).map(i=>{
   const v=sc[i.k],max=itemMax(i),has=v!=null&&v!=='',done=has&&+v>=max
   return {done,html:`<div class="jRow"><span><small>${esc(i.cn)}</small><br>${esc(i.n)}</span>
    <span>${done?'✓ ':''}${has?fmt(v)+' من '+fmt(max):'لم يُسجّل'}${has&&!done&&r1(max-v)>0?`<br><small>باقٍ لك ${fmt(max-v)} من نقاط البند</small>`:''}</span></div>`}
