@@ -23,4 +23,4 @@ with sync_playwright() as p:
  assert E("""()=>{S.raw.meta.upTo=0;S.raw.meta.start=new Date().toISOString().slice(0,10);MCACHE.v=null;RENDER();return $('[data-act=prevWeek]').disabled}""")
  assert E("""()=>{S.raw.meta.upTo=16;MCACHE.v=null;RENDER();return !$('#vNext')&&!$('#weekDraft')}""")
  assert E("""()=>{S.raw.meta.upTo=2;MCACHE.v=null;S.staff.role='sup';jump('admin/dash');$('[data-act=previewWeek]').click();return !$('#vNext')&&!$('#vSave')&&!!$('#weekDraft').textContent}""")
- E("S.staff=null;emit()");assert E("!$('.publishBox')");print('pass',errors)
+ E("S.staff=null;emit()");assert E("!$('.publishBox')");assert not errors,errors;print('pass',errors)

@@ -33,7 +33,7 @@ with sync_playwright() as p:
   assert E("sess().sid==='demo1'")
   t.reload();ready();t.wait_for_selector('.journey')
   t.on('dialog',lambda d:d.accept())
-  t.click('#who');t.click('[data-act="logout-g"]');t.wait_for_selector('[data-go="join/g1"]')
+  t.click('#who');t.click('#dlg [data-act="logout-g"]');t.wait_for_selector('[data-go="join/g1"]')
   assert E("!rawSess()&&!ST().length")
   t.click('[data-go="join/g1"]');login();choose('demo2');t.click('#boardNow')
   t.wait_for_selector('.journey')

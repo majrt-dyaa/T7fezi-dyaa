@@ -19,4 +19,4 @@ with sync_playwright() as p:
    dims=E("""()=>[$$('.honorPodium .honorRow>div:first-of-type').map(x=>x.clientWidth),document.documentElement.scrollWidth-innerWidth,!!$('.honorPodium.trio')]""")
    assert len(dims[0])==n and min(dims[0])>=70 and not dims[1] and dims[2]==(scores==[30,20,10]),(scores,w,dims)
   print(scores,dims)
- print(errors)
+ assert not errors,errors;print(errors)
