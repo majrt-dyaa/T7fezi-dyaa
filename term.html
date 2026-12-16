@@ -1820,13 +1820,19 @@ function fbStore(){
         return rows.filter(Boolean)
       }
       if(!crew.some(s=>s.id===sid))throw Error('scope')
-      return fs.runTransaction(async tx=>{
+      const unlink=paired=>fs.runTransaction(async tx=>{
         const c=(await tx.get(claim(sid))).data()
         if(!c||stamp(c)!==at)return 'changed'
         tx.delete(claim(sid))
-        tx.delete(session(c.uid))
+        if(paired)tx.delete(session(c.uid))
         return 'ok'
       })
+      try{return await unlink(true)}
+      catch(e){
+        if(e.code!=='permission-denied')throw e
+        // تُعاد قراءة الحجز في معاملة جديدة. القواعد وحدها تتحقق من اليُتم والنطاق.
+        return unlink(false)
+      }
     }
     if(!user.isAnonymous||isStaff())throw Error('preview')
     const ref=session(uid),current=await read(ref)

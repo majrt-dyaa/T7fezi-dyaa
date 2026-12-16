@@ -8,6 +8,7 @@ with sync_playwright() as p:
  t.evaluate("""async source=>{
   const records=new Map(), batches=[]
   const au={currentUser:{uid:'device',isAnonymous:true}}
+  let onDenied=null
   const deny=()=>{throw Object.assign(Error(),{code:'permission-denied'})}
   const fs={
     doc:key=>({key,get:async()=>({data:()=>records.get(key)}),set:async data=>{records.set(key,data)}}),
@@ -20,6 +21,15 @@ with sync_playwright() as p:
         async commit(){
           batches.push(ops)
           if(ops.some(([op,key])=>op==='set'&&records.has(key)))deny()
+          // محاكاة رفض الدفعة كاملة عند غياب الجلسة أو اختلاف صاحب الربط.
+          const deleting=key=>ops.some(([op,k])=>op==='delete'&&key===k)
+          if(deleting('term_claim/s0')){
+            const path='term_sess/'+records.get('term_claim/s0').uid
+            if(deleting(path)!==(records.get(path)?.sid==='s0')){
+              onDenied?.()
+              deny()
+            }
+          }
           for(const [op,key,data] of ops)
             if(op==='delete')records.delete(key)
             else records.set(key,{...records.get(key),...data})
@@ -50,10 +60,24 @@ with sync_playwright() as p:
   check(await seat('unlink',{...r,at:122})==='changed')
   check(await seat('unlink',{...r,at:123})==='ok')
   check(!records.has('term_sess/device')&&!records.has('term_claim/s0'))
+  const orphan={uid:'device',g,at:123}
+  for(const current of [null,{g,k:'existing'},{g,sid:'s6'}]){
+    records.set('term_claim/s0',orphan)
+    if(current)records.set('term_sess/device',current)
+    const n=batches.length
+    check(await seat('unlink',{...r,at:123})==='ok')
+    check(!records.has('term_claim/s0')&&records.get('term_sess/device')===(current??undefined))
+    check(batches.length===n+2&&batches[n+1].length===1)
+  }
+  records.set('term_claim/s0',orphan)
+  onDenied=()=>records.set('term_claim/s0',{...orphan,at:456})
+  check(await seat('unlink',{...r,at:123})==='changed')
+  check(records.get('term_claim/s0').at===456&&records.get('term_sess/device').sid==='s6')
+  records.delete('term_claim/s0');records.delete('term_sess/device');onDenied=null
   S.staff=null;au.currentUser.uid='device'
   check(await seat('claim',r)==='expired')
   au.currentUser.uid='second'
   check(await seat('claim',r)==='ok'&&await seat('leave',r)==='ok'&&records.size===0)
  }""",source)
  assert not errors,errors
- print('client batch, conflict, revoke, rebind, logout ok')
+ print('client batch, conflict, revoke, orphan x3, concurrent change, rebind, logout ok')
