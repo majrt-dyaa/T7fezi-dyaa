@@ -1,0 +1,255 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function isOwner() {
+      return signed() && request.auth.uid == "Ycq9SBu9zMND4sfXEfaEPEGT64q2";
+    }
+    function isApproved() {
+      return signed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function adm() { return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data; }
+    function isAdmin() {
+      return isOwner() || (isApproved() && (!('role' in adm()) || adm().role == 'admin'));
+    }
+    function isCatHead(k) {
+      return isApproved() && adm().get('role', '') == 'cat' && (k in adm().get('cats', []));
+    }
+    function isCatRole() { return isApproved() && adm().get('role', '') == 'cat'; }
+
+    match /admins/{u} {
+      allow get: if signed() && request.auth.uid == u;
+      allow read: if isAdmin();
+      allow write: if isOwner();
+    }
+    match /reqs/{u} {
+      allow create, update: if signed() && request.auth.uid == u
+        && request.resource.data.keys().hasOnly(['n', 'at', 'ua'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 40;
+      allow get: if signed() && request.auth.uid == u;
+      allow delete: if isOwner() || (signed() && request.auth.uid == u);
+      allow list: if isAdmin();
+    }
+    match /prog/{p} {
+      allow read: if true;
+      allow write: if isAdmin();
+      match /g/{k} {
+        allow read: if true;
+        allow write: if isAdmin() || isCatHead(k);
+      }
+    }
+    match /state/{d} { allow read: if true; allow write: if isAdmin(); }
+    match /ph/{d} { allow read: if true; allow write: if isAdmin(); }
+    match /secret/{d} { allow read, write: if isAdmin(); }
+    match /inbox/{d} { allow read: if true; allow write: if isAdmin(); }
+    match /log/{d} { allow read, write: if isAdmin() || isCatRole(); }
+    match /rec/{d} {
+      allow read: if true;
+      allow create, update: if signed() && request.resource.data.keys().hasOnly(['s', 'r']);
+      allow delete: if isAdmin();
+    }
+    match /fb/{d} {
+      allow get: if true;
+      allow list, delete: if isAdmin();
+      allow create, update: if signed() && request.resource.data.keys().hasOnly(['n', 'v', 'r', 't']);
+    }
+    match /sg/{d} {
+      allow create: if signed() && request.resource.data.keys().hasOnly(['t', 'n', 'at'])
+        && request.resource.data.t is string
+        && request.resource.data.t.size() <= 500;
+      allow read, delete: if isAdmin();
+    }
+    match /visitors/{d} {
+      allow get: if true;
+      allow create: if signed() && request.resource.data.keys().hasOnly(['n', 't', 'uid'])
+        && request.resource.data.n is string
+        && request.resource.data.n.size() > 0
+        && request.resource.data.n.size() <= 40
+        && request.resource.data.t is number
+        && request.resource.data.get('uid', request.auth.uid) == request.auth.uid;
+      allow update: if isAdmin() || (signed() && !('uid' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid)
+        || (signed() && resource.data.get('uid', '') == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p'])
+        && request.resource.data.p == 1);
+      allow list, delete: if isAdmin();
+    }
+    match /errs/{d} {
+      allow create: if signed() && request.resource.data.keys().hasOnly(['m', 's', 'l', 'b', 'r', 'ua', 'at'])
+        && request.resource.data.m is string && request.resource.data.m.size() <= 300;
+      allow read, delete: if isAdmin();
+    }
+    match /envs/beta/{rest=**} {
+      allow read: if true;
+      allow write: if signed();
+    }
+
+    // ================= صفحة الترم (term.html) — نسخة محكمة =================
+    // المشرفون المعتمدون: يرصدون الدرجات والبونص. المدير: كل شيء.
+    // المشرف في الترم = المدير، أو مشرف له صلاحية مكوك (term_scope يكتبها المدير تلقائيًا من الموقع)
+    function termScopeDoc() { return /databases/$(database)/documents/term_scope/$(request.auth.uid); }
+    function termSup() { return signed() && exists(termScopeDoc()); }
+    function termStaff() { return isAdmin() || termSup(); }
+    function termMeta() { return get(/databases/$(database)/documents/term/meta).data; }
+    // الأسبوع يُقرأ للطلاب فقط إذا كان معتمدًا والتشويق مطفأ
+    function termWeekOpen(d) {
+      let m = termMeta();
+      return !m.get('hide', false)
+        && (m.get('upTo', 0) == 0 || int(d.replace('w', '')) <= m.get('upTo', 0));
+    }
+    // المشرف يعدّل درجات طلاب مكوكه فقط
+    function termSupKeysOk() {
+      let allowed = get(termScopeDoc()).data.s;
+      return resource == null
+        ? request.resource.data.keys().hasOnly(allowed)
+        : request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowed);
+    }
+    // الطالب ينتمي فعلًا للمكوك المكتوب في الفائدة
+    function termInGroup(g, s) {
+      return exists(/databases/$(database)/documents/term_gm/$(g))
+        && s in get(/databases/$(database)/documents/term_gm/$(g)).data.s;
+    }
+    // جلسة المكوك صالحة فقط إذا كان رمزها يطابق رمز المكوك الحالي (تغيير الرمز يطرد الكل)
+    function termSessOk(sd) {
+      return sd.g is string && sd.k is string
+        && exists(/databases/$(database)/documents/term_secret/$(sd.g))
+        && get(/databases/$(database)/documents/term_secret/$(sd.g)).data.k == sd.k;
+    }
+    function termSess() {
+      return signed()
+        && exists(/databases/$(database)/documents/term_sess/$(request.auth.uid))
+        && termSessOk(get(/databases/$(database)/documents/term_sess/$(request.auth.uid)).data);
+    }
+    function termSessG() {
+      return get(/databases/$(database)/documents/term_sess/$(request.auth.uid)).data.g;
+    }
+    // الوقت المرسل لازم يكون قريب من وقت السيرفر (خمس دقائق)
+    function termNow(t) {
+      return t is number && t > request.time.toMillis() - 300000 && t < request.time.toMillis() + 300000;
+    }
+
+    function seatSelf(u) {
+      return signed() && request.auth.uid == u
+        && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+    function seatManager(sid) {
+      return isAdmin() || (termSup() && sid in get(termScopeDoc()).data.s);
+    }
+    function seatSessionPath(u) {
+      return /databases/$(database)/documents/term_sess/$(u);
+    }
+    function seatClaimPath(sid) {
+      return /databases/$(database)/documents/term_claim/$(sid);
+    }
+    function seatPair(u, d) {
+      let c = getAfter(seatClaimPath(d.sid)).data;
+      return c.uid == u && c.g == d.g;
+    }
+    function seatSession(u, d) {
+      return seatSelf(u) && d.keys().hasOnly(['g', 'k', 'at', 'sid'])
+        && d.at is int && termSessOk(d)
+        && (!('sid' in d) || (d.sid is string && seatPair(u, d)));
+    }
+    function seatCreate(sid, c) {
+      let path = seatSessionPath(request.auth.uid);
+      let prior = get(path).data;
+      let next = getAfter(path).data;
+      return seatSelf(c.uid) && c.keys().hasOnly(['uid', 'g', 'at'])
+        && c.at == request.time && c.g == prior.g && termSessOk(prior)
+        && termInGroup(c.g, sid) && !('sid' in prior)
+        && next.sid == sid && next.g == c.g;
+    }
+    function seatDeleteSession(u, sid) {
+      let claim = seatClaimPath(sid);
+      return (seatSelf(u) || seatManager(sid))
+        && get(claim).data.uid == u && !existsAfter(claim);
+    }
+    function seatDeleteClaim(sid, u) {
+      let path = seatSessionPath(u);
+      let paired = exists(path) && get(path).data.get('sid', '') == sid;
+      // لا يُحذف الحجز المرتبط منفردًا. اليتيم يفكّه المسؤول المخوّل فقط.
+      return paired
+        ? ((seatSelf(u) || seatManager(sid)) && !existsAfter(path))
+        : seatManager(sid);
+    }
+    match /term_claim/{sid} {
+      allow get: if signed() && (seatManager(sid)
+        || (resource != null && seatSelf(resource.data.uid) && termSess()));
+      allow create: if signed() && seatCreate(sid, request.resource.data);
+      allow delete: if signed() && seatDeleteClaim(sid, resource.data.uid);
+      allow list, update: if false;
+    }
+
+    match /term/{d} {
+      // اسم الترم والمكوكات للكل (لصفحة الدخول)
+      // الطالب: كل شيء ما عدا سجل الإدارة، والأسابيع غير المعتمدة
+      allow read: if d == 'meta' || d == 'groups' || termStaff()
+        || (termSess() && d != 'log' && (!d.matches('w[0-9]+') || termWeekOpen(d)));
+      allow write: if isAdmin()
+        || (termSup() && (d == 'bonus' || d == 'log' || d.matches('bw[0-9]+')));
+      allow create, update: if termSup() && d.matches('w[0-9]+') && termSupKeysOk();
+    }
+    match /term_scope/{u} {
+      allow read: if isAdmin() || (signed() && request.auth.uid == u);
+      allow write: if isAdmin();
+    }
+    match /term_gm/{g} {
+      allow read, write: if isAdmin();
+    }
+    match /term_admin/{d} {
+      allow read, write: if isAdmin();
+    }
+    match /term_secret/{g} {
+      allow read: if false;
+      allow write: if isAdmin();
+    }
+    match /term_parent/{t} {
+      // بوابة ولي الأمر: كل تقرير يُفتح برابطه السري فقط، ولا يمكن سرد التقارير
+      allow get: if t.size() >= 20;
+      allow list: if false;
+      allow write: if isAdmin();
+    }
+    match /term_sess/{u} {
+      allow get: if seatSelf(u);
+      allow list: if false;
+      allow create: if seatSession(u, request.resource.data)
+        && !('sid' in request.resource.data);
+      allow update: if seatSession(u, request.resource.data)
+        && (!('sid' in resource.data) || request.resource.data.sid == resource.data.sid);
+      allow delete: if signed() && (
+        (!('sid' in resource.data) && seatSelf(u))
+        || ('sid' in resource.data && seatDeleteSession(u, resource.data.sid)));
+    }
+    match /term_bids/{b} {
+      allow read: if termSess() || termStaff();
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['a', 'g', 'amt', 'at', 'by'])
+        && request.resource.data.a is string && request.resource.data.a.size() <= 40
+        && request.resource.data.g is string && request.resource.data.g.size() <= 40
+        && request.resource.data.amt is int
+        && request.resource.data.amt > 0 && request.resource.data.amt <= 100000
+        && termNow(request.resource.data.at)
+        && request.resource.data.by == request.auth.uid
+        && (termStaff() || (termSess() && termSessG() == request.resource.data.g));
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    match /term_ben/{b} {
+      allow read: if termSess() || termStaff();
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['l', 's', 'g', 'n', 'txt', 'at', 'by'])
+        && request.resource.data.txt is string
+        && request.resource.data.txt.size() >= 5 && request.resource.data.txt.size() <= 400
+        && request.resource.data.n is string && request.resource.data.n.size() <= 60
+        && request.resource.data.l is string && request.resource.data.l.size() <= 40
+        && request.resource.data.s is string && request.resource.data.s.size() <= 40
+        && request.resource.data.g is string && request.resource.data.g.size() <= 40
+        && termNow(request.resource.data.at)
+        && request.resource.data.by == request.auth.uid
+        && (termStaff() || (termSess() && termSessG() == request.resource.data.g
+              && termInGroup(request.resource.data.g, request.resource.data.s)));
+      allow update, delete: if termStaff();
+    }
+  }
+}
