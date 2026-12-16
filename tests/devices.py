@@ -26,6 +26,7 @@ with sync_playwright() as p:
  t.click('[data-go="join/g1"]');t.fill('#pinx','123456');t.click('[data-passenger="s0"]');t.click('#claimYes')
  t.wait_for_selector('#boardNow')
  assert E("JSON.parse(localStorage['majrah-term-demo-v3']).claims.s0.uid==='second'")
+ assert E("!!$('[data-ticket-rank]')")
  E("Store.merge('meta',{hide:true})");assert E("!$('[data-ticket-rank]')")
  assert not errors,errors
  print('migration, conflict, unlink, preview, rebind and hide ok')

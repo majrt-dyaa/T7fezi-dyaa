@@ -1515,7 +1515,7 @@ body.joining #sync{position:static;width:fit-content;margin:12px auto;font-size:
 .ticket .passStar{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--sand)}
 .ticket .passStar:before,.ticket .passStar:after{content:"";width:20%;height:1px;background:var(--line)}
 @media(max-width:619px){body.joining .join{margin:10px auto}body.joining .joinDeck{margin-top:10px;padding-bottom:28px}body.joining .docks svg{height:76px}body.joining .docks button{padding:6px 4px 8px}}
-@media(min-width:1000px){body.joining .join{margin:10vh auto 4vh}body.joining .joinDeck{margin-top:5vh;padding-bottom:62px}}
+@media(min-width:1000px){body.joining .join{margin:10vh auto 4vh}body.joining .joinDeck{margin-top:5vh;padding-bottom:62px}body.joining .joinDeck>.ridge{height:62px}}
 .join{max-width:1080px;margin:clamp(16px,5vh,64px) auto;text-align:center;font-size:16px;overflow-wrap:anywhere}
 .join h2{font-size:clamp(25px,4vw,40px);line-height:1.5;margin:10px 0}
 .join small,.join .step{font-size:15px;color:var(--mute)}
@@ -1802,15 +1802,72 @@ function fbStore(){
   let docSubs={},docSync=()=>{},benUnsub=null,benCutOn=-1;
   function benSub(cut){if(benUnsub){try{benUnsub()}catch(e){}}benCutOn=cut;S.benLiveOk=false;
     benUnsub=fs.collection('term_ben').where('at','>',cut).orderBy('at','desc').onSnapshot(q=>{S.benLive=q.docs.map(d=>Object.assign({id:d.id},d.data()));S.benLiveOk=!q.metadata.fromCache;emit()},()=>{})}
-  async function seat(op,args){
+  // الحجز وتعديل الجلسة معًا. تمنع القواعد تحديث حجز موجود.
+  async function seat(op,{g,sid,code,at}){
     await need()
-    const token=await au.currentUser.getIdToken()
-    const response=await fetch('https://us-central1-'+FB_CONFIG.projectId+'.cloudfunctions.net/diyaSeat',{
-      method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
-      body:JSON.stringify({data:{op,...args}}),signal:AbortSignal.timeout?.(25000)
-    })
-    if(!response.ok)throw Error('seat')
-    return (await response.json()).result
+    const user=au.currentUser,uid=user.uid
+    const claim=id=>fs.doc('term_claim/'+id),session=id=>fs.doc('term_sess/'+id)
+    const read=async ref=>(await ref.get({source:'server'})).data()
+    const stamp=c=>c.at?.toMillis?.()??c.at
+    if(op==='list'||op==='unlink'){
+      if(!isStaff()||!myGroups().includes(g))throw Error('scope')
+      const crew=members(g)
+      if(op==='list'){
+        const rows=await Promise.all(crew.map(async s=>{
+          const c=await read(claim(s.id))
+          return c?{sid:s.id,at:stamp(c)}:null
+        }))
+        return rows.filter(Boolean)
+      }
+      if(!crew.some(s=>s.id===sid))throw Error('scope')
+      return fs.runTransaction(async tx=>{
+        const c=(await tx.get(claim(sid))).data()
+        if(!c||stamp(c)!==at)return 'changed'
+        tx.delete(claim(sid))
+        tx.delete(session(c.uid))
+        return 'ok'
+      })
+    }
+    if(!user.isAnonymous||isStaff())throw Error('preview')
+    const ref=session(uid),current=await read(ref)
+    if(op==='login'){
+      if(!/^\d{6}$/.test(code))return 'wrong'
+      if(current?.sid&&current.g!==g)return 'busy'
+      const k=await codeHash(g,code)
+      try{
+        await ref.set({g,k,at:Date.now(),...(current?.sid?{sid:current.sid}:{})})
+        return current?.sid?{sid:current.sid}:'ok'
+      }catch(e){if(e.code==='permission-denied')return 'wrong';throw e}
+    }
+    if(!current)return op==='leave'?'ok':'expired'
+    if(current.g!==g||current.sid&&current.sid!==sid)return 'expired'
+    if(op==='leave'){
+      const batch=fs.batch()
+      if(current.sid)batch.delete(claim(current.sid))
+      batch.delete(ref)
+      await batch.commit()
+      return 'ok'
+    }
+    if(op!=='claim'||!sid)throw Error('claim')
+    if(current.sid){
+      // لا تعِد إنشاء الربط إذا فُكّ أثناء غياب الطالب.
+      try{
+        const c=await read(claim(sid))
+        return c?.uid===uid&&c.g===g?'ok':'expired'
+      }catch(e){if(e.code==='permission-denied')return 'expired';throw e}
+    }
+    const batch=fs.batch()
+    batch.set(claim(sid),{uid,g,at:firebase.firestore.FieldValue.serverTimestamp()})
+    batch.update(ref,{sid})
+    try{await batch.commit();return 'ok'}
+    catch(e){
+      if(e.code!=='permission-denied')throw e
+      // قد يسبقنا تبويب آخر من المتصفح نفسه.
+      const latest=await read(ref)
+      if(!latest||latest.g!==g)return 'expired'
+      if(latest.sid===sid)return 'ok'
+      return 'taken'
+    }
   }
   async function restoreSeat(x){
     const prior=rawSess()
@@ -3728,7 +3785,7 @@ function joinView(r,live){
  let html=''
  if(step===1){
   html=`<h2>من أي مكوك أنت؟</h2>
-  <div class="joinDeck"><svg class="ridge" aria-hidden="true" viewBox="0 0 600 100" preserveAspectRatio="xMidYMax slice"><path fill="var(--fl-dune-base)" d="M0 67Q100 10 280 72Q440 85 600 40V100H0Z"/><path fill="var(--fl-dune-indigo)" d="M0 66Q210 95 320 73T600 55V100H0Z"/><path fill="var(--fl-dune-near)" d="M0 82Q260 28 600 96V100H0Z"/></svg>
+  <div class="joinDeck"><svg class="ridge" aria-hidden="true" viewBox="0 0 600 100" preserveAspectRatio="none"><path fill="var(--fl-dune-base)" d="M0 47C130 0 191 86 340 43S512 13 600 40V100H0Z"/><path fill="var(--fl-dune-indigo)" d="M0 50C130 3 191 89 340 46S512 16 600 43V100H0Z"/><path fill="var(--fl-dune-near)" d="M0 87Q110 42 300 74T600 68V100H0Z"/></svg>
   <div class="docks">${G().map(x=>`<button style="--ship:${safeC(x.c)}" data-go="join/${encodeURIComponent(x.id)}">${art(x)}<b>${esc(x.n)}</b></button>`).join('')}</div></div>
   <div role="alert">${esc(seatNotice)}</div>
   <button class="quiet" data-act="howto">كيف أجمع النقاط؟</button>
@@ -3737,7 +3794,7 @@ function joinView(r,live){
   const st=sOf(s.sid)
   if(!st){html='<p>جارٍ التحقق من الاسم…</p><button data-act="logout-g">خروج من المكوك</button>'}
   else html=`<h2>بطاقة الصعود</h2><div class="joinBox ticket">${art(g)}<div class="passStar" aria-hidden="true">✦</div><strong>${esc(st.n)}</strong>
-   <b>${esc(g.n)}</b><p>${journeyVisible()&&sTotal(st.id)>0?`<span data-ticket-rank>${esc(rankOf(sTotal(st.id))[1])}</span>`:''}</p>
+   <b>${esc(g.n)}</b><p>${journeyVisible()?`<span data-ticket-rank>رتبتك: ${esc(rankOf(sTotal(st.id))[1])}</span>`:''}</p>
    <p>${new Date().toLocaleDateString('ar-SA',{dateStyle:'long'})}</p><button class="primary" id="boardNow" data-go="me">ابدأ رحلتك</button></div>`
  }else if(step===2){
   html=`<h2>رمز الإقلاع</h2><div class="joinBox">
@@ -3751,7 +3808,7 @@ function joinView(r,live){
  }else{
   const crew=members(g.id).sort(alphaCrew)
   html=`<h2>من أنت؟</h2><div class="joinBox"><div class="shipLine">${Flight.badge(g)}<b>طاقم ${esc(g.n)}</b></div>
-  ${crew.length>8?'<label for="findName">ابحث عن اسمك</label><input type="search" id="findName">':''}
+  ${crew.length>8?'<label for="findName">ابحث عن اسمك</label><input type="search" id="findName" placeholder="اكتب جزءًا من اسمك">':''}
   <div class="joinNames">${crew.map(x=>`<button data-passenger="${esc(x.id)}">${esc(x.n)}</button>`).join('')}</div>
   <p id="noName" ${crew.length?'hidden':''}>لم نجد اسمك. راجع مشرف المكوك.</p>
   <div id="seatError" role="alert">${esc(seatNotice)}</div><button class="quiet" data-act="logout-g">خروج من المكوك</button></div>`
