@@ -3493,7 +3493,7 @@ function weekWins(w,x){
 }
 function journeyWeek(st,w){
  const sc=wScore(w,st.id),bonus=BON().filter(b=>b.s===st.id&&!b.void&&+b.w===w)
- const rows=items().map(i=>{
+ const rows=items().filter(i=>i.cat!=='path'||i.k===st.tr).map(i=>{
   const v=sc[i.k],max=itemMax(i),has=v!=null&&v!=='',done=has&&+v>=max
   return {done,html:`<div class="jRow"><span><small>${esc(i.cn)}</small><br>${esc(i.n)}</span>
    <span>${done?'✓ ':''}${has?fmt(v)+' من '+fmt(max):'لم يُسجّل'}${has&&!done&&r1(max-v)>0?`<br><small>باقٍ لك ${fmt(max-v)} من نقاط البند</small>`:''}</span></div>`}
@@ -3760,11 +3760,17 @@ window.after_ev=()=>{const b=$('#eSave');if(!b)return;
 /* =====================================================================
    الدخول
    ===================================================================== */
-function openHowto(){const D=$('#dlg');if(!D)return;const m=M(),C=m.cats||[],B=m.bonus||[];
+function openHowto(){const D=$('#dlg');if(!D)return;const m=M(),B=m.bonus||[]
+  const sid=studentView()&&sess()?.sid
+  const track=sid&&trOf(sOf(sid)?.tr)
+  const C=(m.cats||[]).flatMap(c=>{
+    if(c.k!=='path'||!sid)return [c]
+    return track?[{...c,items:c.items.filter(i=>i.k===track.k)}]:[]
+  })
   D.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h3>كيف أجمع النقاط؟</h3><p class="note">كل أسبوع يرصد مشرفك هذي البنود، وكل نقطة تقرّب مكوكك من «درب التبانة».</p>
    ${C.map(c=>`<div class="how"><b>${esc(c.n)}</b><ul>${(c.items||[]).map(i=>`<li><span>${esc(i.n)}</span><span class="tn">حتى ${AR(itemMax(Object.assign({},i)))}</span></li>`).join('')}</ul></div>`).join('')}
    <div class="how"><b>نقاط إضافية</b><ul>${B.filter(b=>!b.neg).map(b=>`<li><span>${esc(b.n)}</span><span class="tn">حتى ${AR(b.max)}</span></li>`).join('')}
-    ${+m.benBonus?`<li><span>فائدة في الجدارية</span><span class="tn">+${AR(+m.benBonus)} لكل فائدة</span></li>`:''}${trBonus()?`<li><span>فوائد لقاء مسارك</span><span class="tn">+${AR(trBonus())} لكل لقاء</span></li>`:''}
+    ${+m.benBonus?`<li><span>فائدة في الجدارية</span><span class="tn">+${AR(+m.benBonus)} لكل فائدة</span></li>`:''}${(!sid||track)&&trBonus()?`<li><span>فوائد لقاء مسارك</span><span class="tn">+${AR(trBonus())} لكل لقاء</span></li>`:''}
     ${MSN().length?'<li><span>مهمة الأسبوع السرية</span><span class="tn">تظهر أول الأسبوع</span></li>':''}${BUD().length?`<li><span>المراجعة مع رفيقك</span><span class="tn">+${AR(+(m.budPts??3))}</span></li>`:''}</ul></div>
    <button class="primary" data-close style="width:100%;margin-top:10px">فهمت، يلا نبدأ</button>`;D.showModal()}
 const seatConflict='هذا الاسم مستخدم على جهاز آخر. إذا غيّرت جوالك اطلب من مشرفك فكّ الربط.'
