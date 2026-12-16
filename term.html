@@ -1424,6 +1424,19 @@ body.big .routeGuide{display:none}
 .honorList{list-style:none;padding:0;margin:0;overflow:hidden}
 .honorRow{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,180px) 90px;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line)}
 .honorRow:last-child{border:0}
+.honorPodium{margin-bottom:14px}
+@media(min-width:651px){
+ .individual .honorRow,.honorPodium .honorRow{grid-template-columns:40px minmax(0,1fr) 90px}
+}
+.honorList.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end;background:none;border:none;border-radius:0;padding-top:12px}
+.trio .honorRow{display:flex;flex-direction:column;text-align:center;gap:6px;padding:10px 4px;border-radius:16px 16px 4px 4px;border:1px solid var(--line);height:100%;overflow-wrap:anywhere}
+.trio .place{width:36px}
+.trio .gold{grid-column:2;grid-row:1;transform:translateY(-12px);border-color:var(--gold)}
+.trio .silver{grid-column:1;grid-row:1}
+.trio .honorScore{margin-top:auto;text-align:center}
+.trio .honorRow small{font-size:14px}
+.trio .honorRow>div{max-width:100%}
+.trio .honorRow>div:first-of-type>small{line-height:1.5;margin-top:4px}
 .honorRow small:not(b small){display:block}
 .honorRow .place{text-align:center;font:700 20px Plex;color:var(--fl-copy)}
 .honorRow.leader .place{position:relative;color:var(--gold);aspect-ratio:44/48;display:grid;place-items:center;font-size:17px}
@@ -2923,6 +2936,14 @@ function rankBands(rest){
   return `<details><summary>${title} (${AR(members.length)})</summary><ul>${members.sort(alphaCrew).map(a=>`<li>${esc(a.n)}</li>`).join('')}</ul></details>`
  }).join('')}</section>`
 }
+// كسر تعادل التقدّم في العرض فقط، بمفتاح ثابت لكل طالب وأسبوع.
+function weeklyTieKey(sid,week){
+ let h=2166136261
+ for(const ch of sid+':'+week)h=Math.imul(h^ch.codePointAt(0),16777619)
+ h=Math.imul(h^(h>>>16),0x85ebca6b)
+ h=Math.imul(h^(h>>>13),0xc2b2ae35)
+ return (h^(h>>>16))>>>0
+}
 function weeklyGains(weeksNow){
  const ws=weeksNow.filter(w=>w<=(+M().upTo?curWeek():lastW())),w=ws[ws.length-1]
  if(ws.length<2)return ''
@@ -2931,15 +2952,16 @@ function weeklyGains(weeksNow){
  for(const x of studentsRanked(ws)){
   const prev=before.get(x.s.id)
   if(!prev||prev.t<=0||x.t<=prev.t||x.rk>=prev.rk)continue
-  gains.push({s:x.s,gain:prev.rk-x.rk})
+  gains.push({s:x.s,gain:prev.rk-x.rk,tie:weeklyTieKey(x.s.id,w)})
  }
- gains.sort((a,b)=>b.gain-a.gain||alphaCrew(a.s,b.s))
+ gains.sort((a,b)=>b.gain-a.gain||a.tie-b.tie||String(a.s.id).localeCompare(String(b.s.id)))
  if(!gains.length)return ''
- // يشترك المتعادلون عند حدّ التكريم.
+ const honored=gains.filter(x=>x.gain>=(gains[2]?.gain||1))
  return `<section class="gainPanel"><h3>الأكثر تقدّمًا في الأسبوع ${AR(w)}</h3>
  <small>بحسب تحسّن المركز التراكمي منذ الأسبوع السابق</small>
- <ul>${gains.filter(x=>x.gain>=(gains[2]?.gain||1)).map(({s,gain})=>
- `<li><b>${esc(s.n)}</b><span>${gain===1?'مركز واحد':gain===2?'مركزان':AR(gain)+(gain<=10?' مراكز':' مركزًا')}</span></li>`).join('')}</ul></section>`
+ <ul>${honored.slice(0,5).map(({s,gain})=>
+ `<li><b>${esc(s.n)}</b><span>${gain===1?'مركز واحد':gain===2?'مركزان':AR(gain)+(gain<=10?' مراكز':' مركزًا')}</span></li>`).join('')}</ul>
+ ${honored.length>5?'<small>وآخرون تقدّموا</small>':''}</section>`
 }
 function myWeeklyBenefits(s,limit){
  const st=s?.sid&&sOf(s.sid)
@@ -2986,11 +3008,12 @@ function studentHonors(){
  const s=sess(),weeksNow=released(),seasons=Array.from({length:curSeason()},(_,i)=>i+1).filter(i=>seasonWeeks(i).length)
  const choice=lbWeek>0?weeksNow.includes(lbWeek):seasons.includes(-lbWeek)
  const period=choice?lbWeek:0,ws=period>0?[period]:period<0?seasonWeeks(-period):weeksNow
- const group=lbMode==='g',last=period>0?period:lastW()
+ const group=lbMode==='g'
  const list=group?G().map(g=>{const gp=gPts(g.id,ws);return {g,t:gp.pts,avg:r1(gp.avg),n:members(g.id).length}}).sort((a,b)=>b.avg-a.avg):studentsRanked(ws)
  const mine=!group&&s?.sid&&list.find(x=>x.s.id===s.sid)
  const leaders=group?list:list.filter(x=>x.rk<=10&&x.t>0)
  const rest=group?[]:list.filter(x=>x.rk>10||x.t<=0)
+ const medals=group?0:leaders.filter(x=>x.rk<=3).length
  const rows=leaders.map((x,i)=>{
   const rank=group?i+1:x.rk,me=group?s?.g===x.g.id:s?.sid===x.s.id,name=group?x.g.n:x.s.n
   const value=group?x.avg:x.t,star=rank<=3&&value>0
@@ -2999,9 +3022,10 @@ function studentHonors(){
    <div><b>${esc(name)} ${me?'<small>'+(group?'مكوكك':'أنت')+'</small>':''}${group?'':nameMark(x.s.id,'lb')+flame(x.s.id)}</b>
    <small>${group?AR(x.n)+' من الروّاد':esc(x.g?.n||'')+' — '+rankOf(x.t)[1]}</small></div>
    <div class="honorScore"><b>${fmt(value)}</b><small>${group?'المتوسط':'نقطة'}</small></div>
-   ${group||!period?`<small class="honorExtra">${group?'المجموع '+fmt(x.t):'الأسبوع '+AR(last)+' — '+fmt(sWeek(last,x.s.id))+' نقطة'}</small>`:''}
+   ${group?`<small class="honorExtra">المجموع ${fmt(x.t)}</small>`:''}
   </li>`
- }).join('')
+ })
+ const podium=medals?`<ul class="honorList honorPodium ${medals===3&&leaders[1].rk===2&&leaders[2].rk===3?'trio':''}" aria-label="منصة الأوائل">${rows.slice(0,medals).join('')}</ul>`:''
  return `<section class="diyaPage" data-published>${title}<div class="honorTools">
  <div class="pageTabs"><button data-lb="s" aria-current="${!group}">الطلاب</button><button data-lb="g" aria-current="${group}">المجموعات</button></div>
  <select id="lbw" aria-label="الفترة"><option value="0">كل الأسابيع المعتمدة</option>
@@ -3011,16 +3035,17 @@ function studentHonors(){
  ${group?'<p class="pageHint">نرتّب المجموعات بمتوسط نقاط الطالب حتى تتساوى الفرص بين المكوكات المختلفة في العدد.</p>':''}
  ${mine?`<a class="myStanding" href="#me"><div><b>تقدّمك في الترم</b><small>${progressText(mine.s.id)}</small></div><strong>${fmt(sTotal(mine.s.id))} نقطة ←</strong></a>`:''}
  ${!period&&!group?weeklyGains(weeksNow):''}
- ${rows?`<ul class="honorList">${rows}</ul>`:'<p class="pageHint">لم تُرصد نقاط لهذه الفترة بعد.</p>'}
+ ${podium}
+ ${rows.length>medals?`<ul class="honorList ${group?'':'individual'}">${rows.slice(medals).join('')}</ul>`:podium?'':'<p class="pageHint">لم تُرصد نقاط لهذه الفترة بعد.</p>'}
  ${rankBands(rest)}</section>`
 }
 
 function studentWall(lessons,featured){
  const m=M(),s=sess(),bonus=+m.benBonus||0,limit=+m.benMax||3
- const categories=WC(),note=bonus?`لك ${fmt(bonus)} نقطة لكل فائدة، حتى ${AR(limit)} فوائد أسبوعيًا.`:''
+ const categories=WC(),note=bonus>0?`لك ${fmt(bonus)} نقطة لكل فائدة، حتى ${AR(limit)} فوائد أسبوعيًا.`:''
  return `<section class="diyaPage studentWall" ${journeyVisible()?'data-published':''}>
  ${skyTitle('الجدارية','اختر سبورة واكتب فائدة من الدرس أو الرحلة.','wall')}
- ${myWeeklyBenefits(s,limit)}
+ ${bonus>0?myWeeklyBenefits(s,limit):''}
  <p class="pageHint">${note} ${+m.featBonus?'للفائدة المميّزة '+fmt(m.featBonus)+' نقاط إضافية.':''}</p>
  <h3>سبورات الدروس والرحلات</h3>
  <div class="pageTabs"><button data-wc="" aria-current="${!wallCat}">الكل</button>
@@ -3052,7 +3077,9 @@ function vGroups(){
 function vGroup(r){
   const g=gOf(r.a);if(!g)return'<div class="empty"><b>?</b>المجموعة غير موجودة</div>';
   if(studentView()&&!journeyVisible())return `${previewBar()}<button data-go="groups">→ المكوكات</button><h2>${esc(g.n)}</h2>
-  <p>تظهر نتائج المكوك بعد إعلان المشرف.</p><h3>روّاد المكوك</h3><div class="studentCrew">${crewRows(members(g.id))}</div>`
+  <p>تظهر نتائج المكوك بعد إعلان المشرف.</p>
+  ${DUELS().some(d=>(d.a===g.id||d.b===g.id)&&gOf(d.a)&&gOf(d.b))?'<aside class="pageWait"><b>نتيجة التحدي تنتظر الإعلان</b></aside>':''}
+  <h3>روّاد المكوك</h3><div class="studentCrew">${crewRows(members(g.id))}</div>`
   const R=ranked(),rank=R.findIndex(x=>x.id===g.id)+1,x=gStats(g.id),wk=r.b?+r.b:0,ws=wk?[wk]:released(),s=sess();
   const ns=nextStage(x.win),pv=DEST().filter(q=>q[0]<=x.win).pop();
   const mem=studentView()?[]:x.mem.map(m=>({s:m,t:sTotal(m.id,ws),n:ws.filter(w=>Object.keys(wScore(w,m.id)).length).length})).sort((a,b)=>b.t-a.t);
