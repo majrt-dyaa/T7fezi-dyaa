@@ -1424,9 +1424,9 @@ body.big .routeGuide{display:none}
 .honorList{list-style:none;padding:0;margin:0;overflow:hidden}
 .honorRow{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,180px) 90px;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line)}
 .honorRow:last-child{border:0}
-.podium{margin-bottom:14px}
+.honorPodium{margin-bottom:14px}
 @media(min-width:651px){
- .individual .honorRow,.podium .honorRow{grid-template-columns:40px minmax(0,1fr) 90px}
+ .individual .honorRow,.honorPodium .honorRow{grid-template-columns:40px minmax(0,1fr) 90px}
 }
 .honorList.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end;background:none;border:none;border-radius:0;padding-top:12px}
 .trio .honorRow{display:flex;flex-direction:column;text-align:center;gap:6px;padding:10px 4px;border-radius:16px 16px 4px 4px;border:1px solid var(--line);height:100%;overflow-wrap:anywhere}
@@ -2936,6 +2936,14 @@ function rankBands(rest){
   return `<details><summary>${title} (${AR(members.length)})</summary><ul>${members.sort(alphaCrew).map(a=>`<li>${esc(a.n)}</li>`).join('')}</ul></details>`
  }).join('')}</section>`
 }
+// كسر تعادل التقدّم في العرض فقط، بمفتاح ثابت لكل طالب وأسبوع.
+function weeklyTieKey(sid,week){
+ let h=2166136261
+ for(const ch of sid+':'+week)h=Math.imul(h^ch.codePointAt(0),16777619)
+ h=Math.imul(h^(h>>>16),0x85ebca6b)
+ h=Math.imul(h^(h>>>13),0xc2b2ae35)
+ return (h^(h>>>16))>>>0
+}
 function weeklyGains(weeksNow){
  const ws=weeksNow.filter(w=>w<=(+M().upTo?curWeek():lastW())),w=ws[ws.length-1]
  if(ws.length<2)return ''
@@ -2944,9 +2952,9 @@ function weeklyGains(weeksNow){
  for(const x of studentsRanked(ws)){
   const prev=before.get(x.s.id)
   if(!prev||prev.t<=0||x.t<=prev.t||x.rk>=prev.rk)continue
-  gains.push({s:x.s,gain:prev.rk-x.rk})
+  gains.push({s:x.s,gain:prev.rk-x.rk,tie:weeklyTieKey(x.s.id,w)})
  }
- gains.sort((a,b)=>b.gain-a.gain||alphaCrew(a.s,b.s))
+ gains.sort((a,b)=>b.gain-a.gain||a.tie-b.tie||String(a.s.id).localeCompare(String(b.s.id)))
  if(!gains.length)return ''
  const honored=gains.filter(x=>x.gain>=(gains[2]?.gain||1))
  return `<section class="gainPanel"><h3>الأكثر تقدّمًا في الأسبوع ${AR(w)}</h3>
@@ -3017,7 +3025,7 @@ function studentHonors(){
    ${group?`<small class="honorExtra">المجموع ${fmt(x.t)}</small>`:''}
   </li>`
  })
- const podium=medals?`<ul class="honorList podium ${medals===3&&leaders[1].rk===2&&leaders[2].rk===3?'trio':''}" aria-label="منصة الأوائل">${rows.slice(0,medals).join('')}</ul>`:''
+ const podium=medals?`<ul class="honorList honorPodium ${medals===3&&leaders[1].rk===2&&leaders[2].rk===3?'trio':''}" aria-label="منصة الأوائل">${rows.slice(0,medals).join('')}</ul>`:''
  return `<section class="diyaPage" data-published>${title}<div class="honorTools">
  <div class="pageTabs"><button data-lb="s" aria-current="${!group}">الطلاب</button><button data-lb="g" aria-current="${group}">المجموعات</button></div>
  <select id="lbw" aria-label="الفترة"><option value="0">كل الأسابيع المعتمدة</option>
