@@ -249,6 +249,22 @@ svg.planet{overflow:visible;display:block}
 .pl svg.shp{animation:hover 3.2s ease-in-out infinite}@keyframes hover{50%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.orb,.glow,.shf,.pl svg.shp{animation:none}}
 /* ---------- صفحة المجموعة ---------- */
+.archivePage{max-width:900px;margin-inline:auto}
+.archivePage .skyTitle{position:static;background:none}
+.archivePage h3{font-size:22px;margin-block:18px 10px}
+.archiveJump{display:flex;gap:8px;flex-wrap:wrap;margin-block:12px}
+.archiveJump button{min-height:44px}
+.archiveTimeline{list-style:none;margin:0;padding-inline-start:16px;border-inline-start:1px solid var(--line)}
+.archiveEntry{position:relative;margin-block-end:12px;padding:clamp(14px,3vw,22px);background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere;scroll-margin-block-start:100px}
+.archiveEntry:before{content:"";position:absolute;inset-inline-start:-21px;top:24px;width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.archiveEntry h4{font-size:19px;margin:0}
+.archiveFacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:12px;margin-block:12px 0}
+.archiveFacts dt{font-size:14px;color:var(--mute)}
+.archiveFacts dd{margin:4px 0 0;font-weight:700}
+.archiveHall{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.archiveHall .card{overflow-wrap:anywhere}
+.archiveHall h4{font-size:20px;margin-block:5px 10px}
+.archiveHall ol{padding-inline-start:24px}
 .shuttleDetail{margin-block:10px 18px;border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden}
 .shuttleIntro{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:clamp(14px,4vw,28px);border-block-end:1px solid var(--line)}
 .shuttleIntro h2{font-size:clamp(22px,5vw,34px);margin:3px 0;overflow-wrap:anywhere}
@@ -1681,6 +1697,7 @@ const resGuard=()=>{try{if(!S.ready)return
  if(hidden||M().hide&&sess()?.va)document.querySelector('.studentFlight[data-shown]')?.remove()
  if(hidden||M().hide&&sess()?.va){
   document.querySelector('[data-ticket-rank]')?.remove()
+  document.querySelector('[data-log-results]')?.remove()
   document.querySelector('.diyaPage[data-published]')?.remove()
   if(document.querySelector('#view .ghero,#view .shuttleDetail[data-published]'))document.querySelector('#view').replaceChildren()
  }
@@ -3513,20 +3530,51 @@ function vLesson(r){
 /* ---------- سجل المجرة ---------- */
 const HALL=()=>(S.raw.hall&&S.raw.hall.list)||[];
 function vLog(){
-  const cw=curWeek(),ws=canSee()?released().filter(w=>w<=cw).reverse():[];
-  const evs=ws.map(w=>{const L=ST().map(x=>({s:x,v:sWeek(w,x.id)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);if(!L.length)return'';
-    const gs=G().map(g=>{const m=membersAt(g.id,w);return{g,avg:m.length?m.reduce((a,x)=>a+sWeek(w,x.id),0)/m.length:0}}).sort((a,b)=>b.avg-a.avg);
-    const tot=L.reduce((a,x)=>a+x.v,0),bn=S.ben.filter(b=>!b.hide&&weekOfDate(b.at)===w).length,top=gs[0];
-    return `<div class="ev card"><div class="row"><b style="flex:1">${wLabel(w)}</b><span class="chip">📊 ${fmt(tot)} نقطة للفريق</span>${bn?`<span class="chip">✍️ ${AR(bn)} فائدة</span>`:''}</div>
-     <div class="row" style="margin-top:8px;gap:14px;font-size:14px"><span>🌟 نجم الأسبوع: <b>${esc(L[0].s.n)}</b> <span class="mu">(${fmt(L[0].v)})</span></span>${top&&top.avg?`<span>🪐 المركبة الأقوى: <b style="color:${top.g.c}">${esc(top.g.n)}</b></span>`:''}</div></div>`}).join('');
-  const H=HALL();
-  return `<div class="vh"><div><div class="k">تاريخ المجرة</div><h2>📜 سجل المجرة</h2><div class="mu">كل أسبوع يُكتب هنا تلقائيًا، وكل ترم ينتهي يدخل أبطاله قاعة المشاهير ويبقى للأعوام الجاية</div></div></div>
-  <h3 style="margin:6px 0 12px">🏛 قاعة المشاهير</h3>
-  ${H.length?`<div class="hall stag">${H.slice().sort((a,b)=>b.at-a.at).map(h=>`<div class="card"><div class="mu" style="font-size:12px">${esc(h.y||'')}</div><h3 style="font-size:20px">${esc(h.t)}</h3>
-   <div style="margin-top:8px">👑 المركبة البطلة: <b>${esc(h.champ||'—')}</b></div>${(h.stars||[]).length?`<div style="margin-top:6px;font-size:14px">${h.stars.map((x,i)=>`<div>${['🥇','🥈','🥉'][i]||'⭐'} ${esc(x)}</div>`).join('')}</div>`:''}${h.note?`<div class="mu" style="font-size:13px;margin-top:6px">${esc(h.note)}</div>`:''}</div>`).join('')}</div>`
-   :teaser('🏛','قاعة المشاهير تنتظر أول أبطالها','في نهاية كل ترم تُحفر هنا أسماء المكوك البطل وأول ثلاثة رواد… وتبقى للأعوام الجاية. اسمك ممكن يكون أولها')}
-  <h3 style="margin:22px 0 12px">🛰 سجل رحلة ${esc(M().name||'الترم')}</h3>
-  ${!canSee()?'<div class="lock">🔒 نتائج الأسابيع مخفية حتى الإعلان</div>':evs?`<div class="tl">${evs}</div>`:teaser('📜','صفحات التاريخ تنتظر','كل أسبوع ينرصد يُكتب هنا تلقائيًا: نجم الأسبوع والمكوك الأقوى وفوائد الجدارية',cdBox())}`}
+ const visible=journeyVisible()
+ const cw=curWeek(),ws=visible?released().filter(w=>w<=cw).reverse():[]
+ const entries=ws.flatMap(w=>{
+  const leaders=ST().map(st=>({st,points:sWeek(w,st.id)})).filter(row=>row.points>0).sort((a,b)=>b.points-a.points)
+  if(!leaders.length)return []
+  const shuttles=G().map(g=>{
+   const crew=membersAt(g.id,w)
+   return {g,avg:crew.length?crew.reduce((sum,st)=>sum+sWeek(w,st.id),0)/crew.length:0}
+  }).sort((a,b)=>b.avg-a.avg)
+  const points=leaders.reduce((sum,row)=>sum+row.points,0)
+  const benefits=S.ben.filter(b=>benCounts(b)&&weekOfDate(b.at)===w).length
+  const star=leaders[0],top=shuttles[0]
+  return [{w,html:`<li><article class="archiveEntry" id="archive-week-${w}" tabindex="-1">
+   <h4>${wLabel(w)}</h4>
+   <dl class="archiveFacts">
+    <div><dt>نقاط الفريق</dt><dd><bdi>${fmt(points)}</bdi> نقطة</dd></div>
+    <div><dt>نجم الأسبوع</dt><dd>${esc(star.st.n)} <bdi>(${fmt(star.points)})</bdi></dd></div>
+    ${top?.avg?`<div><dt>المكوك الأقوى</dt><dd>${esc(top.g.n)}</dd></div>`:''}
+    ${benefits?`<div><dt>فوائد الجدارية</dt><dd><bdi>${AR(benefits)}</bdi></dd></div>`:''}
+   </dl></article></li>`}]
+ })
+ const hall=HALL().slice().sort((a,b)=>b.at-a.at)
+ return `${previewBar()}<div class="archivePage">${skyTitle('سجل المجرة','إنجازات الأسابيع المعتمدة وأبطال الترمات السابقة.','log')}
+ <section aria-labelledby="archive-weeks" ${visible?'data-log-results':''}>
+  <h3 id="archive-weeks">رحلة ${esc(M().name||'الترم')}</h3>
+  ${!visible?'<div class="pageWait">تظهر إنجازات الأسابيع بعد إعلان المشرف.</div>':entries.length?`
+   ${entries.length>1?`<nav class="archiveJump" aria-label="انتقل إلى أسبوع">${entries.map(({w})=>`<button type="button" data-log-week="${w}">الأسبوع ${AR(w)}</button>`).join('')}</nav>`:''}
+   <ol class="archiveTimeline">${entries.map(x=>x.html).join('')}</ol>`:'<div class="pageWait">تظهر هنا إنجازات أول أسبوع بعد اعتماد نتائجه.</div>'}
+ </section>
+ <section aria-labelledby="archive-hall"><h3 id="archive-hall">قاعة المشاهير</h3>
+  ${hall.length?`<div class="archiveHall">${hall.map(h=>`<article class="card">
+   ${h.y?`<small>${esc(h.y)}</small>`:''}<h4>${esc(h.t)}</h4>
+   <p>المكوك البطل <b>${esc(h.champ||'—')}</b></p>
+   ${h.stars?.length?`<ol aria-label="الروّاد المكرّمون">${h.stars.map(name=>`<li>${esc(name)}</li>`).join('')}</ol>`:''}
+   ${h.note?`<p class="mu">${esc(h.note)}</p>`:''}</article>`).join('')}</div>`
+   :'<div class="pageWait">تظهر هنا أسماء الأبطال بعد أرشفة نتائج الترم.</div>'}
+ </section></div>`
+}
+vLog.after=()=>{
+ $$('[data-log-week]').forEach(button=>button.onclick=()=>{
+  const entry=document.getElementById('archive-week-'+button.dataset.logWeek)
+  entry?.focus({preventScroll:true})
+  entry?.scrollIntoView({block:'start'})
+ })
+}
 
 /* ---------- رحلتي ---------- */
 const journeyVisible=()=>canSee()&&!(sess()?.va&&M().hide)
