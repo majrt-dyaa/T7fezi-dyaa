@@ -10,6 +10,12 @@ with sync_playwright() as p:
  name='عبدالله بن عبدالعزيز القحطاني'
  for width in (320,390,1440):
   t.set_viewport_size(dict(width=width,height=900))
+  heading=t.locator('.studentCard h3').first
+  assert heading.evaluate("(h) => !['sticky','fixed'].includes(getComputedStyle(h.parentElement).position)")
+  selected=t.locator('.studentGroups [aria-current=true]')
+  expect(selected).to_have_count(1)
+  background="el => getComputedStyle(el).backgroundColor"
+  assert selected.evaluate(background)!=t.locator('.studentGroups [aria-current=false]').first.evaluate(background)
   assert t.locator('[data-sn=s0]').bounding_box()['width']>=200
   assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
  t.fill('[data-sn=s0]',name)

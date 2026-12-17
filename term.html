@@ -204,7 +204,7 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 30px}
 .frm .wide{grid-column:1/-1}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-block:10px}
 .tabs button{border-radius:99px;padding:6px 14px;font-size:14px}
-.tabs button[aria-current=true]{background:var(--orange);color:#1a0c05;border-color:var(--orange);font-weight:700}
+.tabs button[aria-current=true],.studentGroups button[aria-current=true]{background:var(--orange);color:#1a0c05;border-color:var(--orange);font-weight:700}
 .chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--mute);white-space:nowrap}
 .empty{text-align:center;color:var(--mute);padding:40px 10px}
 .empty b{display:block;font-size:42px;margin-bottom:6px}
@@ -1557,7 +1557,7 @@ body.joining #sync{position:static;width:fit-content;margin:12px auto;font-size:
 .studentDirectory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
 .studentCard{min-width:0;padding:16px;border:1px solid var(--line);border-inline-start:3px solid var(--ship);border-radius:16px;background:var(--surface)}
 .studentCard h3{margin:0;font-size:20px;overflow-wrap:anywhere}
-.studentCard header{display:flex;align-items:start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.studentCardHead{display:flex;align-items:start;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .studentFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:14px}
 .studentFields label{min-width:0;font-size:14px}
 .studentFields label:first-child{grid-column:1/-1}
@@ -4232,7 +4232,7 @@ function aStudents(){
   ${seatsPanel(stG)}
   <div class="studentDirectory">
   ${members(stG).map(s=>`<article class="studentCard" style="--ship:${safeC(gOf(s.g)?.c)}">
-    <header><h3>${esc(s.n)}</h3><bdi class="chip">${fmt(sTotal(s.id,weeks().map(w=>w.n)))} نقطة</bdi></header>
+    <div class="studentCardHead"><h3>${esc(s.n)}</h3><bdi class="chip">${fmt(sTotal(s.id,weeks().map(w=>w.n)))} نقطة</bdi></div>
     <div class="studentFields"><label>اسم الطالب<input data-sn="${s.id}" aria-label="اسم الطالب" value="${esc(s.n)}" maxlength="50"></label><label>المكوك<select data-sg="${s.id}" aria-label="مكوك ${esc(s.n)}">${G().map(g=>`<option value="${g.id}" ${g.id===s.g?'selected':''}>${esc(g.n)}</option>`).join('')}</select></label><label>المسار<select data-str="${s.id}" aria-label="مسار ${esc(s.n)}"><option value="">— بدون —</option>${TRACKS().map(t=>`<option value="${t.k}" ${s.tr===t.k?'selected':''}>${t.e} ${esc(t.n)}</option>`).join('')}</select></label></div>
     <div class="studentDevice" data-student-device="${esc(s.id)}"><span>حالة الجهاز غير محمّلة</span></div>
     <div class="studentActions">
