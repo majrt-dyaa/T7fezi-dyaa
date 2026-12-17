@@ -1554,6 +1554,19 @@ body.joining #sync{position:static;width:fit-content;margin:12px auto;font-size:
 @media(prefers-reduced-motion:no-preference){.ticket{animation:liftTicket 240ms ease-out}.docks svg{transition:transform 180ms ease-out}}
 @keyframes liftTicket{from{opacity:0;transform:translateY(10px)}}
 @media(prefers-reduced-motion:reduce){.join *{animation:none;transition:none}}
+.studentDirectory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.studentCard{min-width:0;padding:16px;border:1px solid var(--line);border-inline-start:3px solid var(--ship);border-radius:16px;background:var(--surface)}
+.studentCard h3{margin:0;font-size:20px;overflow-wrap:anywhere}
+.studentCard header{display:flex;align-items:start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.studentFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:14px}
+.studentFields label{min-width:0;font-size:14px}
+.studentFields label:first-child{grid-column:1/-1}
+.studentCard input,.studentCard select{width:100%;min-height:44px}
+.studentCard button,.studentGroups button,.seats summary{min-height:44px}
+.studentGroups{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.studentDevice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-block-start:1px solid var(--line);padding-block:10px;margin-block-start:12px;font-size:14px}
+.studentActions{display:flex;gap:8px;flex-wrap:wrap}
+.studentActions .primary{flex:1}
 .seats summary{min-height:44px}
 .seats li{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);gap:8px;padding:10px 0}
 .seats ul{padding:0}
@@ -4166,25 +4179,47 @@ function bindSeats(){
  const panel=$('[data-seat-group]')
  if(!panel)return
  const ul=$('ul',panel),g=panel.dataset.seatGroup
+ const cards=$$('[data-student-device]')
+ let revision=0
  async function refresh(){
+  const run=++revision
   ul.textContent='جارٍ التحقق…'
+  cards.forEach(card=>{card.textContent='جارٍ التحقق من حالة الجهاز…'})
   try{
    const rows=await Store.seat('list',{g})
+   if(!panel.isConnected||run!==revision)return
    const stamps=new Map(rows.map(x=>[x.sid,x.at]))
-   ul.innerHTML=members(g).sort(alphaCrew).map(s=>{
-    const at=stamps.get(s.id)
-    return `<li><div><b>${esc(s.n)}</b><br>${at?'مربوط منذ '+new Date(at).toLocaleDateString('ar-SA'):'غير مربوط'}</div>
-     ${at?`<button data-free="${esc(s.id)}" aria-label="فكّ الربط عن ${esc(s.n)}">فكّ الربط</button>`:''}</li>`
-   }).join('')||'<li>لا يوجد طلاب</li>'
-   $$('[data-free]',ul).forEach(btn=>btn.onclick=async()=>{
-    const sid=btn.dataset.free
-    if(!confirm('فكّ ربط جهاز '+sOf(sid).n+'؟ سيحتاج إلى الدخول مجددًا.'))return
+   function status(st){
+    const at=stamps.get(st.id)
+    return `<span>${at?'مربوط منذ '+new Date(at).toLocaleDateString('ar-SA'):'غير مربوط'}</span>
+      ${at?`<button data-free="${esc(st.id)}" aria-label="فكّ الربط عن ${esc(st.n)}">فكّ الربط</button>`:''}`
+   }
+   const crew=members(g).sort(alphaCrew)
+   if(cards.length){
+    const students=new Map(crew.map(st=>[st.id,st]))
+    cards.forEach(card=>{
+     const st=students.get(card.dataset.studentDevice)
+     if(st)card.innerHTML=status(st)
+    })
+    ul.textContent='تظهر حالة الجهاز في بطاقة كل طالب.'
+   }else{
+    ul.innerHTML=crew.map(st=>`<li><b>${esc(st.n)}</b>${status(st)}</li>`).join('')||'<li>لا يوجد طلاب</li>'
+   }
+   for(const root of [ul,...cards])$$('[data-free]',root).forEach(btn=>btn.onclick=async()=>{
+    const sid=btn.dataset.free,st=sOf(sid)
+    if(!st||!confirm('فكّ ربط جهاز '+st.n+'؟ سيحتاج إلى الدخول مجددًا.'))return
     btn.disabled=true
-    try{const state=await Store.seat('unlink',{g,sid,at:stamps.get(sid)})
-      toast(state==='ok'?'تم فكّ الربط':'تغيّر الربط. راجع الحالة الحالية.');await refresh()}
-    catch{btn.disabled=false;toast('تعذّر فكّ الربط. تحقق من الصلاحية والاتصال.',1)}
+    try{
+     const state=await Store.seat('unlink',{g,sid,at:stamps.get(sid)})
+     toast(state==='ok'?'تم فكّ الربط':'تغيّر الربط. راجع الحالة الحالية.')
+     if(panel.isConnected)await refresh()
+    }catch{btn.disabled=false;toast('تعذّر فكّ الربط. تحقق من الصلاحية والاتصال.',1)}
    })
-  }catch{ul.textContent='تعذّر جلب حالة الأجهزة. أغلق القسم وافتحه للمحاولة من جديد.'}
+  }catch{
+   if(run!==revision)return
+   cards.forEach(card=>{card.textContent='تعذّر تحميل حالة الجهاز'})
+   ul.textContent='تعذّر جلب حالة الأجهزة. أغلق القسم وافتحه للمحاولة من جديد.'
+  }
  }
  panel.ontoggle=()=>{if(panel.open)refresh()}
 }
@@ -4192,11 +4227,21 @@ function aStudents(){
   if(!isAdmin())return supervisorStudents()
   if(!stG||!gOf(stG))stG=(G()[0]||{}).id||'';
   const arch=STALL().filter(s=>s.x);
-  return G().length?`<div class="tabs">${G().map(g=>`<button data-stg="${g.id}" aria-current="${g.id===stG}">${esc(g.e||'')} ${esc(g.n)} (${AR(members(g.id).length)})</button>`).join('')}</div>
+  return G().length?`<div class="studentGroups" aria-label="المكوكات">${G().map(g=>`<button data-stg="${g.id}" aria-current="${g.id===stG}">${esc(g.e||'')} ${esc(g.n)} (${AR(members(g.id).length)})</button>`).join('')}</div>
   <div class="row" style="margin-bottom:10px">${TRACKS().map(t=>`<span class="chip">${t.e} ${esc(t.n)}: <b>${AR(trMembers(t.k).length)}</b></span>`).join('')}<span class="chip">بدون مسار: <b>${AR(ST().filter(s=>!s.tr||!trOf(s.tr)).length)}</b></span></div>
   ${seatsPanel(stG)}
-  <div class="tw"><table><thead><tr><th>الاسم</th><th>المجموعة</th><th>المسار</th><th>المجموع</th><th></th></tr></thead><tbody>
-  ${members(stG).map(s=>`<tr><td><input data-sn="${s.id}" aria-label="اسم الطالب" value="${esc(s.n)}" maxlength="50"></td><td><select data-sg="${s.id}" aria-label="مكوك ${esc(s.n)}" style="width:auto">${G().map(g=>`<option value="${g.id}" ${g.id===s.g?'selected':''}>${esc(g.n)}</option>`).join('')}</select></td><td><select data-str="${s.id}" aria-label="مسار ${esc(s.n)}" style="width:auto"><option value="">— بدون —</option>${TRACKS().map(t=>`<option value="${t.k}" ${s.tr===t.k?'selected':''}>${t.e} ${esc(t.n)}</option>`).join('')}</select></td><td class="tn">${fmt(sTotal(s.id,weeks().map(w=>w.n)))}</td><td class="row" style="flex-wrap:nowrap"><button class="sm" data-viewas="${s.id}" title="عرض صفحته كما يراها">👁 رحلته</button><button class="sm" data-ssave="${s.id}">حفظ</button><button class="sm danger" data-sarch="${s.id}">أرشفة</button></td></tr>`).join('')||'<tr><td colspan="4" class="mu">ما فيه طلاب</td></tr>'}</tbody></table></div>
+  <div class="studentDirectory">
+  ${members(stG).map(s=>`<article class="studentCard" style="--ship:${safeC(gOf(s.g)?.c)}">
+    <header><h3>${esc(s.n)}</h3><bdi class="chip">${fmt(sTotal(s.id,weeks().map(w=>w.n)))} نقطة</bdi></header>
+    <div class="studentFields"><label>اسم الطالب<input data-sn="${s.id}" aria-label="اسم الطالب" value="${esc(s.n)}" maxlength="50"></label><label>المكوك<select data-sg="${s.id}" aria-label="مكوك ${esc(s.n)}">${G().map(g=>`<option value="${g.id}" ${g.id===s.g?'selected':''}>${esc(g.n)}</option>`).join('')}</select></label><label>المسار<select data-str="${s.id}" aria-label="مسار ${esc(s.n)}"><option value="">— بدون —</option>${TRACKS().map(t=>`<option value="${t.k}" ${s.tr===t.k?'selected':''}>${t.e} ${esc(t.n)}</option>`).join('')}</select></label></div>
+    <div class="studentDevice" data-student-device="${esc(s.id)}"><span>حالة الجهاز غير محمّلة</span></div>
+    <div class="studentActions">
+      <button data-viewas="${esc(s.id)}" aria-label="معاينة رحلة ${esc(s.n)}">رحلته</button>
+      <button class="primary" data-ssave="${esc(s.id)}" aria-label="حفظ بيانات ${esc(s.n)}">حفظ</button>
+      <button class="danger" data-sarch="${esc(s.id)}" aria-label="أرشفة ${esc(s.n)}">أرشفة</button>
+    </div>
+  </article>`).join('')||'<p class="mu">لا يوجد طلاب في هذا المكوك.</p>'}
+  </div>
   <div class="card" style="margin-top:14px"><b>إضافة طلاب إلى ${esc((gOf(stG)||{}).n||'')}</b><p class="note">اكتب كل اسم في سطر. لاستيراد ملف Excel كامل لاحقًا بيكون فيه فحص للأسماء قبل الحفظ.</p>
   <textarea id="stAdd" aria-label="أسماء الطلاب الجدد، اسم في كل سطر" placeholder="محمد عبدالله الناصر&#10;فيصل سعود الزامل"></textarea><button class="primary" id="stGo" style="margin-top:8px">إضافة الأسماء</button></div>
   ${arch.length?`<details style="margin-top:14px"><summary class="mu">المؤرشفون (${AR(arch.length)})</summary><div class="row" style="margin-top:8px">${arch.map(s=>`<span class="chip">${esc(s.n)} <button class="sm ghost" data-sun="${s.id}">استرجاع</button></span>`).join('')}</div></details>`:''}`
