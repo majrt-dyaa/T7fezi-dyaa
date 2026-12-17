@@ -255,10 +255,14 @@ svg.planet{overflow:visible;display:block}
 .shuttleIntro svg{width:clamp(74px,26vw,138px);height:auto}
 .shuttleIntro small,.shuttleDetail dt{font-size:14px;color:var(--mute)}
 .shuttleReadout{padding:16px;display:grid;gap:14px}
-.shuttleReadout dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,116px),1fr));gap:10px;margin:0}
+.shuttleReadout dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
 .shuttleReadout dl>div{padding:10px;background:var(--night);border-radius:10px}
 .shuttleReadout dd{margin:4px 0 0;font-size:16px;font-weight:700}
 .shuttleReadout p{margin:0}
+.shuttleNext{display:flex;align-items:end;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:12px;background:var(--night);border-radius:10px}
+.shuttleNext small{display:block;color:var(--mute);font-size:14px}
+.shuttleNext .bar{flex-basis:100%;height:8px}
+.shuttleNext .bar i{background:var(--c)}
 .shuttleReadout button,.shuttleBack{min-height:44px}
 .ghero{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:18px;border-radius:20px;border:1px solid var(--c);background:radial-gradient(circle at 90% 10%,color-mix(in srgb,var(--c) 26%,transparent),transparent 60%),#1a2f5299}
 @media (max-width:640px){.ghero{grid-template-columns:1fr;justify-items:center;text-align:center}}
@@ -3332,7 +3336,7 @@ function vGroups(){
 
 function shuttleDetail(g, result){
  const intro=`<div class="shuttleIntro"><div><small>تفاصيل المكوك</small><h2>${esc(g.n)}</h2>
-   ${g.sup?`<small>المشرف ${esc(g.sup)}</small>`:''}</div>${planetSVG(result?.x||{g},{w:132})}</div>`
+   ${g.sup?`<small>${esc(g.sup)}</small>`:''}</div>${planetSVG(result?.x||{g},{w:132})}</div>`
  if(!result)return `<section class="shuttleDetail">${intro}<div class="shuttleReadout">
   <strong>نتائج المكوك تنتظر الإعلان</strong>
   <p>تظهر المسافة والمحطة التالية بعد إعلان المشرف.</p>
@@ -3342,9 +3346,11 @@ function shuttleDetail(g, result){
  const progress=ns?Math.max(0,Math.min(100,100*(x.win-pv[0])/(ns[0]-pv[0]))):100
  return `<section class="shuttleDetail" data-published>${intro}<div class="shuttleReadout">
   <dl><div><dt>المسافة المقطوعة</dt><dd><bdi>${fmt(x.win)}</bdi> ${UNIT}</dd></div>
-  <div><dt>المحطة الحالية</dt><dd>${esc(stageOf(x.win))}</dd></div>
-  <div><dt>${ns?'المحطة التالية':'حالة الرحلة'}</dt><dd>${ns?esc(ns[1]):'وصلتم حافة المجرة'}</dd></div></dl>
-  ${ns?`<div><p>باقي ${fmt(ns[0]-x.win)} ${UNIT} للوصول</p><div class="bar" style="--c:${safeC(g.c)}" role="progressbar" aria-label="التقدّم نحو المحطة التالية" aria-valuenow="${Math.round(progress)}"><i style="width:${progress}%"></i></div></div>`:''}
+  <div><dt>المحطة الحالية</dt><dd>${esc(stageOf(x.win))}</dd></div></dl>
+  ${ns?`<div class="shuttleNext"><div><small>المحطة التالية</small><strong>${esc(ns[1])}</strong></div>
+   <p>باقي ${fmt(ns[0]-x.win)} ${UNIT}</p>
+   <div class="bar" style="--c:${safeC(g.c)}" role="progressbar" aria-label="التقدّم نحو المحطة التالية" aria-valuenow="${Math.round(progress)}"><i style="width:${progress}%"></i></div>
+  </div>`:'<p>وصلتم حافة المجرة</p>'}
   <details><summary>تفاصيل النقاط والترتيب</summary>
    <p>${flightGap(R,rank-1)||'المركز '+AR(rank)+' من '+AR(G().length)}</p>
    <p>مجموع النقاط ${fmt(x.pts)}، متوسط الروّاد ${fmt(x.avg)}، المحركات ${AR(x.size)}، الوحدات ${AR(x.moonV)}${x.duelV?'، التحديات '+AR(x.duelV):''}</p>
