@@ -1702,7 +1702,7 @@ body.big .pn:has(>.idle:only-of-type):not(:has(.row2,.evm,.dmini,.am)){display:n
 .diyaPage .trcol,.diyaPage .trm{min-width:0;overflow-wrap:anywhere}
 .studentWall .trm,.studentWall .trm .mu{color:var(--night)}.studentWall .trm .mu{white-space:nowrap}
 /* نجوم الخلفية تخفت خلف النص حتى لا تشبه نقاط الحروف. */
-body:is([data-sec=groups],[data-sec=board],[data-sec=wall],[data-sec=log],[data-sec=me],[data-sec=lesson],[data-sec=group]) #sky{opacity:.16}
+body:is([data-sec=groups],[data-sec=board],[data-sec=wall],[data-sec=log],[data-sec=me],[data-sec=lesson],[data-sec=group],[data-sec=admin]) #sky{opacity:.16}
 /* الجدارية: كتاب مفتوح، الفائدة في صفحة وتقدّمك في الأخرى. */
 .openBook{display:grid;margin:18px 0 26px;color:var(--night);border-radius:10px;background:linear-gradient(115deg,var(--fl-label),var(--sand));box-shadow:0 24px 44px -26px var(--night)}
 .bookPage{padding:22px 22px 26px;min-width:0}.bookPage+.bookPage{border-top:1px solid color-mix(in srgb,var(--night) 22%,transparent)}
@@ -1804,10 +1804,24 @@ body.joining{--sky-star:var(--fl-star-sand)}
 @media(prefers-reduced-motion:no-preference){.ticket{animation:liftTicket 240ms ease-out}.docks svg{transition:transform 180ms ease-out}}
 @keyframes liftTicket{from{opacity:0;transform:translateY(10px)}}
 @media(prefers-reduced-motion:reduce){.join *{animation:none;transition:none}}
-.studentDirectory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
-.studentCard{min-width:0;padding:16px;border:1px solid var(--line);border-inline-start:3px solid var(--ship);border-radius:16px;background:var(--surface)}
-.studentCard h3{margin:0;font-size:20px;overflow-wrap:anywhere}
-.studentCardHead{display:flex;align-items:start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.studentDirectory{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding-inline:16px}
+.studentDirectory>p{padding-block:14px}
+.studentCard{min-width:0;padding-bottom:14px}.studentCard:not([open]){padding:0}.studentCard:not([hidden])~.studentCard{border-top:1px solid var(--line)}
+.studentCard h3{margin:0;font:700 20px/1.4 thmanyahserifdisplay,sans-serif;overflow-wrap:anywhere}
+.studentCardHead{display:grid;grid-template-columns:minmax(0,1fr) auto 14px;align-items:center;gap:0 12px;min-height:60px;padding-block:8px;cursor:pointer;list-style:none}
+.studentCardHead::-webkit-details-marker{display:none}
+.studentCardHead small{grid-area:2/1;font-size:14px;color:var(--fl-copy)}.studentCardHead bdi{grid-area:1/2/3/3;color:var(--gold);font-weight:700}
+.studentCardHead:after{content:"";grid-area:1/3/3/4;width:8px;height:8px;border:solid var(--fl-accent);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}[open]>.studentCardHead:after{transform:translateY(2px) rotate(225deg)}
+.studentDirectory:not(.finding) .ofShip{display:none}.ofShip{color:var(--fl-accent);margin-inline-end:8px}
+.studentFind{display:block;margin-block:12px;font-size:15px}.studentFind input{display:block;width:100%;min-height:48px;margin-top:4px;font-size:17px}
+/* المطلوب الآن */
+.todo{margin-bottom:26px}.adm .todo h3{font:700 clamp(28px,4vw,42px)/1.4 thmanyahserifdisplay,sans-serif;margin:0 0 6px}
+.todo ul{list-style:none;margin:0;padding:0}.todo li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 18px;padding:16px 0;border-top:1px solid var(--line)}
+.todo li b{display:block;font:700 22px/1.45 thmanyahserifdisplay,sans-serif}.todo li:first-child b{color:var(--gold);font-size:26px}
+.todo p{margin:2px 0 0;color:var(--fl-copy);overflow-wrap:anywhere}.todo button{min-height:48px;padding-inline:20px}
+@media(max-width:560px){.todo li{grid-template-columns:minmax(0,1fr)}.todo button{width:100%}}
+.adm .dashStats{margin:10px 0 22px;gap:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.adm .dashStats>div{background:none!important;border:0!important;border-radius:0;box-shadow:none!important;padding:6px 14px;text-align:start;border-inline-start:1px solid var(--line2)!important}
+.adm .dashStats b{color:var(--ink)}
 .studentFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:14px}
 .studentFields label{min-width:0;font-size:14px}
 .studentFields label:first-child{grid-column:1/-1}
@@ -4444,6 +4458,24 @@ function vAdmin(r){
   <div class="adm">${adminNavigation(tabs,openGroups,menuOpen)}<div>${body}</div></div>`}
 vAdmin.after=()=>{const f=window['after_'+admTab];if(f)f()};
 
+/* --- المطلوب الآن: يُحسب من البيانات نفسها، والأهم أولًا --- */
+function adminTodo(){
+ const m=M(),admin=isAdmin(),gs=myGroups(),stu=ST().filter(s=>gs.includes(s.g)),cw=curWeek(),u=+m.upTo||0,w=nextPending(),O=[]
+ const add=(t,d,go,b)=>O.push({t,d,go,b}),STU=['طالب واحد','طالبان','طلاب','طالبًا']
+ const left=n=>stu.filter(s=>!Object.keys(wScore(n,s.id)).length).length
+ if(!stu.length)return admin?[{t:'أضف الطلاب',d:'ابدأ بالمجموعات، ثم أسماء الطلاب.',go:'admin/'+(G().length?'students':'groups'),b:'الطلاب'}]:[]
+ const need=w&&w<cw&&left(w)?w:cw,miss=left(need)
+ if(admin&&w&&w<=cw&&left(w)<stu.length&&(w<cw||!left(w)))add('الأسبوع '+AR(w)+' جاهز للاعتماد',(left(w)?'بقي '+AN(left(w),STU)+' بلا رصد. ':'اكتمل رصد كل الطلاب. ')+'عاينه ثم انشره للطلاب.','admin/vis','المعاينة والاعتماد')
+ if(miss)add('رصد الأسبوع '+AR(need),miss===stu.length?'لم يُرصد أحد بعد.':'بقي '+AN(miss,STU)+' بلا رصد.','admin/qr','الرصد السريع')
+ const wait=S.ben.filter(b=>!b.hide&&!benCounts(b)&&gs.includes(b.g)&&LES().some(l=>l.id===b.l))
+ if(wait.length)add((wait.length===1?'فائدة واحدة تنتظر':wait.length===2?'فائدتان تنتظران':AN(wait.length,BEN)+' تنتظر')+' موافقتك',esc(wait[0].n||'')+': '+esc((wait[0].txt||'').slice(0,60)),'lesson/'+wait[0].l,'افتح السبورة')
+ if(admin&&m.hide)add('النتائج مخفية عن الطلاب','شغّل ليلة الإعلان، ثم أظهرها لهم.','admin/show','ليلة الإعلان')
+ if(admin&&!u&&anyScores())add('النتائج تظهر للطلاب فور الرصد','لتعتمد كل أسبوع قبل ظهوره، حدّد آخر أسبوع معتمد.','admin/vis','ضبط الاعتماد')
+ const ended=admin&&AUCON()?AUC().filter(a=>a.st==='open'&&auctionState(a).ended).length:0
+ if(ended)add('مزاد انتهى وينتظر الاعتماد','ثبّت الفائز حتى يصله ما كسب.','admin/auc','المزادات')
+ return O
+}
+const todoHTML=O=>`<section class="todo" aria-label="المطلوب الآن"><h3>${O.length?'المطلوب منك الآن':'كل شيء جاهز'}</h3>${O.length?`<ul>${O.map((x,i)=>`<li><div><b>${x.t}</b><p>${x.d}</p></div><button class="${i?'':'primary'}" data-go="${esc(x.go)}">${x.b}</button></li>`).join('')}</ul>`:'<p>ما عليك شيء الآن. يظهر هنا كل ما يحتاجك فور وصوله.</p>'}</section>`
 /* --- المتابعة (مستوحاة من البرنامج الذهبي) --- */
 function aDash(){
   const cw=Math.min(curWeek(),+M().weeks||16),gs=myGroups(),stu=ST().filter(s=>gs.includes(s.g));
@@ -4453,15 +4485,14 @@ function aDash(){
   const top=stu.map(s=>({s,v:sWeek(cw,s.id)})).sort((a,b)=>b.v-a.v)[0];
   const ws=[];for(let w=1;w<=cw;w++)ws.push(w);const mx=weekMax()||100;
   const heat=v=>{const p=Math.max(0,Math.min(1,v/mx));return `background:color-mix(in srgb,var(--teal) ${Math.round(p*70)}%,#24406a)`};
-  return `${approvalPanel()}<h3>📊 ${wLabel(cw)}</h3>
-  <div class="stats" style="margin:12px 0"><div><b>${AR(stu.length)}</b>طالب</div><div><b>${AR(rec)}/${AR(stu.length)}</b>سُجّلت درجاتهم</div><div><b>${stu.length?AR(Math.round(att/stu.length*100))+'٪':'—'}</b>حضور كامل (${esc((items()[0]||{}).n||'')})</div>
+  return `${todoHTML(adminTodo())}${isAdmin()?'':approvalPanel()}<h3>${wLabel(cw)}</h3>
+  <div class="stats dashStats"><div><b>${AR(stu.length)}</b>طالب</div><div><b>${AR(rec)}/${AR(stu.length)}</b>سُجّلت درجاتهم</div><div><b>${stu.length?AR(Math.round(att/stu.length*100))+'٪':'—'}</b>حضور كامل (${esc((items()[0]||{}).n||'')})</div>
   <div><b>${fmt(avg)}</b>متوسط الطالب ${prevAvg?`<br><small style="color:${avg>=prevAvg?'var(--teal)':'var(--red)'}">${avg>=prevAvg?'↑':'↓'} ${fmt(Math.abs(avg-prevAvg))} عن السابق</small>`:''}</div><div><b style="font-size:16px">${top&&top.v?esc(top.s.n):'—'}</b>الأعلى هذا الأسبوع</div></div>
-  ${rec<stu.length?`<div class="lock" style="border-color:var(--teal);color:var(--teal)">✍️ باقٍ ${AR(stu.length-rec)} طالب بدون درجات هذا الأسبوع <button class="sm" data-go="admin/scores">سجّل الآن</button></div>`:''}
-  <div class="row"><h3 style="flex:1">متوسط الطالب لكل مجموعة أسبوعيًا</h3><button class="sm" data-act="csv">⬇ تصدير كل الدرجات CSV</button></div>
-  <div class="tw" style="margin-top:8px"><table><thead><tr><th>المجموعة</th>${ws.map(w=>`<th>${AR(w)}</th>`).join('')}</tr></thead><tbody>
-  ${G().filter(g=>gs.includes(g.id)).map(g=>{const mem=members(g.id);return`<tr><td><div class="nm"><span class="av" style="--c:${g.c}">${esc(g.e||'')}</span>${esc(g.n)}</div></td>${ws.map(w=>{const v=mem.length?r1(mem.reduce((a,s)=>a+sWeek(w,s.id),0)/mem.length):0;return`<td><span class="heat" style="${heat(v)}">${v?fmt(v):'—'}</span></td>`}).join('')}</tr>`}).join('')}</tbody></table></div>
   <h3 style="margin-top:18px">طلاب يحتاجون متابعة</h3><p class="note">أقل من نصف الدرجة الكاملة في آخر أسبوعين مسجّلين</p>
-  <div class="row">${stu.filter(s=>{const a=[cw,cw-1].filter(w=>w>0);return a.every(w=>sWeek(w,s.id)<mx/2)}).map(s=>`<span class="chip" style="border-color:${(gOf(s.g)||{}).c}">${esc(s.n)} · ${fmt(sWeek(cw,s.id))}</span>`).join('')||'<span class="mu">لا أحد ✔</span>'}</div>`}
+  <div class="row">${stu.filter(s=>{const a=[cw,cw-1].filter(w=>w>0);return a.every(w=>sWeek(w,s.id)<mx/2)}).map(s=>`<span class="chip" style="border-color:${(gOf(s.g)||{}).c}">${esc(s.n)} · ${fmt(sWeek(cw,s.id))}</span>`).join('')||'<span class="mu">لا أحد ✔</span>'}</div>
+  <div class="row" style="margin-top:26px"><h3 style="flex:1">متوسط الطالب لكل مجموعة أسبوعيًا</h3><button class="sm" data-act="csv">⬇ تصدير كل الدرجات CSV</button></div>
+  <div class="tw" style="margin-top:8px"><table><thead><tr><th>المجموعة</th>${ws.map(w=>`<th>${AR(w)}</th>`).join('')}</tr></thead><tbody>
+  ${G().filter(g=>gs.includes(g.id)).map(g=>{const mem=members(g.id);return`<tr><td><div class="nm"><span class="av" style="--c:${g.c}">${esc(g.e||'')}</span>${esc(g.n)}</div></td>${ws.map(w=>{const v=mem.length?r1(mem.reduce((a,s)=>a+sWeek(w,s.id),0)/mem.length):0;return`<td><span class="heat" style="${heat(v)}">${v?fmt(v):'—'}</span></td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`}
 /* =====================================================================
    التقارير (للمدير فقط) — مستوحاة من تقارير البرنامج الذهبي
    تقرأ بيانات الحلقة من حقول Excel إذا ارتبطت لاحقًا:
@@ -4675,30 +4706,37 @@ function bindSeats(){
  }
  panel.ontoggle=()=>{if(panel.open)refresh()}
 }
+const stOpen=new Set();let stQ='';
 function aStudents(){
+  for(const c of $$('.studentCard[data-card]'))stOpen[c.open?'add':'delete'](c.dataset.card)
   if(!isAdmin())return supervisorStudents()
   if(!stG||!gOf(stG))stG=(G()[0]||{}).id||'';
   const arch=STALL().filter(s=>s.x);
-  return G().length?`<div class="studentGroups" aria-label="المكوكات">${G().map(g=>`<button data-stg="${g.id}" aria-current="${g.id===stG}">${esc(g.e||'')} ${esc(g.n)} (${AR(members(g.id).length)})</button>`).join('')}</div>
+  return G().length?`<label class="studentFind">ابحث عن طالب<input id="stFind" type="search" autocomplete="off" placeholder="اكتب اسمه، من أي مكوك" value="${esc(stQ)}"></label><div class="studentGroups" aria-label="المكوكات">${G().map(g=>`<button data-stg="${g.id}" aria-current="${g.id===stG}">${esc(g.e||'')} ${esc(g.n)} (${AR(members(g.id).length)})</button>`).join('')}</div>
   <div class="row" style="margin-bottom:10px">${TRACKS().map(t=>`<span class="chip">${t.e} ${esc(t.n)}: <b>${AR(trMembers(t.k).length)}</b></span>`).join('')}<span class="chip">بدون مسار: <b>${AR(ST().filter(s=>!s.tr||!trOf(s.tr)).length)}</b></span></div>
-  ${seatsPanel(stG)}
+  <p class="mu" id="stNone" hidden>لا يوجد طالب بهذا الاسم.</p>
   <div class="studentDirectory">
-  ${members(stG).map(s=>`<article class="studentCard" style="--ship:${safeC(gOf(s.g)?.c)}">
-    <div class="studentCardHead"><h3>${esc(s.n)}</h3><bdi class="chip">${fmt(sTotal(s.id,weeks().map(w=>w.n)))} نقطة</bdi></div>
+  ${ST().map(s=>`<details class="studentCard" data-card="${esc(s.id)}" data-g="${esc(s.g)}" data-q="${esc(norm(s.n))}" ${stOpen.has(s.id)?'open':''} hidden style="--ship:${safeC(gOf(s.g)?.c)}">
+    <summary class="studentCardHead"><h3>${esc(s.n)}</h3><small><span class="ofShip">${esc(gOf(s.g)?.n||'')}</span> ${esc(trOf(s.tr)?.n||'بدون مسار')}</small><bdi>${pts(sTotal(s.id,weeks().map(w=>w.n)))}</bdi></summary>
     <div class="studentFields"><label>اسم الطالب<input data-sn="${s.id}" aria-label="اسم الطالب" value="${esc(s.n)}" maxlength="50"></label><label>المكوك<select data-sg="${s.id}" aria-label="مكوك ${esc(s.n)}">${G().map(g=>`<option value="${g.id}" ${g.id===s.g?'selected':''}>${esc(g.n)}</option>`).join('')}</select></label><label>المسار<select data-str="${s.id}" aria-label="مسار ${esc(s.n)}"><option value="">— بدون —</option>${TRACKS().map(t=>`<option value="${t.k}" ${s.tr===t.k?'selected':''}>${t.e} ${esc(t.n)}</option>`).join('')}</select></label></div>
-    <div class="studentDevice" data-student-device="${esc(s.id)}"><span>حالة الجهاز غير محمّلة</span></div>
     <div class="studentActions">
       <button data-viewas="${esc(s.id)}" aria-label="معاينة رحلة ${esc(s.n)}">رحلته</button>
       <button class="primary" data-ssave="${esc(s.id)}" aria-label="حفظ بيانات ${esc(s.n)}">حفظ</button>
       <button class="danger" data-sarch="${esc(s.id)}" aria-label="أرشفة ${esc(s.n)}">أرشفة</button>
     </div>
-  </article>`).join('')||'<p class="mu">لا يوجد طلاب في هذا المكوك.</p>'}
+  </details>`).join('')}${members(stG).length?'':'<p class="mu">لا يوجد طلاب في هذا المكوك.</p>'}
   </div>
+  <div style="margin-top:14px">${seatsPanel(stG)}</div>
   <div class="card" style="margin-top:14px"><b>إضافة طلاب إلى ${esc((gOf(stG)||{}).n||'')}</b><p class="note">اكتب كل اسم في سطر. لاستيراد ملف Excel كامل لاحقًا بيكون فيه فحص للأسماء قبل الحفظ.</p>
   <textarea id="stAdd" aria-label="أسماء الطلاب الجدد، اسم في كل سطر" placeholder="محمد عبدالله الناصر&#10;فيصل سعود الزامل"></textarea><button class="primary" id="stGo" style="margin-top:8px">إضافة الأسماء</button></div>
   ${arch.length?`<details style="margin-top:14px"><summary class="mu">المؤرشفون (${AR(arch.length)})</summary><div class="row" style="margin-top:8px">${arch.map(s=>`<span class="chip">${esc(s.n)} <button class="sm ghost" data-sun="${s.id}">استرجاع</button></span>`).join('')}</div></details>`:''}`
   :'<div class="empty"><b>🪐</b>أضف المجموعات أولًا من «المجموعات والرموز»</div>'}
 window.after_students=()=>{
+  // البحث في كل المكوكات، ودون بحث يظهر المكوك المختار فقط.
+  const find=$('#stFind'),cards=$$('.studentCard[data-card]'),show=()=>{stQ=find.value;const q=norm(stQ);let n=0
+    for(const c of cards){c.hidden=q?!c.dataset.q.includes(q):c.dataset.g!==stG;n+=!c.hidden}
+    $('.studentDirectory').classList.toggle('finding',!!q);$('#stNone').hidden=!q||n>0}
+  if(find){find.oninput=show;show()}
   bindSeats()
   const go2=$('#stGo');if(!go2)return;
   const save=L=>Store.put('students',{list:L});
