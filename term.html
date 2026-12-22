@@ -1516,7 +1516,7 @@ body.big .routeGuide{display:none}
 .honorStage .honorTools{margin:0}
 .honorPodium{list-style:none;margin:0;padding:0}
 .honorPodium.peaks{--base:116px;--step:42px;position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;margin-inline:-10px;padding-top:26px}
-.peaks.n1{grid-template-columns:minmax(0,1fr)}.peaks.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.peaks.trio{grid-template-columns:minmax(0,1fr) minmax(0,1.24fr) minmax(0,1fr)}.peaks.n1{grid-template-columns:minmax(0,1fr)}.peaks.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .peaks .honorRow{--h:calc(var(--base) + var(--step)*2);position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:300px;justify-content:end;padding:0 4px var(--h);border:0;text-align:center;overflow-wrap:anywhere;background:none;box-shadow:none}
 .peaks .r2{--h:calc(var(--base) + var(--step))}.peaks .r3{--h:var(--base)}
 .trio .r1{grid-column:2;grid-row:1}.trio .r2{grid-column:1;grid-row:1}.trio .r3{grid-column:3;grid-row:1}
@@ -1529,7 +1529,8 @@ body.big .routeGuide{display:none}
 .peaks .honorRow>div:not(.craft){order:1;width:100%}
 .peaks .honorRow .honorScore{order:2;text-align:center}
 .peaks .honorRow b{font:700 20px/1.35 thmanyahserifdisplay,thmanyahsans,Marks,sans-serif;color:var(--ink)}
-.peaks .r1>div>b{font-size:27px}
+.peaks .r1>div>b{font-size:clamp(23px,7vw,27px)}.peaks.n3:not(.trio) .r1>div>b{font-size:20px}
+@media(max-width:359px){.peaks .honorRow b,.peaks.n3:not(.trio) .r1>div>b{font-size:16px}.peaks .honorRow{padding-inline:1px}}
 .peaks .honorRow b small{font:700 14px thmanyahsans,sans-serif}
 .peaks .honorRow b small{color:var(--fl-accent)}
 .peaks .heat{display:block;margin-top:2px}
@@ -1553,7 +1554,7 @@ body.big .routeGuide{display:none}
  .stageHead{grid-template-columns:minmax(0,1fr) auto;align-items:start}
  .honorPodium.peaks{--base:158px;--step:60px;margin-inline:auto;max-width:940px}
  .stageHead+.peaks{margin-top:-70px}
- .peaks .honorRow b{font-size:28px}.peaks .r1>div>b{font-size:42px}
+ .peaks .honorRow b{font-size:28px}.peaks .r1>div>b{font-size:42px}.peaks.n3:not(.trio) .r1>div>b{font-size:30px}
  .peaks .honorScore b{font-size:34px}.peaks .r1 .honorScore b{font-size:58px}
  .craft .planet{width:84px}.r1 .craft .planet{width:122px}
  .peaks .place{font-size:78px;bottom:66px}.stageFront{height:86px}.northStar{width:52px}.peaks .r1 .place{font-size:140px;bottom:86px}
