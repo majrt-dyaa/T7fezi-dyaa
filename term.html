@@ -258,20 +258,29 @@ svg.planet{overflow:visible;display:block}
 .archivePage{max-width:900px;margin-inline:auto}
 .archivePage .skyTitle{position:static;background:none}
 .archivePage :is(h2,h3,h4){font-family:thmanyahserifdisplay,thmanyahsans,Marks,sans-serif;font-weight:700}
-.archivePage .skyTitle h2{font-size:clamp(26px,4vw,34px);line-height:1.5}
-.archivePage h3{font-size:23px;margin-block:18px 10px}
+.archivePage h3{font-size:27px;margin-block:26px 10px}
 .archiveJump{display:flex;gap:8px;flex-wrap:wrap;margin-block:12px}
-.archiveJump button{min-height:44px}
-.archiveTimeline{list-style:none;margin:0;padding-inline-start:16px;border-inline-start:1px solid var(--line)}
-.archiveEntry{position:relative;margin-block-end:12px;padding:clamp(14px,3vw,22px);background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere;scroll-margin-block-start:100px}
-.archiveEntry:before{content:"";position:absolute;inset-inline-start:-21px;top:24px;width:8px;height:8px;border-radius:50%;background:var(--teal)}
-.archiveEntry h4{font-size:19px;margin:0}
-.archiveFacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:12px;margin-block:12px 0}
-.archiveFacts dt{font-size:14px;color:var(--mute)}
-.archiveFacts dd{margin:4px 0 0;font-weight:700}
+.archiveJump{align-items:center}.archiveJump span{color:var(--fl-copy)}.archiveJump button{min-height:44px;min-width:44px;padding:0;font-weight:700}
+.archiveFacts .starNames{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:4px;font:400 16px/1.7 thmanyahsans,sans-serif!important;color:var(--fl-label)}
+.archiveTimeline{list-style:none;margin:0;padding-inline-start:30px;border-inline-start:1px dashed var(--line2);margin-inline-start:10px}
+.archiveEntry{position:relative;padding:14px 0 24px;overflow-wrap:anywhere;scroll-margin-block-start:100px}
+.archiveEntry:before{content:"";position:absolute;inset-inline-start:-41px;top:20px;width:21px;height:21px;background:var(--gold);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
+.archiveTimeline li+li .archiveEntry{border-top:1px solid var(--line)}
+.archivePage .archiveEntry h4{font-size:18px;margin:0;color:var(--fl-copy)}
+.archiveFacts{display:flex;flex-wrap:wrap;gap:8px 24px;margin-block:4px 0}
+.archiveFacts dt{font-size:14px;color:var(--fl-copy)}
+.archiveFacts dd{margin:2px 0 0;font-weight:700}
+.archiveFacts .weekStar{flex-basis:100%}.weekStar dd{font:700 30px/1.45 thmanyahserifdisplay,Marks,sans-serif}.weekStar bdi{color:var(--gold);font-size:.8em;margin-inline-start:8px}
+.archiveTimeline li:first-child .weekStar dd{font-size:clamp(34px,5vw,50px)}
+@media(min-width:760px){.archiveFacts{display:grid;gap:18px;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));align-items:end}}
 .archiveHall{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
 .archiveHall .card{overflow-wrap:anywhere}
 .archiveHall h4{font-size:20px;margin-block:5px 10px}
+@media(min-width:760px){.hallStage{grid-column:1/-1}}
+.honorPage .hallStage{padding:26px 22px 92px;text-align:center}.hallStage .stageSky{height:96px}
+.hallStar{display:block;width:52px;margin:0 auto 6px}.archivePage .hallStage h4{font-size:19px;margin:0;color:var(--fl-copy)}.hallStage h4 small{font:inherit}
+.hallChamp{margin:6px 0}.hallChamp span{display:block;font-size:15px;color:var(--fl-copy)}.hallStage .hallChamp b{display:block;font:700 clamp(36px,6vw,60px)/1.4 thmanyahserifdisplay,sans-serif;color:var(--gold)}
+.archiveHall .hallStage ol{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 44px;margin:12px 0 0;padding:0 20px 0 0;font:700 21px/1.6 thmanyahserifdisplay,Marks,sans-serif}
 .archiveHall ol{padding-inline-start:24px;list-style:arabic-indic}
 .shuttleDetail{margin-block:10px 18px;border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden}
 .shuttleIntro{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:clamp(14px,4vw,28px);border-block-end:1px solid var(--line)}
@@ -1000,6 +1009,10 @@ table td,table th{border-color:var(--line)!important}
 .mestrip .mss{display:flex;gap:4px}.mestrip .mss div{text-align:center;min-width:52px}.mestrip .mss b{display:block;font:700 18px thmanyahsans,Marks,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}.mestrip .mss small{font-size:12px;color:var(--mute)}
 .mestrip .msgo{font-size:22px;color:var(--mute)}
 .mrace{display:none}
+.mrace a{display:grid;grid-template-columns:22px 24px minmax(0,1fr) 34% auto;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border-radius:10px;color:var(--ink);text-decoration:none;background:var(--sunk)}
+.mrace a.mine{outline:1px solid var(--c)}.mrace .n{color:var(--mute);font-variant-numeric:tabular-nums}.mrace .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.mrace .b{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}.mrace .b i{display:block;height:100%;background:var(--c);border-radius:3px}
+.mrace .v{font:700 13px thmanyahsans,Marks,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;min-width:44px;text-align:end}
 #more{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}#more button{min-height:56px;display:flex;align-items:center;gap:10px;justify-content:flex-start}#more button b{display:inline-flex;width:22px;height:22px}#more button b svg{width:22px;height:22px}
 .gfxq{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.gfxq b{display:block}.gfxq small{color:var(--mute);font-size:12px}
 .seg{display:flex;gap:6px;margin-top:8px}.seg button{flex:1;min-height:44px}.seg button[aria-checked=true]{background:var(--teal);color:#0B1129;border-color:var(--teal)}
@@ -1016,10 +1029,6 @@ table td,table th{border-color:var(--line)!important}
   .mc .tele{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.mc .tele::-webkit-scrollbar{display:none}
   .mc .tele div{flex:0 0 42%;scroll-snap-align:start;padding:10px 14px!important}.mc .tele b{font-size:22px!important}.mc .tele em{font-size:12px}
   .mrace{display:flex;flex-direction:column;gap:2px;margin-top:10px}
-  .mrace a{display:grid;grid-template-columns:22px 24px minmax(0,1fr) 34% auto;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border-radius:10px;color:var(--ink);text-decoration:none;background:var(--sunk)}
-  .mrace a.mine{outline:1px solid var(--c)}.mrace .n{color:var(--mute);font-variant-numeric:tabular-nums}.mrace .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
-  .mrace .b{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}.mrace .b i{display:block;height:100%;background:var(--c);border-radius:3px}
-  .mrace .v{font:700 13px thmanyahsans,Marks,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;min-width:44px;text-align:end}
   .mc .col:last-child .pn:first-child{display:none} /* الرادار: القائمة تغني عنه في الجوال */
   button,.btn,select,input:not([type=checkbox]):not([type=radio]){min-height:44px}
   button.sm{min-height:40px}
@@ -1241,12 +1250,15 @@ body.big .studentFlight{display:none}.mc .col.mid{scroll-margin-top:92px}
 @media(min-width:761px){.studentFlight{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto 1fr}.flMap{grid-area:1/2/3/3;align-self:start}.flBio{padding-top:4.68%;padding-bottom:18px}.flBio .flRow:first-child{align-items:flex-start}.flTeam{border-top:1px solid var(--line);margin-inline:5%;padding:16px 0}.flTeam .nstep small,.flTeam p{font-size:16px}.flBio{padding-inline:5%}.flTeam{align-self:start}.flMap>.flRow{border:none}.studentFlight h2{font-size:26px}.flBio h2{font-size:26px}.flRow,.flRow button,.flRow a,.studentFlight summary,.flOld,.flGoal,.flWait,.flWait small,.flCap{font-size:16px}.flGoal b,.flOld b{font-size:19px}.flTeam .flRow span b{font-size:19px}.flBar{margin-block:10px}}
 @media(min-width:861px) and (max-width:1199px){#topnav button{padding-inline:6px}#topnav button i{display:none}header .ttl{min-width:0}}
 body[data-sec=galaxy] #sync:not(.bad){position:static;display:table;margin:10px auto}
-@media(min-width:1200px){.flMap .flGoal,.flMap .flOld{font-size:18px}.flGoal b,.flOld b{font-size:22px}.flGoal{top:9%}.flOld{top:31%}.flBio strong{font-size:42px}.flRow{min-height:44px}.flWait{top:23%}.flWait h2,.flCap h2,.flBio h2{font-size:32px}}
+@media(min-width:1200px){.flMap .flGoal,.flMap .flOld{font-size:18px}.flGoal b,.flOld b{font-size:22px}.flGoal{top:9%}.flOld{top:31%}.flBio strong{font-size:42px}.flRow{min-height:44px}.flWait{top:23%}.flWait h2,.flCap h2{font-size:34px}.flBio h2{font-size:40px}.flBio .flRow:first-child strong{font-size:60px;line-height:1.1;display:block;text-align:end}.flBio .flRow:first-child>span{text-align:end}.flTeam .flRow span b{font-size:23px}.flTeam{padding-top:22px}}
 @media(max-width:860px){#botnav button{font-size:14px;line-height:1.45;white-space:nowrap}#botnav{gap:0}#botnav button[data-go="board"]{flex-grow:1.35}}
 /* ملخّص السباق للطالب. تحتفظ شاشة الحلقة بمؤشرات التشغيل. */
-body:not(.big) .mc.stu>.con{order:8}
+body:not(.big) .mc.stu>.weekBrief{order:0}body:not(.big) .mc.stu>.tick{order:1}body:not(.big) .mc.stu>.lock{order:2}body:not(.big) .mc.stu>.con{order:3}
+body:not(.big) .mc.stu>:is(.raceFold,.raceExtra){order:4}body:not(.big) .mc.stu>.sbar{order:2}
+body:not(.big) .mc.stu>.tick{background:none!important;border-width:1px 0!important;border-radius:0;margin:0}
+body:not(.big) .mc.stu>.sbar{background:none!important;border:0!important;padding:0;position:relative;z-index:1;height:44px;margin:20px 0 -66px;justify-content:flex-end;align-self:flex-end}body:not(.big) .mc.stu>.sbar .sv{display:none}
+@media(max-width:760px){body:not(.big) .mc.stu>.sbar{display:none}}
 body:not(.big) .mc.stu>.sbar :is(.live,.hm,.ttl,.mclogo){display:none}
-body:not(.big) .mc.stu>.sbar{justify-content:space-between;margin:0;gap:10px}
 body:not(.big) .mc.stu .sv{align-items:start;border:none;padding:0;gap:4px}
 body:not(.big) .mc.stu .sv small,body:not(.big) .mc.stu .bigb{font-size:14px;color:var(--fl-copy)}
 body:not(.big) .mc.stu .bigb{min-height:44px}
@@ -1319,14 +1331,31 @@ body:not(.big) .mc.stu .tdots{display:none}
 .stopNote button{margin-inline-start:auto;font-size:14px;min-height:44px}
 .raceFold{display:none}
 .raceExtra{display:contents}
+body:not(.big) .raceFold{width:100%;display:flex;align-items:center;justify-content:space-between;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--ink);background:none;box-shadow:none;padding:14px 4px;font:700 21px/1.5 thmanyahserifdisplay,sans-serif;text-align:start;min-height:60px}
+body:not(.big) .raceFold:after{content:"";width:9px;height:9px;border:solid var(--teal);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline:5px}
+body:not(.big) .raceFold[aria-expanded=true]:after{transform:rotate(225deg)}
+body:not(.big) .raceFold[aria-expanded=false]+.raceExtra{display:none}
+body:not(.big) .mc.stu .raceExtra{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start;margin-bottom:18px}
+body:not(.big) .mc.stu .raceFold[aria-expanded=false]+.raceExtra{display:none}
+body:not(.big) #view>.raceExtra{display:block}body:not(.big) #view>.raceFold[aria-expanded=false]+.raceExtra{display:none}
+body:not(.big) .mc.stu .con{display:flex;flex-direction:column;align-items:stretch;gap:0;margin-top:22px}
+body:not(.big) .mc.stu .con .mid{order:-1}
+body:not(.big) .mc.stu .mrace{display:flex;flex-direction:column;gap:4px;margin:0}
+body:not(.big) .mc.stu .pn.scr{background:none!important;border:0!important;padding:0 0 18px}
+body:not(.big) .mc.stu .pn.scr>.ph{font:700 27px/1.5 thmanyahserifdisplay,sans-serif;color:var(--ink)}
+/* هذا الأسبوع: ثلاثة أسطر كبيرة بلا صناديق */
+.weekBrief{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 22px}
+.weekBrief>div{padding:4px 28px;min-width:0;border-inline-start:1px solid var(--line2)}.weekBrief>div:first-child{border:0;padding-inline-start:4px}
+.weekBrief small{display:block;font-size:15px;color:var(--fl-copy)}
+.weekBrief b{display:block;font:700 clamp(25px,2.7vw,36px)/1.5 thmanyahserifdisplay,Marks,sans-serif;color:var(--ink);overflow-wrap:break-word}
+.weekBrief>div:first-child b{color:var(--gold)}
+.weekBrief :is(a,div>span){font-size:15px;color:var(--fl-copy)}.mc .weekBrief a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--fl-accent);text-decoration:none}
+.weekBrief div>span{display:block;padding-top:9px;line-height:1.6}
+body.big .weekBrief{display:none}
 @media(max-width:760px){
- body:not(.big) .raceFold{width:100%;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;color:var(--ink);background:var(--surface);padding:12px 16px;font:700 17px/1.5 thmanyahsans,Marks,sans-serif;text-align:start;min-height:54px}
- body:not(.big) .raceFold:after{content:"";width:9px;height:9px;border:solid var(--teal);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline:5px}
- body:not(.big) .raceFold[aria-expanded=true]:after{transform:rotate(225deg)}
- body:not(.big) .raceFold[aria-expanded=false]+.raceExtra{display:none}
- body:not(.big) #view>.raceFold{margin-top:12px}
- body:not(.big) #view>.raceFold[aria-expanded=true]{margin-bottom:12px}
- body:not(.big) .mc.stu .con{grid-template-columns:minmax(0,1fr)}
+ .weekBrief{grid-template-columns:minmax(0,1fr);margin:4px 0 14px}
+ .weekBrief>div,.weekBrief>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:10px 4px;border:0;border-top:1px solid var(--line)}.weekBrief>div:first-child{border-top:0}
+ .weekBrief small,.weekBrief b{grid-column:1}.weekBrief b{font-size:25px}.weekBrief :is(a,div>span){grid-area:1/2/3/3;max-width:150px;padding:0;text-align:end}
  body:not(.big) .mc.stu .tick.paused .tw2{max-height:156px}
  .starStop{gap:5px;flex-wrap:wrap}
 }
@@ -1380,20 +1409,32 @@ body.big .routeGuide{display:none}
 /* أرقام ثمانية متفاوتة العرض: نثبّت خانة الساعة حتى لا تهتز كل ثانية. */
 [data-clock]{display:inline-block;min-width:4.6em}
 .journey h3{font:700 23px/1.4 thmanyahserifdisplay,thmanyahsans,Marks;margin:8px 0}
-.jBio{grid-area:bio}.jNow{grid-area:now}.jHero,.jLog{background:var(--surface);border-radius:18px;padding:16px}
-.jHero{overflow:hidden}
-.jIntro{position:relative;isolation:isolate;margin:-16px -16px 8px;padding:14px 16px 72px;min-height:206px}
-.jBio>details>summary span{color:var(--fl-accent);margin-inline-start:8px}
+.jBio{grid-area:bio}.jNow{grid-area:now}.jLog{background:var(--surface);border-radius:18px;padding:16px}
+.journey .jHero{padding:20px 18px 92px}
 .jHero .flame{font-size:14px}
-.jSky{position:absolute;inset:0;background:linear-gradient(135deg,var(--surface2),var(--night));z-index:-1}
-.jSky svg{position:absolute;left:0;width:100%;height:100%}
-.jSky .jCompass{width:40%;height:112px;top:4px}
-.jSky .jDunes{bottom:0;height:54px}.jHero .jFire{left:5%}.jBars button{font-variant-numeric:tabular-nums}
-.jHero h3{font-size:28px;margin:0}
-.jIntro h3,.jIntro .jPoints,.jName{padding-inline-end:42%;display:block}
-.jFire{position:absolute;left:6%;top:110px;border-radius:20px;background:var(--night);color:var(--sand);padding:2px 9px;font-size:14px}
-.jPoints{min-height:52px;line-height:1.2;margin-top:4px}
-.jPoints strong{color:var(--gold);font-size:42px}
+.jHero .stageSky{height:150px;mask-image:linear-gradient(to right,#000 38%,transparent 46%)}
+.journey .jHero h2{font:700 17px/1.5 thmanyahsans,sans-serif;color:var(--fl-copy);margin:0}
+.journey .jHero h3{font-size:clamp(34px,5.4vw,64px);line-height:1.35;margin:0;max-width:calc(100% - 104px)}
+.jHero .jCompass{position:absolute;top:14px;left:10px;width:clamp(84px,27vw,112px);height:clamp(84px,27vw,112px)}
+.jName{max-width:calc(100% - 104px);display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;color:var(--fl-copy)}.jFire{color:var(--sand);font-size:14px}
+.jPoints{margin-top:10px;line-height:1.2}
+.jPoints strong{color:var(--gold);font-size:clamp(50px,6vw,76px);line-height:1.1}
+.rankPath{margin-top:16px}.rankPath p{margin:14px 0 0}
+.rankPath ol{position:relative;list-style:none;margin:0 9px;padding:0;height:78px}
+.rankPath ol:before,.rankPath ol:after{content:"";position:absolute;top:10px;inset-inline-start:0;height:2px;width:100%;background:var(--line2)}
+.rankPath ol:after{width:calc(var(--at)*100%);height:4px;margin-top:-1px;border-radius:4px;background:var(--gold)}
+.rankPath li{position:absolute;top:0;inset-inline-start:calc(var(--p)*100%);width:0}
+.rankPath li:before{content:"";position:absolute;z-index:1;top:0;inset-inline-start:-11px;width:22px;height:22px;background:var(--faint);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.rankPath .done:before,.rankPath .here:before{background:var(--gold)}.rankPath .here:before{top:-7px;inset-inline-start:-18px;width:36px;height:36px}
+.rankPath li>*{display:none;position:absolute;inset-inline-start:0;transform:translateX(50%);white-space:nowrap}
+.rankPath b{top:30px;font-size:16px;color:var(--fl-copy)}.rankPath li small{top:54px}
+.rankPath .here b{color:var(--gold)}.rankPath .next b{color:var(--ink)}
+.rankPath .here>*{display:block}
+.rankPath li:first-child>*{transform:none;inset-inline-start:-9px}.rankPath li:last-child>*{transform:none;inset-inline:auto -9px}
+@media(min-width:760px){.rankPath li>*{display:block}.journey .jHero{padding:30px 40px 128px}.jHero .stageSky{height:190px;mask-image:linear-gradient(to right,#000 46%,transparent 54%)}.jHero .jCompass{width:190px;height:190px;top:22px;left:34px}.journey .jHero h3{max-width:calc(100% - 210px)}.rankPath{margin-top:24px}}
+.jMission{padding:4px 0 14px}.jMission strong{display:block;font:700 clamp(25px,2.6vw,33px)/1.55 thmanyahserifdisplay,sans-serif}.jMission b{color:var(--gold)}.journey .jMission a{display:inline-flex;align-items:center;font-weight:700;text-decoration:none}
+.jMsg p{margin:4px 0 0;font:700 21px/1.6 thmanyahserifdisplay,sans-serif}
+.journey a.jRow{text-decoration:none}.journey a.jRow small{color:var(--fl-copy)}
 .jRow,.jFoot{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;min-height:44px}
 .jRow,.journey details{border-top:1px solid var(--line)}
 .jRow b,.journey a,.jMsg b,.jNow p b{color:var(--fl-accent)}
@@ -1450,8 +1491,9 @@ body.big .routeGuide{display:none}
 .mss .jRank{max-width:110px;white-space:normal;overflow-wrap:anywhere}
 .mss .jRank b{font-size:14px}
 @media(min-width:1024px){
-.journey{grid-template-columns:minmax(0,42fr) minmax(0,58fr);grid-template-areas:"bio side" "now side" "foot side";gap:14px 24px;max-width:1200px;margin:auto;grid-template-rows:auto auto 1fr;align-items:start}
-.journey.waiting{grid-template-areas:"bio now" "foot now"}
+.journey{grid-template-columns:minmax(0,42fr) minmax(0,58fr);grid-template-areas:"bio bio" "now side" "log side" "foot side";gap:18px 32px;max-width:1120px;margin:auto;grid-template-rows:auto auto auto 1fr;align-items:start}
+.journey.waiting{grid-template-areas:"bio bio" "now foot"}
+.journey .jSide{display:contents}.jSide .jMap{grid-area:side}.jSide .jLog{grid-area:log}
 .jLog:not([open]){padding:16px}
 }
 @media(prefers-reduced-motion:reduce){.journey *,.journey *::before,.journey *::after{animation:none!important;transition:none!important}}
@@ -1469,24 +1511,10 @@ body.big .routeGuide{display:none}
 .skyTitle p{color:var(--fl-copy);font-size:15px}
 .skyTitle svg{width:clamp(74px,20vw,123px);flex:none;color:var(--sand)}
 .diyaPage .pageHint{margin:12px 0 20px;font-size:15px;color:var(--fl-copy)}
-.fleetGrid,.wallBooks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px;align-items:start}
-.fleetCard,.honorList,.pageWait{border-radius:18px;background:var(--surface);border:1px solid var(--line)}
-.fleetCard{border-inline-start:4px solid var(--ship);padding-inline:16px}
-.fleetCard.own{background:linear-gradient(122deg,var(--surface2),var(--surface))}
-.fleetCard>a{display:block;padding:14px 0}
-.fleetLine{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
-.fleetLine .planet{height:auto}
-.fleetLine strong,.fleetKm,.fleetFoot a,.pageTabs button[aria-current=true]{color:var(--fl-accent)}
-.fleetLine strong,.fleetPos,.fleetFoot a{font-size:14px}
-.fleetPos{color:var(--sand);margin-block-start:4px}
-.fleetKm{text-align:end;max-width:100px}
-.fleetKm b{font:700 25px/1.2 thmanyahsans,Marks;display:block}
-.own .fleetKm b{font-size:32px}
+.wallBooks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px;align-items:start}
+.honorList,.pageWait{border-radius:18px;background:var(--surface);border:1px solid var(--line)}
 .fleetRail{height:5px;background:var(--line);margin:10px 0 6px;border-radius:8px}
 .fleetRail i{display:block;height:100%;background:var(--ship);border-radius:inherit}
-.fleetFoot{position:relative;border-top:1px solid var(--line)}
-.fleetFoot summary{cursor:pointer;padding:10px 0;padding-inline-end:120px;font-size:15px}
-.fleetFoot a{position:absolute;left:0;top:0;display:flex;align-items:center;min-height:44px}
 .crewLine,.wallBook div,.honorTools{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .crewLine{padding:9px 0;border-top:1px solid var(--line)}
 .crewLine b{flex:none;font-size:14px}
@@ -1500,35 +1528,118 @@ body.big .routeGuide{display:none}
 .honorList{list-style:none;padding:0;margin:0;overflow:hidden}
 .honorRow{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,180px) 90px;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line)}
 .honorRow:last-child{border:0}
-.honorPodium{margin-bottom:14px}
 @media(min-width:651px){
- .individual .honorRow,.honorPodium .honorRow{grid-template-columns:40px minmax(0,1fr) 90px}
+ .individual .honorRow,.honorPodium .honorRow{grid-template-columns:52px minmax(0,1fr) 110px}
 }
-.honorList.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end;background:none;border:none;border-radius:0;padding-top:12px}
-.trio .honorRow{display:flex;flex-direction:column;text-align:center;gap:6px;padding:10px 4px;border-radius:16px 16px 4px 4px;border:1px solid var(--line);height:100%;overflow-wrap:anywhere}
-.trio .place{width:36px}
-.trio .gold{grid-column:2;grid-row:1;transform:translateY(-12px);border-color:var(--gold)}
-.trio .silver{grid-column:1;grid-row:1}
-.trio .honorScore{margin-top:auto;text-align:center}
-.trio .honorRow small{font-size:14px}
-.trio .honorRow>div{max-width:100%}
-.trio .honorRow>div:first-of-type>small{line-height:1.5;margin-top:4px}
 .honorRow small:not(b small){display:block}
 .honorRow .place{text-align:center;font:700 20px thmanyahsans,Marks;color:var(--fl-copy)}
-.honorRow.leader .place{position:relative;color:var(--gold);aspect-ratio:44/48;display:grid;place-items:center;font-size:17px}
-.honorRow.leader.silver .place{color:var(--fl-copy)}
-.honorRow.leader.bronze .place{color:var(--coral)}
-.honorRow.leader .place svg{position:absolute;inset:0;width:100%;fill:var(--night);stroke:currentColor;stroke-width:1.5}
-.honorRow.leader .place span{z-index:1;padding-top:22%}
-.honorRow.leader{background:linear-gradient(270deg,var(--surface2),var(--surface))}
-@media(min-width:800px){
- .fleetCard.own .fleetMain{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding:22px 14px}
- .fleetCard.own .fleetLine h3{font-size:26px}
- .fleetCard.own .fleetPos{font-size:18px}
- .fleetCard.own .fleetRail{height:8px}
- .fleetCard.own .fleetProgress small{font-size:16px}
- .fleet:not([data-published]) .own .fleetMain{display:block}
- .fleetCard.own .fleetMain:has(.fleetProgress:empty){display:block}
+/* السبورة: ورقة مسطّرة يكتب فيها الطالب بالخط نفسه الذي تُعرض به الفائدة. */
+.lesson .skyTitle{margin-top:6px}.lesson .skyTitle p{margin:0;font-size:17px}.honorPage.lesson .skyTitle h2{font-size:clamp(32px,5vw,56px);line-height:1.45;overflow-wrap:break-word}
+.lesson .openBook{display:block}.lesson .openBook label{display:block;font-size:16px;font-weight:700;color:var(--night)}
+.lesson #benT{--rule:54px;display:block;width:100%;min-height:calc(var(--rule)*3);margin:6px 0 0;padding:0;border:0!important;border-radius:0;box-shadow:none!important;resize:none;overflow:hidden;color:var(--night)!important;caret-color:var(--night);font:700 clamp(24px,3vw,32px)/var(--rule) thmanyahserifdisplay,Marks,sans-serif;background:repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px),color-mix(in srgb,var(--night) 24%,transparent) calc(var(--rule) - 1px) var(--rule))!important}
+.lesson #benT::placeholder{color:color-mix(in srgb,var(--night) 68%,transparent);opacity:1}.lesson #benT:focus-visible{outline:0!important}.lesson .openBook:has(#benT:focus-visible){outline:3px solid var(--fl-accent);outline-offset:4px}
+.lessonSign{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:18px}.lessonSign .primary{margin-inline-start:auto}.diyaPage .lessonSign small{color:inherit;font-size:15px}
+.lesson .openBook button{background:var(--night)!important;color:var(--fl-label)!important;border-color:var(--night)!important;font-weight:700;padding-inline:22px}.lessonNote p{font-size:19px}.lessonNote button{margin-top:14px}
+.lessonStaff{display:grid;gap:10px}.lessonFirst{margin:26px 0;font:700 clamp(23px,3vw,32px)/1.6 thmanyahserifdisplay,sans-serif;color:var(--fl-copy)}
+.wallQuote footer em{font-style:normal;font-weight:700;color:var(--gold)}.openBook .wallQuote footer em{color:inherit}
+/* المكوكات: سماء سباق واحدة. --p موقع المكوك بين المحطتين من صفر إلى واحد. */
+.honorStage.fleetStage{--ship-w:46px;padding-bottom:84px}
+.fleetStage .stageSky{height:112px;mask-image:linear-gradient(to right,#000 40%,transparent 46%)}
+.honorStage+.stag{margin-top:16px}
+.skyLanes{position:relative;margin-top:22px;padding-top:62px}
+.skyMarks{position:absolute;inset:0;margin-inline:calc(var(--ship-w)/2)}
+.skyMarks span{position:absolute;top:0;bottom:-10px;inset-inline-start:calc(var(--p)*100%);width:0;border-inline-start:1px dashed var(--line2);text-align:center}
+.skyMarks span:before{content:"";position:absolute;top:44px;inset-inline-start:-5px;width:9px;height:9px;rotate:45deg;background:var(--gold);border-radius:2px}
+.skyMarks b,.skyMarks small{position:absolute;inset-inline-start:0;transform:translateX(50%);white-space:nowrap;color:var(--fl-label)}
+.skyMarks b{top:0;font:700 15px/1.4 thmanyahsans,sans-serif}.skyMarks small{top:20px;color:var(--mute);font:400 14px/1.4 thmanyahsans,sans-serif}
+.skyMarks .first b,.skyMarks .first small{transform:none;inset-inline-start:calc(var(--ship-w)/-2)}.skyMarks .last b,.skyMarks .last small{transform:none;inset-inline:auto calc(var(--ship-w)/-2)}
+.skyLane{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 12px;padding:8px 0 2px;color:var(--ink);text-decoration:none;border-radius:14px}
+.laneName b{display:block;font:700 19px/1.4 thmanyahserifdisplay,sans-serif}.laneName small,.laneKm small{font:400 14px/1.5 thmanyahsans,Marks,sans-serif;color:var(--fl-copy)}
+.skyLane em,.parkedFleet em{font-style:normal;font-weight:700;color:var(--fl-accent)}
+.laneKm b{font:700 22px/1.3 thmanyahsans,Marks,sans-serif;color:var(--gold)}
+.laneName{grid-area:1/1}.laneKm{grid-area:1/2;padding-bottom:2px}.laneSky{grid-column:1/-1;position:relative;height:48px}
+.laneSky i{position:absolute;top:50%;inset-inline-start:0;width:calc(var(--p)*(100% - var(--ship-w)) + 6px);height:4px;margin-top:-2px;border-radius:4px;transform-origin:right;background:linear-gradient(to left,transparent,var(--ship))}
+.laneShip{position:absolute;top:50%;inset-inline-start:calc(var(--p)*(100% - var(--ship-w)));width:var(--ship-w);height:var(--ship-w);margin-top:calc(var(--ship-w)/-2);display:grid;place-items:center}
+.laneShip .planet{width:auto;height:54px;rotate:-90deg;overflow:visible}
+.skyLane.own{background:color-mix(in srgb,var(--surface2) 78%,transparent);box-shadow:0 0 0 8px color-mix(in srgb,var(--surface2) 78%,transparent);margin-block:10px}
+.skyLane.own .laneShip{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--ink) 35%,transparent))}
+.parkedFleet{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:18px 8px;margin-top:20px;text-align:center}
+.parkedFleet a{display:grid;justify-items:center;gap:6px;min-width:0;color:var(--ink)}.parkedFleet b{font:700 17px/1.4 thmanyahserifdisplay,sans-serif}.parkedFleet .planet{height:auto}
+.fleet .honorMain>h3{margin:4px 0 10px}
+.ownCrew,.crews{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+.ownCrew h3{font-size:26px}.ownCrew .fleetRail{height:8px;margin-top:14px}
+.crews{padding-block:0}.crewRow+.crewRow{border-top:1px solid var(--line)}
+.crewRow summary{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;cursor:pointer;list-style:none}
+.crewRow summary::-webkit-details-marker{display:none}
+.crewRow summary .planet{height:auto}.crewRow summary b{display:block;font:700 20px/1.4 thmanyahserifdisplay,sans-serif}
+.crewRow summary>small:after{content:"";display:inline-block;width:7px;height:7px;margin-inline-start:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-3px) rotate(45deg)}
+.crewRow[open] summary>small:after{transform:translateY(1px) rotate(225deg)}
+.crewRow>div{padding:0 0 12px}.crewLink{display:inline-flex;align-items:center;min-height:44px;color:var(--fl-accent)!important;font-weight:700}
+@media(min-width:900px){
+ .fleetStage .stageSky{height:160px;mask-image:linear-gradient(to right,#000 60%,transparent 66%)}
+ .honorStage.fleetStage{--ship-w:66px;padding-bottom:128px}
+ .skyLanes{padding-top:64px;margin-top:0}
+ .skyMarks{margin-inline:calc(250px + var(--ship-w)/2) calc(130px + var(--ship-w)/2)}
+ .skyLane{grid-template-columns:238px minmax(0,1fr) 118px;align-items:center;padding:4px 0}
+ .laneSky{grid-area:1/2;height:66px}.laneKm{grid-area:1/3;text-align:end;padding:0}
+ .laneShip .planet{height:78px}.laneName b{font-size:23px}.laneKm b{font-size:30px}
+ .parkedFleet{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.parkedFleet .planet{width:84px}
+}
+/* لوحة الشرف: المنصة كثبان، والضوء من أعلى اليمين. */
+.honorStage{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:20px 16px 0;background:linear-gradient(var(--night),var(--fl-sky-zenith) 52%,var(--fl-sky-dusk) 82%,var(--fl-dune-distant))}
+.honorStage.flat{padding-bottom:16px;background:linear-gradient(var(--night),var(--fl-sky-zenith))}
+.stageSky{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.stageHead{display:grid;gap:8px}
+.honorPage .skyTitle{margin:0;padding:0;border:0}
+.honorPage .skyTitle h2{font-size:clamp(40px,7vw,68px);line-height:1.25}
+.honorPage .skyTitle p{font-size:16px}
+.honorStage .honorTools{margin:0}
+.honorPodium{list-style:none;margin:0;padding:0}
+.honorPodium.peaks{--base:116px;--step:42px;position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;margin-inline:-10px;padding-top:26px}
+.peaks.trio{grid-template-columns:minmax(0,1fr) minmax(0,1.24fr) minmax(0,1fr)}.peaks.n1{grid-template-columns:minmax(0,1fr)}.peaks.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.peaks .honorRow{--h:calc(var(--base) + var(--step)*2);position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:300px;justify-content:end;padding:0 4px var(--h);border:0;text-align:center;overflow-wrap:anywhere;background:none;box-shadow:none}
+.peaks .r2{--h:calc(var(--base) + var(--step))}.peaks .r3{--h:var(--base)}
+.trio .r1{grid-column:2;grid-row:1}.trio .r2{grid-column:1;grid-row:1}.trio .r3{grid-column:3;grid-row:1}
+.dune{position:absolute;bottom:-1px;left:50%;height:calc(var(--h) + 1px);aspect-ratio:3.2;transform:translateX(-50%);z-index:-1}
+.dune .shade{fill:var(--fl-dune-face)}.dune .lit{fill:var(--fl-dune-base)}.dune .ridge{fill:none;stroke:var(--fl-dune-marker);stroke-width:2}
+.r1 .dune{z-index:-2}.r1 .dune .shade{fill:var(--fl-dune-base)}.r1 .dune .lit{fill:var(--fl-dune-light)}
+.r3 .dune .shade{fill:var(--fl-dune-shade)}.r3 .dune .lit{fill:var(--fl-dune-distant)}
+.craft{order:3;margin-bottom:-12px;line-height:0}
+.craft .planet{width:58px;height:auto}.r1 .craft .planet{width:82px}
+.peaks .honorRow>div:not(.craft){order:1;width:100%}
+.peaks .honorRow .honorScore{order:2;text-align:center}
+.peaks .honorRow b{font:700 20px/1.35 thmanyahserifdisplay,thmanyahsans,Marks,sans-serif;color:var(--ink)}
+.peaks .r1>div>b{font-size:clamp(23px,7vw,27px)}.peaks.n3:not(.trio) .r1>div>b{font-size:20px}
+@media(max-width:359px){.peaks .honorRow b,.peaks.n3:not(.trio) .r1>div>b{font-size:16px}.peaks .honorRow{padding-inline:1px}}
+.peaks .honorRow b small{font:700 14px thmanyahsans,sans-serif}
+.peaks .honorRow b small{color:var(--fl-accent)}
+.peaks .heat{display:block;margin-top:2px}
+.peaks .honorScore b{font:700 24px/1.2 thmanyahsans,Marks,sans-serif;color:var(--gold)}.peaks .r1 .honorScore b{font-size:38px}
+.peaks .place{position:absolute;bottom:42px;left:0;right:0;font:700 52px/1 thmanyahserifdisplay,sans-serif;color:var(--fl-label)}
+.peaks .r1 .place{font-size:92px;bottom:58px}
+.honorPodium.peaks .honorRow{background:none;box-shadow:none}
+.peaks .honorRow small{font:400 14px/1.5 thmanyahsans,Marks,sans-serif;color:var(--fl-copy)}
+.northStar{order:0;width:34px;fill:var(--fl-star-core);filter:drop-shadow(0 0 12px color-mix(in srgb,var(--gold) 35%,transparent))}
+.stageFront{position:absolute;left:0;bottom:-1px;width:100%;height:56px;pointer-events:none}
+.honorStage+.tw{margin-top:16px}
+.peaks .own .craft{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--ink) 35%,transparent))}
+.flat .honorPodium{margin-top:14px;border-radius:16px;background:var(--surface)}
+.honorBody{display:grid;gap:16px;margin-top:16px;align-items:start}
+.honorSide{display:grid;gap:14px}.honorPage .honorSide>*{margin:0}
+.individual .place{font:700 30px/1 thmanyahserifdisplay,sans-serif;color:var(--sand)}
+.individual .honorRow>div>b{font-size:18px}
+.individual .honorScore b{font-size:24px}
+@media(min-width:900px){
+ .honorStage{padding:36px 40px 0}
+ .stageHead{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+ .honorPodium.peaks{--base:158px;--step:60px;margin-inline:auto;max-width:940px}
+ .stageHead+.peaks{margin-top:-70px}
+ .peaks .honorRow b{font-size:28px}.peaks .r1>div>b{font-size:42px}.peaks.n3:not(.trio) .r1>div>b{font-size:30px}
+ .peaks .honorScore b{font-size:34px}.peaks .r1 .honorScore b{font-size:58px}
+ .craft .planet{width:84px}.r1 .craft .planet{width:122px}
+ .peaks .place{font-size:78px;bottom:66px}.stageFront{height:86px}.northStar{width:52px}.peaks .r1 .place{font-size:140px;bottom:86px}
+ .honorBody:not(.solo){grid-template-columns:minmax(0,1fr) 340px}
+ .honorSide{grid-column:2;grid-row:1}.honorMain{grid-column:1;grid-row:1}
 }
 .honorRow.own{background:var(--surface2);box-shadow:inset -4px 0 var(--teal)}
 .honorRow b small{color:var(--fl-accent)}
@@ -1539,8 +1650,24 @@ body.big .routeGuide{display:none}
 .wallBook div{padding-top:10px;border-top:1px solid var(--line);font-size:14px}
 .wallBook strong{color:var(--fl-accent)}
 .diyaPage .trcol,.diyaPage .trm{min-width:0;overflow-wrap:anywhere}
-.studentWall .trm,.studentWall .trm .mu{color:var(--night)}
-.diyaPage .trm .mu{white-space:normal}
+.studentWall .trm,.studentWall .trm .mu{color:var(--night)}.studentWall .trm .mu{white-space:nowrap}
+/* نجوم الخلفية تخفت خلف النص حتى لا تشبه نقاط الحروف. */
+body:is([data-sec=groups],[data-sec=board],[data-sec=wall],[data-sec=log],[data-sec=me],[data-sec=lesson]) #sky{opacity:.16}
+/* الجدارية: كتاب مفتوح، الفائدة في صفحة وتقدّمك في الأخرى. */
+.openBook{display:grid;margin:18px 0 26px;color:var(--night);border-radius:10px;background:linear-gradient(115deg,var(--fl-label),var(--sand));box-shadow:0 24px 44px -26px var(--night)}
+.bookPage{padding:22px 22px 26px;min-width:0}.bookPage+.bookPage{border-top:1px solid color-mix(in srgb,var(--night) 22%,transparent)}
+.diyaPage .bookPage>small{color:var(--night);font-size:15px;font-weight:700}.bookPage>p{margin:12px 0 0;font-size:16px;line-height:1.8}
+.wallQuote{margin:0}.wallQuote p{margin:8px 0 18px;font:700 clamp(27px,3.6vw,42px)/1.65 thmanyahserifdisplay,sans-serif;white-space:pre-wrap;overflow-wrap:break-word;text-wrap:pretty}
+.wallQuote.lg p{font-size:clamp(23px,2.6vw,31px)}.wallQuote.xl p{font-size:clamp(20px,2vw,24px)}
+.wallQuote footer{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;font-size:15px}.wallQuote footer a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:5px}
+.bookPage .bookEmpty{margin:10px 0 0;font:700 clamp(24px,3vw,34px)/1.7 thmanyahserifdisplay,sans-serif}
+.openBook .benefitMeter{margin:0;padding:0;border:0;background:none!important;box-shadow:none!important;color:inherit}
+.openBook .benefitMeter :is(b,strong,small){color:inherit}.openBook .benefitMeter strong{font:700 30px/1.3 thmanyahserifdisplay,sans-serif}
+.openBook .benefitMeter progress{appearance:none;height:12px;border:1.5px solid var(--night);border-radius:9px;overflow:hidden;background:transparent}.openBook progress::-webkit-progress-bar{background:transparent}.openBook progress::-webkit-progress-value{background:var(--night)}.openBook progress::-moz-progress-bar{background:var(--night)}
+.wallBook p{margin:0 0 14px;font-size:16px;line-height:1.8;color:var(--fl-copy);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.wallQuotes{columns:2 320px;column-gap:28px}.wallQuotes .wallQuote{break-inside:avoid;padding:16px 0 10px;border-top:1px solid var(--line2)}.wallQuotes p,.wallQuotes .wallQuote:is(.lg,.xl) p{font-size:23px;margin-bottom:8px}
+@media(min-width:800px){.openBook{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}.bookPage{padding:36px 44px 40px}
+ .bookPage+.bookPage{border-top:0;padding-inline:36px;border-radius:10px 0 0 10px;background:linear-gradient(to left,color-mix(in srgb,var(--night) 26%,transparent),transparent 42px)}}
 @media(max-width:650px){
  .honorRow{grid-template-columns:32px minmax(0,1fr) 64px;gap:2px 8px;padding:12px 10px}
  .honorExtra{grid-column:2/-1;grid-row:2}
@@ -1548,16 +1675,9 @@ body.big .routeGuide{display:none}
  .honorTools{gap:0}
  .honorTools .pageTabs{flex:1}
  .honorTools button{flex:1}
- .fleetLine .planet{width:48px}
- .own .fleetLine .planet{width:66px}
- .fleetLine{gap:7px}
- .fleetLine h3{font-size:18px}
- .fleetCard{padding-inline:12px}
- .own .fleetKm b{font-size:25px}
- .fleetKm{max-width:72px}
  .diyaPage .trk3{grid-template-columns:minmax(0,1fr)}
 }
-@media(hover:hover){.wallBook:hover,.fleetCard:hover{background-color:var(--surface2)}}
+@media(hover:hover){.wallBook:hover{background-color:var(--surface2)}}
 .vabar button{min-height:44px;margin-inline-start:auto}
 .crewLine{overflow-wrap:anywhere}
 .crewLine.myCrew,.myStanding strong,.gainPanel span,.benefitMeter strong{color:var(--fl-accent)}
@@ -1590,22 +1710,26 @@ body.joining #sync{position:static;width:fit-content;margin:12px auto;font-size:
 .join .ticket{position:relative;background:radial-gradient(ellipse at 50% 0%,var(--surface2),var(--night) 80%)}
 .ticket .passStar{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--sand)}
 .ticket .passStar:before,.ticket .passStar:after{content:"";width:20%;height:1px;background:var(--line)}
-@media(max-width:619px){body.joining .join{margin:10px auto}body.joining .joinDeck{margin-top:10px;padding-bottom:28px}body.joining .docks svg{height:76px}body.joining .docks button{padding:6px 4px 8px}}
-@media(min-width:1000px){body.joining .join{margin:10vh auto 4vh}body.joining .joinDeck{margin-top:5vh;padding-bottom:62px}body.joining .joinDeck>.ridge{height:62px}}
+@media(max-width:619px){body.joining .join{margin:10px auto}body.joining .joinDeck{margin-top:14px}body.joining .docks svg{height:76px}body.joining .docks button{padding:6px 4px 8px}}
+@media(min-width:1000px){body.joining .join{margin:10vh auto 4vh}body.joining .joinDeck{margin-top:5vh}}
 .join{max-width:1080px;margin:clamp(16px,5vh,64px) auto;text-align:center;font-size:16px;overflow-wrap:anywhere}
-.join h2{font-size:clamp(25px,4vw,40px);line-height:1.5;margin:10px 0}
+.join h2{font:700 clamp(36px,5vw,60px)/1.4 thmanyahserifdisplay,sans-serif;margin:12px 0 4px}
+.join .joinLead{font-size:clamp(39px,7vw,84px);line-height:1.35;text-wrap:balance}.join .joinAsk{margin:0;font-size:clamp(19px,2vw,24px);color:var(--fl-copy)}
+body.joining{--sky-star:var(--fl-star-sand)}
+.join:before{content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 22%,var(--sky-star) 1.4px,transparent 2px),radial-gradient(circle at 86% 16%,var(--sky-star) 1.6px,transparent 2.2px),radial-gradient(circle at 5% 52%,var(--sky-star) 1.2px,transparent 1.8px),radial-gradient(circle at 95% 46%,var(--sky-star) 1.3px,transparent 1.9px),radial-gradient(circle at 21% 11%,var(--sky-star) 1px,transparent 1.6px),radial-gradient(circle at 91% 66%,var(--sky-star) 1px,transparent 1.6px),radial-gradient(circle at 8% 34%,var(--sky-star) 1px,transparent 1.6px)}
+@media(max-width:999px){.join:before{display:none}}
 .join small,.join .step{font-size:15px;color:var(--mute)}
 .join button,.join input{min-height:48px;font-size:16px}
 .join .step{display:flex;gap:12px;justify-content:center;align-items:center}
 .join .step i{width:26px;height:2px;background:var(--line)}
 .join [aria-current=step]{color:var(--fl-accent);font-weight:bold}
 .join .quiet{color:var(--fl-copy);background:none;border:none;text-decoration:underline;text-underline-offset:5px}
-.joinDeck{position:relative;isolation:isolate;padding-bottom:48px;margin:24px auto 8px}
-.joinDeck>.ridge{position:absolute;z-index:-1;bottom:0;left:0;width:100%;height:97px}
-.docks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.docks button{display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:center;padding:10px 4px 14px;background:var(--surface);border-radius:50% 50% 12px 12px / 32px 32px 12px 12px;border:1px solid var(--line);border-bottom:3px solid var(--ship);white-space:normal;min-width:0}
+.joinDeck{margin:24px auto 8px}
+.docks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.docks button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 4px 14px;background:none;box-shadow:none;border:0;border-radius:16px;white-space:normal;min-width:0}
+.docks b{font:700 19px/1.4 thmanyahserifdisplay,sans-serif}
 .join button:focus-visible,.join input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.docks button:is(:hover,:focus-visible){border-color:var(--ship)}
+.docks button:is(:hover,:focus-visible){background:color-mix(in srgb,var(--ship) 16%,transparent)}
 .docks button:is(:hover,:focus-visible) svg{transform:translateY(-6px)}
 .joinBox{margin:20px auto;max-width:490px;background:var(--surface);padding:clamp(12px,3vw,28px);border:1px solid var(--line);border-radius:22px}
 .join .shipLine{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
@@ -1620,11 +1744,12 @@ body.joining #sync{position:static;width:fit-content;margin:12px auto;font-size:
 .join [role=alert]{color:var(--sand);margin:12px 0}
 .join .primary{width:100%}
 .joinNames{display:grid;gap:6px;margin:12px 0}
-.joinNames button{text-align:start;min-height:56px;white-space:normal}
+.joinNames button{display:flex;align-items:center;gap:12px;text-align:start;min-height:56px;white-space:normal;font:700 21px/1.4 thmanyahserifdisplay,sans-serif;background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
+.joinNames button:before{content:"";flex:none;width:18px;height:18px;background:var(--gold);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.joinNames button:hover{background:var(--surface2)}
 .joinNames button[hidden]{display:none}
 .ticket{border-top:3px solid var(--gold)}
-.ticket strong{display:block;font:700 28px thmanyahserifdisplay,Marks;margin-block:12px}
-@media(min-width:620px){.docks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ticket strong{display:block;font:700 clamp(34px,5vw,46px)/1.4 thmanyahserifdisplay,Marks;margin-block:12px}
 @media(min-width:1000px){.docks{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}.docks svg{height:130px}}
 @media(prefers-reduced-motion:no-preference){.ticket{animation:liftTicket 240ms ease-out}.docks svg{transition:transform 180ms ease-out}}
 @keyframes liftTicket{from{opacity:0;transform:translateY(10px)}}
@@ -3098,7 +3223,7 @@ function tickerItems(R){const o=[],lead=R[0],started=lead&&lead.win>0,see=canSee
   if(see){o.push(`👑 <b>${esc(lead.g.n)}</b> يتصدّر السباق بمسافة ${fmt(lead.win)} ${UNIT}`);
     if(R[1])o.push(`🚀 <b>${esc(R[1].g.n)}</b> يطارد المتصدّر والفارق ${fmt(lead.win-R[1].win)} ${UNIT} فقط`);
     R.forEach(x=>{const ns=nextStage(x.win);if(ns&&ns[0]-x.win<=Math.max(15,T_()*.03))o.push(`📍 <b>${esc(x.g.n)}</b> على بُعد ${fmt(ns[0]-x.win)} ${UNIT} من ${ns[1]}`)});
-    const lw=lastW(),W=studentsRanked([lw]).filter(x=>x.t>0);if(W[0])o.push(`🌟 نجم ${wLabel(lw).split(' (')[0]}: <b>${esc(W[0].s.n)}</b> بـ ${fmt(W[0].t)} نقطة`);
+    const lw=lastW(),W=studentsRanked([lw]).filter(x=>x.t>0);{const T=W.filter(x=>x.rk===1);if(T[0])o.push(`🌟 ${T.length>1?'نجوم':'نجم'} ${wLabel(lw).split(' (')[0]}: <b>${T.length>2?AN(T.length,CREW):T.map(x=>esc(x.s.n)).join(' و')}</b> بـ ${pts(T[0].t)}`)};
     ST().map(x=>({s:x,n:streakOf(x.id).n})).filter(x=>x.n>=3).sort((a,b)=>b.n-a.n).slice(0,3).forEach(x=>o.push(`🔥 شعلة <b>${esc(x.s.n)}</b> مشتعلة منذ ${AR(x.n)} أسابيع`));
     const top=studentsRanked().filter(x=>x.t>0)[0];if(top)o.push(`🏔️ <b>${esc(top.s.n)}</b> الأقرب للقمة برتبة ${rankOf(top.t)[1]} ${rankOf(top.t)[2]}`)}
   DUELS().filter(d=>+d.w===curWeek()).forEach(d=>{const A=gOf(d.a),B=gOf(d.b);if(A&&B)o.push(`⚔️ تحدٍّ مشتعل: <b>${esc(A.n)}</b> ضد <b>${esc(B.n)}</b> والجائزة +${AR(d.r)} ${UNIT}`)});
@@ -3109,6 +3234,17 @@ const T_=()=>termMax();
 const expandedRace=new Set()
 function raceFold(key,title,enabled){
  return enabled?`<button class="raceFold" type="button" data-act="atlasFold" data-part="${key}" aria-controls="extra-${key}" aria-expanded="${expandedRace.has(key)}">${title}</button><div class="raceExtra" id="extra-${key}">`:''
+}
+// ثلاثة أشياء تهمّ الطالب هذا الأسبوع، والباقي في الأقسام المطوية.
+function weekBrief(s,ev,wcd){
+ const left=Math.max(0,Math.floor((wcd-Date.now())/36e5))
+ const see=journeyVisible(),lw=lastW(),W=see?studentsRanked([lw]).filter(x=>x.t>0&&x.rk===1):[]
+ const duel=DUELS().find(d=>+d.w===curWeek()&&(d.a===s.g||d.b===s.g)&&gOf(d.a)&&gOf(d.b)),foe=duel&&gOf(duel.a===s.g?duel.b:duel.a)
+ const item=(k,b,t)=>`<div><small>${k}</small><b>${b}</b>${t}</div>`
+ return `<section class="weekBrief" aria-label="هذا الأسبوع">
+ ${item(W.length>1?'نجوم '+wLabel(lw).split(' (')[0]:'نجم '+wLabel(lw).split(' (')[0],W.length>2?(W.some(x=>x.s.id===s.sid)?'أنت و'+AN(W.length-1,CREW):AN(W.length,CREW)):W.length?W.map(x=>esc(x.s.n)).join(' و'):see?'بانتظار أول رصد':'بعد الإعلان',`<a href="#board">${W.length?pts(W[0].t)+'، ':''}لوحة الشرف ←</a>`)}
+ ${ev?item('حدث الأسبوع',esc(ev.t),`<span>${esc(ev.d||'')}</span>`):foe?item('تحدّي مكوككم','ضد '+esc(foe.n),`<span>الجائزة +${AR(duel.r)} ${UNIT}</span>`):item('الجدارية','وش تعلّمت؟','<a href="#wall">اكتب فائدتك ←</a>')}
+ ${item(wcd<Date.now()?'الترم':'ينتهي الأسبوع بعد',wcd<Date.now()?'اكتملت الرحلة':left>=24?AN(Math.floor(left/24),['يوم واحد','يومان','أيام','يومًا']):left?AN(left,['ساعة واحدة','ساعتان','ساعات','ساعة']):'أقل من ساعة',`<span>الأسبوع ${AR(curWeek())} من ${AR(+M().weeks||16)}</span>`)}</section>`
 }
 function vGalaxy(){
   const R=ranked(),s=sess(),m=M(),see=canSee(),lead=R[0],started=lead&&lead.win>0,lw=lastW();
@@ -3134,15 +3270,15 @@ function vGalaxy(){
    <div class="sv"><small>نهاية الأسبوع بعد</small><b data-cd="${wcd}">${tLeft(wcd-Date.now())}</b></div>
    <div class="sv hm"><small>الأنظمة</small><b><span class="lamp ${S.ok?'':'off'}"></span> ${S.ok?'تعمل':'تنبيه'}</b></div>
    <button class="bigb" data-act="big" title="عرض على الشاشة الكبيرة">🖥 الشاشة الكبيرة</button></div>
-  ${(()=>{const st=s&&s.sid&&sOf(s.sid),g=s&&gOf(s.g);return st&&g&&(!isStaff()||preview)?Flight.panel(st,g,R,preview):meStrip()})()}
+  ${(()=>{const st=s&&s.sid&&sOf(s.sid),g=s&&gOf(s.g);return st&&g&&(!isStaff()||preview)?Flight.panel(st,g,R,preview)+weekBrief(s,ev,wcd):meStrip()})()}
   <div class="tick ${tkPaused()?'paused':'play'}" role="region" aria-label="أخبار الليلة"><div class="tl">أخبار الليلة</div><div class="tw2" tabindex="0" aria-label="الأخبار، استخدم الأسهم للتنقل"><div class="ti" style="--tkd:${Math.max(30,tk.length*9)}s">${tkh}<span class="dup" aria-hidden="true">${tkh}</span></div></div><button type="button" class="tkp" data-act="tkp" aria-pressed="${tkPaused()}" aria-label="${tkPaused()?'تشغيل الأخبار':'إيقاف الأخبار'}" title="${tkPaused()?'تشغيل':'إيقاف'}">${tkPaused()?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>'}</button></div>
   ${hiddenNote()}
-  <div class="tele${see?"":" limited"}" tabindex="0" role="group" aria-label="${student?'إحصائيات الفريق':'إحصائيات الفريق، اسحب للمزيد'}">
+  ${raceFold('team','أرقام الفريق',student)}<div class="tele${see?"":" limited"}" tabindex="0" role="group" aria-label="${student?'إحصائيات الفريق':'إحصائيات الفريق، اسحب للمزيد'}">
    <div><small>📊 إجمالي نقاط الفريق</small><b ${see?`data-n="${tot}"`:''}>${see?fmt(tot):'؟'}</b><em>كل الأسابيع المعتمدة</em></div>
    <div><small>🧑‍🚀 متوسط الرائد</small><b ${see?`data-n="${avg}"`:''}>${see?fmt(avg):'؟'}</b><em>من ${AR(termMax())} نقطة للترم</em></div>
    ${see?`<div><small>📡 رواد رُصدوا</small><b>${AR(act)}/${AR(all.length)}</b><em>${wLabel(lw).split(' (')[0]}</em></div>`:""}
    <div><small>🚀 أبعد مكوك</small><b ${see&&started?`data-n="${lead.win}"`:''}>${see&&started?fmt(lead.win):see?'٠':'؟'}</b><em>${see?`${UNIT} عند ${started?stageOf(lead.win):'🛫 منصة الإطلاق'}`:'مخفي حتى الإعلان'}</em></div>
-   <div><small>✍️ فوائد الجدارية</small><b>${AR(bn)}</b><em>هذا الأسبوع</em></div></div><div class="tdots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+   <div><small>✍️ فوائد الجدارية</small><b>${AR(bn)}</b><em>هذا الأسبوع</em></div></div><div class="tdots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>${student?'</div>':''}
   <div class="con">
    <div class="col">${raceFold('events',ev||duels.length?'حدث الأسبوع والتحديات الحيّة':'أحداث الأسبوع والتحديات',student)}
     ${pnl('EVT-01','⚡ حدث الأسبوع الكوني',ev?`<div class="evm"><div class="e">${esc(ev.e||'🌌')}</div><div><h4>${esc(ev.t)}</h4>${ev.d?`<p>${esc(ev.d)}</p>`:''}</div></div>`:idle('لا يوجد حدث معلن · المجرة مستقرة'))}
@@ -3292,32 +3428,71 @@ function myWeeklyBenefits(s,limit){
  <small>${n>=limit?'اكتمل حدّ الفوائد لهذا الأسبوع. ':''}لقاءات المسار تُحسب بشكل مستقل.</small></div>`
 }
 
+const NIGHT_DOTS='<g fill="var(--fl-star-sand)"><circle cx="90" cy="120" r="1.6"/><circle cx="210" cy="250" r="1.2"/><circle cx="330" cy="90" r="1.4"/><circle cx="420" cy="210" r="1.1"/><circle cx="478" cy="60" r="1.6"/><circle cx="664" cy="96" r="1.3"/><circle cx="742" cy="230" r="1.5"/><circle cx="860" cy="70" r="1.2"/><circle cx="930" cy="190" r="1.6"/><circle cx="1040" cy="110" r="1.3"/><circle cx="1010" cy="300" r="1.1"/><circle cx="140" cy="340" r="1.3"/></g>'
+const stageFront='<svg class="stageFront" aria-hidden="true" viewBox="0 0 1120 90" preserveAspectRatio="xMidYMax slice"><path fill="var(--fl-dune-indigo)" d="M0 44C190 6 330 30 520 48S900 76 1120 26V90H0Z"/><path fill="none" stroke="var(--fl-dune-marker)" stroke-width="1.5" d="M0 44C190 6 330 30 520 48S900 76 1120 26"/><path fill="var(--fl-dune-near)" d="M0 74C240 44 420 60 640 76S980 82 1120 60V90H0Z"/></svg>'
+const stageSky=`<svg class="stageSky" aria-hidden="true" viewBox="0 0 1120 620" preserveAspectRatio="xMidYMin slice">${NIGHT_DOTS}</svg>`
+// سماء السباق: كل المكوكات على مقياس واحد، من آخر محطة خلفهم إلى أول محطة أمامهم.
+function fleetSky(R,own,head){
+ const wins=R.map(x=>x.win),low=Math.min(...wins),top=Math.max(...wins),D=DEST()
+ const from=D.filter(d=>d[0]<=low).pop()?.[0]||0,to=(D.find(d=>d[0]>top)||D[D.length-1])[0]
+ const at=v=>to>from?Math.max(0,Math.min(1,(v-from)/(to-from))):0
+ const marks=D.filter(d=>d[0]>=from&&d[0]<=to);let shown=-1
+ // تُسمّى المحطة إذا اتسع لاسمها المكان، وتبقى نجمتها في كل الأحوال.
+ const label=(v,i)=>{const p=at(v),ok=!i||i===marks.length-1||(p-shown>=.24&&p<=.76);if(ok)shown=p;return ok}
+ return `<div class="honorStage fleetStage">${head&&stageSky}${head}
+ <div class="skyLanes" role="list" aria-label="مواقع المكوكات في السباق"><div class="skyMarks" aria-hidden="true">${marks.map((d,i)=>`<span style="--p:${at(d[0]).toFixed(4)}" class="${i===0?'first':i===marks.length-1?'last':''}">${label(d[0],i)?`<b>${d[1]}</b><small>${fmt(d[0])}</small>`:''}</span>`).join('')}</div>
+ ${R.map((x,i)=>{const mine=x===own,pos=flightGap(R,i,!mine,!mine)||(R[0].win?'المركز '+AR(i+1):'جاهزون للانطلاق')
+  return `<a role="listitem" class="skyLane ${mine?'own':''}" href="#group/${esc(x.id)}" style="--ship:${safeC(x.g.c)};--p:${at(x.win).toFixed(4)}">
+  <span class="laneName"><b>${esc(x.g.n)}</b><small>${mine?'<em>مكوكك</em> ':''}${pos}</small></span>
+  <span class="laneSky"><i></i><span class="laneShip">${planetSVG({g:x.g},{w:46})}</span></span>
+  <span class="laneKm"><b>${fmt(x.win)}</b> <small>كم</small></span></a>`}).join('')}</div>${stageFront}</div>`
+}
 function studentFleet(){
  const see=journeyVisible(),s=sess(),R=see?ranked():G().map(g=>({g,id:g.id,mem:members(g.id)}))
  const own=R.find(x=>x.id===s?.g)
- function card(x){
-  const mine=x===own,i=R.indexOf(x),n=see?nextStage(x.win):null
-  const pos=see&&R[0].win?(flightGap(R,i,!mine,!mine)||'المركز '+AR(i+1)):''
-  const previous=see?DEST().filter(a=>a[0]<=x.win).pop()?.[0]||0:0
-  const crew=x.mem
-  return `<article class="fleetCard ${mine?'own':''}" style="--ship:${safeC(x.g.c)}">
-  <a class="fleetMain" href="#group/${esc(x.id)}"><div class="fleetLine">${planetSVG(x,{w:mine?90:58})}
-    <div>${mine?'<strong>مكوكك</strong>':''}<h3>${esc(x.g.n)}</h3>
-    <small>${see?stageOf(x.win):esc(x.g.sup||'')}${see&&x.g.sup?' — '+esc(x.g.sup):''}</small></div>
-    ${see?`<div class="fleetKm"><b>${fmt(x.win)}</b> كم</div>`:'<span aria-hidden="true">←</span>'}</div>
-    <div class="fleetProgress">${pos?`<div class="fleetPos">${pos}</div>`:''}
-    ${see&&x.win>0?`<div class="fleetRail"><i style="width:${n?Math.max(0,Math.min(100,100*(x.win-previous)/(n[0]-previous))):100}%"></i></div>
-    <small>${n?'باقٍ '+fmt(n[0]-x.win)+' كم للوصول إلى '+n[1]:'وصلتم إلى درب التبانة'}</small>`:''}
-    ${see&&AUCON()?`<small> المحركات +${fmt(x.size)}، الوحدات ${AR(x.moons.length)}، الوقود ${fmt(x.avail)}</small>`:''}
-    </div></a>
-    <div class="fleetFoot"><details><summary>الروّاد (${AR(crew.length)})</summary>
-    ${crewRows(crew)}</details><a href="#group/${esc(x.id)}">تفاصيل المكوك ←</a></div>
-  </article>`
+ const head=`<div class="stageHead"><header class="skyTitle"><div><h2>المكوكات</h2><p>${AR(R.length)} مكوكات تضم ${AR(ST().length)} من الروّاد</p></div></header></div>`
+ function more(x){
+  const n=see?nextStage(x.win):null,previous=see?DEST().filter(a=>a[0]<=x.win).pop()?.[0]||0:0
+  return `${see&&x.win>0?`<div class="fleetRail"><i style="width:${n?Math.max(0,Math.min(100,100*(x.win-previous)/(n[0]-previous))):100}%"></i></div>
+   <p>${n?'باقٍ '+fmt(n[0]-x.win)+' كم للوصول إلى '+n[1]:'وصلتم إلى درب التبانة'}</p>`:''}
+   ${see&&AUCON()?`<small>المحركات +${fmt(x.size)}، الوحدات ${AR(x.moons.length)}، الوقود ${fmt(x.avail)}</small>`:''}
+   ${crewRows(x.mem)}<a class="crewLink" href="#group/${esc(x.id)}">تفاصيل المكوك ←</a>`
  }
- return `<section class="diyaPage fleet" ${see?'data-published':''}>${skyTitle('المكوكات',AR(R.length)+' مكوكات تضم '+AR(ST().length)+' من الروّاد','fleet')}
- ${see?'':'<p class="pageHint">تظهر المسافات والمراكز بعد إعلان المشرف.</p>'}
- ${own?card(own):''}${own&&R.length===1?'':`<h3>${own?'بقية المكوكات':'كل المكوكات'}</h3>`}
- <div class="fleetGrid">${R.filter(x=>x!==own).map(card).join('')}</div></section>`
+ const sub=x=>[see?stageOf(x.win):'',x.g.sup?esc(x.g.sup):''].filter(Boolean).join(' — ')
+ const row=x=>`<details class="crewRow" style="--ship:${safeC(x.g.c)}"><summary>${planetSVG({g:x.g},{w:40})}<span><b>${esc(x.g.n)}</b><small>${sub(x)}</small></span><small>الروّاد (${AR(x.mem.length)})</small></summary><div>${more(x)}</div></details>`
+ const others=R.filter(x=>x!==own)
+ return `<section class="diyaPage honorPage fleet" ${see?'data-published':''}>
+ ${see?fleetSky(R,own,head):`<div class="honorStage fleetStage">${stageSky}${head}<p class="pageHint">تظهر المسافات والمراكز بعد إعلان المشرف.</p>
+  <div class="parkedFleet">${R.map(x=>`<a href="#group/${esc(x.id)}" class="${x===own?'own':''}">${planetSVG({g:x.g},{w:64})}<b>${esc(x.g.n)}</b>${x===own?'<em>مكوكك</em>':''}</a>`).join('')}</div>${stageFront}</div>`}
+ <div class="honorBody ${own&&others.length?'':'solo'}">${own?`<div class="honorSide"><section class="ownCrew" style="--ship:${safeC(own.g.c)}"><h3>${esc(own.g.n)}</h3><small>${sub(own)}</small>${more(own)}</section></div>`:''}
+ ${others.length?`<div class="honorMain"><h3>${own?'بقية المكوكات':'كل المكوكات'}</h3><div class="crews">${others.map(row).join('')}</div></div>`:''}</div></section>`
+}
+// تنطلق المكوكات إلى مواقعها مرة واحدة لكل ترتيب.
+let fleetShown=''
+function fleetEnter(){
+ const ships=$$('.laneShip'),key=ships.map(x=>x.closest('.skyLane').textContent).join()
+ if(!ships.length||key===fleetShown)return
+ fleetShown=key
+ if(RED()||document.hidden)return
+ for(const ship of ships){const lane=ship.parentElement.getBoundingClientRect(),far=lane.right-ship.getBoundingClientRect().right
+  ship.animate([{transform:`translateX(${far}px)`},{transform:'none'}],{duration:1200,easing:'cubic-bezier(.42,0,.58,1)'})
+  ship.previousElementSibling.animate([{transform:'scaleX(0)'},{transform:'none'}],{duration:1200,easing:'cubic-bezier(.42,0,.58,1)'})}
+}
+// منصة من كثبان: ارتفاع الكثيب من المركز، فيقف المتعادلون على ارتفاع واحد.
+function honorStage(top,head,sid){
+ const peaks=top.length&&top.length<=3
+ const trio=top.length===3&&top[1].rk===2&&top[2].rk===3
+ const rows=top.map(x=>{const me=sid===x.s.id
+  return `<li class="honorRow leader r${x.rk} ${me?'own':''}">
+   ${peaks?`<svg class="dune" aria-hidden="true" viewBox="0 0 640 200"><path class="shade" d="M0 200C120 188 196 70 292 12C306 3 318 0 326 0C356 4 392 44 440 96C494 152 560 190 640 200Z"/><path class="lit" d="M326 0C356 4 392 44 440 96C494 152 560 190 640 200H452C470 168 440 140 416 116C384 84 398 58 372 36C352 20 336 12 326 0Z"/><path class="ridge" d="M292 12C306 3 318 0 326 0C336 12 352 20 372 36C398 58 384 84 416 116C440 140 470 168 452 200"/></svg>
+   ${x.rk===1?'<svg class="northStar" aria-hidden="true" viewBox="0 0 20 20"><path d="M10 0C11 7 13 9 20 10C13 11 11 13 10 20C9 13 7 11 0 10C7 9 9 7 10 0Z"/></svg>':''}
+   <span class="craft">${planetSVG({g:x.g||{}},{w:88})}</span>`:''}
+   <span class="place"><span aria-label="المركز ${AR(x.rk)}">${AR(x.rk)}</span></span>
+   <div><b>${esc(x.s.n)}${me?' <small>أنت</small>':''}</b><small>${esc(x.g?.n||'')}</small>${flame(x.s.id)?`<span class="heat">${flame(x.s.id)}</span>`:''}</div>
+   <div class="honorScore"><b>${fmt(x.t)}</b><small>نقطة</small></div></li>`}).join('')
+ return `<div class="honorStage ${peaks?'':'flat'}">${peaks?stageSky:''}
+ ${head}
+ ${top.length?`<ul class="honorPodium ${trio?'trio':''} ${peaks?'peaks n'+top.length:''}" aria-label="منصة الأوائل">${rows}</ul>`:''}${peaks?stageFront:''}</div>`
 }
 function studentHonors(){
  const title=skyTitle('لوحة الشرف',journeyVisible()?AR(ST().length)+' رائد فضاء في '+AR(G().length)+' مكوكات':'تعرّف على إنجازات الروّاد ومكوكاتهم','board')
@@ -3333,55 +3508,70 @@ function studentHonors(){
  const leaders=group?list:list.filter(x=>x.rk<=10&&x.t>0)
  const rest=group?[]:list.filter(x=>x.rk>10||x.t<=0)
  const medals=group?0:leaders.filter(x=>x.rk<=3).length
- const rows=leaders.map((x,i)=>{
-  const rank=group?i+1:x.rk,me=group?s?.g===x.g.id:s?.sid===x.s.id,name=group?x.g.n:x.s.n
-  const value=group?x.avg:x.t,star=rank<=3&&value>0
-  return `<li class="honorRow ${me?'own':''} ${star?'leader '+['gold','silver','bronze'][rank-1]:''}">
-   <span class="place">${star?'<svg aria-hidden="true" viewBox="0 0 44 48"><path d="M8 2H36L28 16H16Z"/><circle cx="22" cy="29" r="16"/></svg>':''}${rank<=(group?3:10)&&value>0?`<span aria-label="المركز ${AR(rank)}">${AR(rank)}</span>`:''}</span>
+ const rows=leaders.slice(medals).map((x,i)=>{
+  const rank=group?i+1:x.rk,me=group?s?.g===x.g.id:s?.sid===x.s.id,name=group?x.g.n:x.s.n,value=group?x.avg:x.t
+  return `<li class="honorRow ${me?'own':''}">
+   <span class="place">${rank<=(group?3:10)&&value>0?`<span aria-label="المركز ${AR(rank)}">${AR(rank)}</span>`:''}</span>
    <div><b>${esc(name)} ${me?'<small>'+(group?'مكوكك':'أنت')+'</small>':''}${group?'':nameMark(x.s.id,'lb')+flame(x.s.id)}</b>
    <small>${group?AR(x.n)+' من الروّاد':esc(x.g?.n||'')+' — '+rankOf(x.t)[1]}</small></div>
    <div class="honorScore"><b>${fmt(value)}</b><small>${group?'المتوسط':'نقطة'}</small></div>
    ${group?`<small class="honorExtra">المجموع ${fmt(x.t)}</small>`:''}
   </li>`
  })
- const podium=medals?`<ul class="honorList honorPodium ${medals===3&&leaders[1].rk===2&&leaders[2].rk===3?'trio':''}" aria-label="منصة الأوائل">${rows.slice(0,medals).join('')}</ul>`:''
- return `<section class="diyaPage" data-published>${title}<div class="honorTools">
- <div class="pageTabs"><button data-lb="s" aria-current="${!group}">الطلاب</button><button data-lb="g" aria-current="${group}">المجموعات</button></div>
+ const caption=period>0?'نتائج '+wLabel(period):period<0?'الموسم '+AR(-period)+': ينال بطله وسام «بطل الموسم»':AR(ST().length)+' رائد فضاء في '+AR(G().length)+' مكوكات'
+ const head=`<div class="stageHead"><header class="skyTitle"><div><h2>لوحة الشرف</h2><p>${caption}</p></div></header>
+ <div class="honorTools"><div class="pageTabs"><button data-lb="s" aria-current="${!group}">الطلاب</button><button data-lb="g" aria-current="${group}">المجموعات</button></div>
  <select id="lbw" aria-label="الفترة"><option value="0">كل الأسابيع المعتمدة</option>
  ${seasons.map(i=>`<option value="-${i}" ${period===-i?'selected':''}>الموسم ${AR(i)}</option>`).join('')}
- ${weeksNow.map(w=>`<option value="${w}" ${period===w?'selected':''}>${wLabel(w)}</option>`).join('')}</select></div>
- ${period<0?`<p>الأسابيع المعتمدة من الموسم ${AR(-period)}. ينال بطل الموسم وسام «بطل الموسم».</p>`:''}
- ${group?'<p class="pageHint">نرتّب المجموعات بمتوسط نقاط الطالب حتى تتساوى الفرص بين المكوكات المختلفة في العدد.</p>':''}
- ${mine?`<a class="myStanding" href="#me"><div><b>تقدّمك في الترم</b><small>${progressText(mine.s.id)}</small></div><strong>${fmt(sTotal(mine.s.id))} نقطة ←</strong></a>`:''}
- ${!period&&!group?weeklyGains(weeksNow):''}
- ${podium}
- ${rows.length>medals?`<ul class="honorList ${group?'':'individual'}">${rows.slice(medals).join('')}</ul>`:podium?'':'<p class="pageHint">لم تُرصد نقاط لهذه الفترة بعد.</p>'}
- ${rankBands(rest)}</section>`
+ ${weeksNow.map(w=>`<option value="${w}" ${period===w?'selected':''}>${wLabel(w)}</option>`).join('')}</select></div></div>`
+ const side=(mine?`<a class="myStanding" href="#me"><div><b>تقدّمك في الترم</b><small>${progressText(mine.s.id)}</small></div><strong>${fmt(sTotal(mine.s.id))} نقطة ←</strong></a>`:'')+(!period&&!group?weeklyGains(weeksNow):'')
+ return `<section class="diyaPage honorPage" data-published>${honorStage(leaders.slice(0,medals),head,s?.sid)}
+ <div class="honorBody ${side?'':'solo'}">${side?`<div class="honorSide">${side}</div>`:''}
+ <div class="honorMain">${group?'<p class="pageHint">نرتّب المجموعات بمتوسط نقاط الطالب حتى تتساوى الفرص بين المكوكات المختلفة في العدد.</p>':''}
+ ${rows.length?`<ul class="honorList ${group?'':'individual'}">${rows.join('')}</ul>`:medals?'':'<p class="pageHint">لم تُرصد نقاط لهذه الفترة بعد.</p>'}
+ ${rankBands(rest)}</div></div></section>`
+}
+// ظهور الأوائل مرة واحدة لكل فترة: الثالث ثم الثاني ثم الأول.
+let stageShown=''
+function stageEnter(){
+ const rows=$$('.honorPodium.peaks .honorRow'),key=lbWeek+rows.map(x=>x.textContent).join()
+ if(!rows.length||key===stageShown)return
+ stageShown=key
+ if(RED()||document.hidden)return
+ rows.forEach((row,i)=>row.animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:300,delay:(rows.length-1-i)*160,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'}))
 }
 
+// العدد ومعدوده: فائدة واحدة، فائدتان، ٣ فوائد، ١١ فائدةً.
+const AN=(n,[one,two,few,many])=>n===1?one:n===2?two:AR(n)+' '+(n%100>=3&&n%100<=10?few:many)
+const BEN=['فائدة واحدة','فائدتان','فوائد','فائدة'],PTS=['نقطة واحدة','نقطتان','نقاط','نقطة'],pts=n=>Number.isInteger(n)?AN(n,PTS):fmt(n)+' نقطة'
+const CREW=['رائد واحد','رائدان','روّاد','رائدًا']
+const quoteBy=(b,inside)=>{const g=gOf(b.g),l=!inside&&LES().find(x=>x.id===b.l)
+ return `<footer><b>${esc(b.n||'')}</b>${b.s&&journeyVisible()?nameMark(b.s,'wall'):''}${g?`<span>${esc(g.n)}</span>`:''}${l?`<a href="#lesson/${esc(l.id)}">${esc(l.t)}</a>`:''}${inside&&b.feat?'<em>فائدة مميّزة</em>':''}${benCounts(b)?'':'<em>بانتظار اعتماد المشرف</em>'}</footer>`}
+const quote=(b,inside)=>{const n=(b.txt||'').length;return `<blockquote class="wallQuote ${n>260?'xl':n>130?'lg':''}"><p>${esc(b.txt)}</p>${quoteBy(b,inside===true)}</blockquote>`}
 function studentWall(lessons,featured){
  const m=M(),s=sess(),bonus=+m.benBonus||0,limit=+m.benMax||3
- const categories=WC(),note=bonus>0?`لك ${fmt(bonus)} نقطة لكل فائدة، حتى ${AR(limit)} فوائد أسبوعيًا.`:''
- return `<section class="diyaPage studentWall" ${journeyVisible()?'data-published':''}>
- ${skyTitle('الجدارية','اختر سبورة واكتب فائدة من الدرس أو الرحلة.','wall')}
- ${bonus>0?myWeeklyBenefits(s,limit):''}
- <p class="pageHint">${note} ${+m.featBonus?'للفائدة المميّزة '+fmt(m.featBonus)+' نقاط إضافية.':''}</p>
+ const categories=WC(),[top,...rest]=featured.slice(0,8)
+ return `<section class="diyaPage honorPage studentWall" ${journeyVisible()?'data-published':''}>
+ <header class="skyTitle"><div><h2>الجدارية</h2><p>اختر سبورة واكتب فائدة من الدرس أو الرحلة.</p></div></header>
+ <div class="openBook"><section class="bookPage" aria-label="فائدة مميّزة"><small>فائدة مميّزة</small>${top?quote(top):'<p class="bookEmpty">هذه الصفحة تنتظر أول فائدة مميّزة. اكتب فائدتك، فقد تكون هنا.</p>'}</section>
+ <section class="bookPage">${bonus>0?myWeeklyBenefits(s,limit):''}<p>${bonus>0?`لكل فائدة ${pts(bonus)}، والحد الأعلى ${AN(limit,BEN)} في الأسبوع.`:'اقرأ ما كتبه إخوانك، وأضف ما تعلّمته.'} ${+m.featBonus?`وللفائدة المميّزة ${pts(+m.featBonus)} إضافية.`:''}</p></section></div>
  <h3>سبورات الدروس والرحلات</h3>
  <div class="pageTabs"><button data-wc="" aria-current="${!wallCat}">الكل</button>
  ${categories.map(c=>`<button data-wc="${esc(c)}" aria-current="${wallCat===c}">${esc(c)}</button>`).join('')}</div>
  <div class="wallBooks">${lessons.map(l=>{
-  const posts=S.ben.filter(b=>b.l===l.id&&benCounts(b)),did=s?.sid&&posts.some(b=>b.s===s.sid)
+  const posts=S.ben.filter(b=>b.l===l.id&&benCounts(b)).sort((a,b)=>b.at-a.at),did=s?.sid&&posts.some(b=>b.s===s.sid),show=posts.find(b=>b!==top)
   return `<a class="wallBook" href="#lesson/${esc(l.id)}"><small>${esc(l.cat&&l.cat!==l.t?l.cat:'سبورة')}</small>
-  <h4>${esc(l.t)}</h4><div><span>${AR(posts.length)} فائدة</span><strong>${did?'كتبت هنا':'افتح السبورة'} ←</strong></div></a>`
+  <h4>${esc(l.t)}</h4>${show?`<p>${esc(show.txt)}</p>`:''}<div><span>${posts.length?AN(posts.length,BEN):'تنتظر أول فائدة'}</span><strong>${did?'كتبت هنا':'افتح السبورة'} ←</strong></div></a>`
  }).join('')||'<p>لا توجد سبورات في هذا القسم حاليًا.</p>'}</div>
  ${tracksWallHTML()}
- ${featured.length?`<h3>فوائد مميّزة</h3><div class="grid2">${featured.slice(0,8).map(b=>benCard(b,1,true)).join('')}</div>`:''}</section>`
+ ${rest.length?`<h3>فوائد مميّزة أخرى</h3><div class="wallQuotes">${rest.map(quote).join('')}</div>`:''}</section>`
 }
 
+vGroups.after=()=>afterIntro(fleetEnter)
 function vGroups(){
   if(studentView())return previewBar()+studentFleet()
   const R=ranked(),started=R[0]&&R[0].win>0,see=canSee(),L=see?R:G().map(g=>R.find(x=>x.id===g.id)).filter(Boolean);
-  return `<div class="vh"><div><div class="k">ترتيب السباق</div><h2>🛸 المكوكات</h2><div class="mu">${AR(G().length)} مكوكات · ${AR(ST().length)} رائد فضاء</div></div></div>${hiddenNote()}
+  return `<div class="vh"><div><div class="k">ترتيب السباق</div><h2>🛸 المكوكات</h2><div class="mu">${AR(G().length)} مكوكات · ${AR(ST().length)} رائد فضاء</div></div></div>${hiddenNote()}${see&&started?fleetSky(R,null,''):''}
   <div style="display:flex;flex-direction:column;gap:12px" class="stag">${L.map((x,i)=>{const mem=x.mem.map(s=>({s,t:sTotal(s.id)})).sort((a,b)=>see?b.t-a.t:String(a.s.n).localeCompare(String(b.s.n),'ar')),ns=nextStage(x.win),pv=DEST().filter(q=>q[0]<=x.win).pop();
    return `<article class="gcard" style="--c:${x.g.c}" data-go="group/${x.id}" tabindex="0">
    <div class="grk ${see&&started&&i<3?'r'+(i+1):''}">${see&&!flightGap(R,i)?AR(i+1):''}</div>
@@ -3502,9 +3692,8 @@ function vBoard(){
   let body='';
   if(lbMode==='s'&&!ST().length)body=teaser('🏆','لوحة الشرف تنتظر روادها','أول ما ينضاف الطلاب وتنرصد الدرجات تظهر هنا منصة الأبطال… جهّز نفسك تكون فوقها');
   else if(lbMode==='s'&&!anyScores())body=teaser('🏆','المنصة فارغة… لين متى؟','أول رصد يحدد أول ثلاثة على منصة الأبطال. مين بيكون؟',cdBox());
-  else if(lbMode==='s'){const L=studentsRanked(ws),top=L.slice(0,3);
-    const pod=(x,c)=>x?`<div class="pod ${c}"><span class="av" style="--c:${x.g?x.g.c:'#888'}">${esc(ini(x.s.n))}</span><b>${esc(x.s.n)}</b><span class="mu" style="font-size:12px">${esc(x.g?x.g.n:'')}</span><div class="blk">#${AR(c.slice(1))}<small>${fmt(x.t)}</small></div></div>`:'<div></div>';
-    body=`<div class="podium">${pod(top[1],'p2')}${pod(top[0],'p1')}${pod(top[2],'p3')}</div>
+  else if(lbMode==='s'){const L=studentsRanked(ws);
+    body=`${honorStage(L.filter(x=>x.rk<=3&&x.t>0),'',s?.sid)}
     <div class="tw"><table><thead><tr><th>#</th><th>رائد الفضاء</th><th>الرتبة</th><th>المجموعة</th><th>${lbWeek>0?wLabel(lbWeek).split(' (')[0]:'آخر أسبوع معتمد'}</th><th>المجموع</th></tr></thead><tbody>
     ${L.map((x,i)=>`<tr class="${s&&s.sid===x.s.id?'me':''}"><td class="mu">${AR(x.rk)}</td><td><div class="nm"><span class="av" style="--c:${x.g?x.g.c:'#888'}">${esc(ini(x.s.n))}</span><span style="${sRk(x.s.id)>=4&&x.g?'color:'+x.g.c:''}">${esc(x.s.n)}</span>${nameMark(x.s.id,'lb')} ${flame(x.s.id)}${s&&s.sid===x.s.id?' <span class="chip">أنت</span>':''}</div></td><td title="${rankOf(x.t)[1]}">${rankOf(x.t)[2]} <span class="mu" style="font-size:12px">${rankOf(x.t)[1]}</span></td><td class="mu">${esc(x.g?x.g.n:'')}</td><td class="tn">${fmt(sWeek(lbWeek>0?lbWeek:lastW(),x.s.id))}</td><td class="tn"><b>${fmt(x.t)}</b></td></tr>`).join('')}</tbody></table></div>`}
   else{const L=G().map(g=>{const gp=gPts(g.id,ws);return{g,t:gp.pts,avg:r1(gp.avg),n:members(g.id).length}}).sort((a,b)=>b.avg-a.avg);
@@ -3514,7 +3703,7 @@ function vBoard(){
    <select id="lbw" style="width:auto" aria-label="الفترة"><option value="0">كل الأسابيع المعتمدة</option><optgroup label="المواسم">${Array.from({length:curSeason()},(_,i)=>i+1).map(i=>`<option value="${-i}" ${lbWeek===-i?'selected':''}>الموسم ${AR(i)}${i===curSeason()?' (الحالي)':''}</option>`).join('')}</optgroup><optgroup label="الأسابيع">${released().map(n=>`<option value="${n}" ${lbWeek===n?'selected':''}>${wLabel(n)}</option>`).join('')}</optgroup></select></div>
    ${lbWeek<0?`<p class="note">🏅 لوحة الموسم ${AR(-lbWeek)}: الأسابيع ${AR((-lbWeek-1)*SEASON()+1)}–${AR(-lbWeek*SEASON())}. السباق الكبير مستمر تراكميًا، وبطل كل موسم يأخذ وسام «بطل الموسم».</p>`:''}
    <div class="tabs"><button data-lb="s" aria-current="${lbMode==='s'}">الطلاب</button><button data-lb="g" aria-current="${lbMode==='g'}">المجموعات</button></div>${body}`}
-vBoard.after=()=>{const s=$('#lbw');if(s)s.onchange=()=>{lbWeek=+s.value;RENDER()}};
+vBoard.after=()=>{const s=$('#lbw');if(s)s.onchange=()=>{lbWeek=+s.value;RENDER()};afterIntro(stageEnter)};
 
 /* =====================================================================
    المسارات التطويرية: كل طالب في مسار واحد، ولكل مسار سبورة لقاءات في الجدارية
@@ -3530,10 +3719,10 @@ function trMeetingsOf(sid){const out=[];for(const l of TRLES())if(S.ben.some(b=>
 
 function tracksWallHTML(){const T=TRACKS();if(!T.length)return'';const s=sess(),st=s&&s.sid&&sOf(s.sid),mine=st&&st.tr;
   const order=T.slice().sort((a,b)=>(b.k===mine)-(a.k===mine));
-  return `<h3 style="margin:28px 0 6px">🧭 المسارات التطويرية</h3><p class="mu" style="font-size:13px;margin:0 0 12px">كل رائد يكتب فوائد لقاءات مساره، ويقرأ فوائد المسارات الثانية. ${trBonus()?`كتابتك في لقاء مسارك = <b style="color:var(--gold)">+${AR(trBonus())}</b> بونص للّقاء.`:''}</p>
+  return `<h3 style="margin:28px 0 6px">🧭 المسارات التطويرية</h3><p class="mu" style="font-size:13px;margin:0 0 12px">كل رائد يكتب فوائد لقاءات مساره، ويقرأ فوائد المسارات الأخرى. ${trBonus()?`ولك في كل لقاء تكتب فيه <b style="color:var(--gold)">+${AR(trBonus())}</b>.`:''}</p>
   <div class="trk3 stag">${order.map(t=>{const L=TRLES(t.k).filter(l=>!l.hide||!studentView()).sort((a,b)=>b.at-a.at),me=mine===t.k;
-   return `<section class="trcol ${me?'mine':''}"><header data-go="track/${t.k}" tabindex="0" role="link"><span class="te">${t.e}</span><div><b>${esc(t.n)}</b><small>${AR(trMembers(t.k).length)} رائد · ${AR(L.length)} لقاء</small></div>${me?'<span class="chip">مسارك</span>':''}</header>
-    ${L.length?L.slice(0,4).map(l=>{const n=S.ben.filter(b=>b.l===l.id&&benCounts(b)).length,did=st&&S.ben.some(b=>b.l===l.id&&b.s===st.id);return`<a class="trm ${l.hide?'dim':''}" href="#lesson/${l.id}"><span>${esc(l.t)}</span><span class="mu">💬 ${AR(n)}${did?' · <b>✔ كتبت</b>':''}</span></a>`}).join('')+(L.length>4?`<a class="trm more" href="#track/${t.k}">كل اللقاءات (${AR(L.length)}) ←</a>`:''):'<div class="mu" style="font-size:13px;padding:10px 4px">ما فيه لقاءات بعد</div>'}</section>`}).join('')}</div>
+   return `<section class="trcol ${me?'mine':''}"><header data-go="track/${t.k}" tabindex="0" role="link"><span class="te">${t.e}</span><div><b>${esc(t.n)}</b><small>${AN(trMembers(t.k).length,CREW)} · ${L.length?AN(L.length,['لقاء واحد','لقاءان','لقاءات','لقاءً']):'لا لقاءات بعد'}</small></div>${me?'<span class="chip">مسارك</span>':''}</header>
+    ${L.length?L.slice(0,4).map(l=>{const n=S.ben.filter(b=>b.l===l.id&&benCounts(b)).length,did=st&&S.ben.some(b=>b.l===l.id&&b.s===st.id);return`<a class="trm ${l.hide?'dim':''}" href="#lesson/${l.id}"><span>${esc(l.t)}</span><span class="mu">${did?'<b>كتبت هنا</b>':n?AN(n,BEN):me?'اكتب أول فائدة':'لا فوائد بعد'}</span></a>`}).join('')+(L.length>4?`<a class="trm more" href="#track/${t.k}">كل اللقاءات (${AR(L.length)}) ←</a>`:''):'<div class="mu" style="font-size:13px;padding:10px 4px">ما فيه لقاءات بعد</div>'}</section>`}).join('')}</div>
   ${st&&!mine&&T.length?`<p class="note">لم يُحدَّد مسارك بعد. اطلب من المشرف يضيفك لمسارك.</p>`:''}`}
 
 function vTrack(r){const t=trOf(r.a);if(!t)return'<div class="empty"><b>?</b>المسار غير موجود</div>';const s=sess(),st=s&&s.sid&&sOf(s.sid);
@@ -3559,15 +3748,25 @@ function benCard(b,showL,student=false){const l=showL&&LES().find(x=>x.id===b.l)
   return `<div class="ben ${b.feat?'ft':''} ${b.hide?'hd':''}"><p>${esc(b.txt)}</p><div class="row mu" style="font-size:12px"><span>✍️ ${esc(b.n||'')}${b.s&&(!student||journeyVisible())?nameMark(b.s,'wall'):''}</span>${g?`<span style="color:${g.c}">${esc(g.n)}</span>`:''}${l?`<span>· ${esc(l.t)}</span>`:''}${b.feat?'<span style="color:var(--gold)">⭐ مميزة +'+AR(M().featBonus||3)+'</span>':''}${M().benApprove&&!b.ok&&!b.feat&&!b.hide?'<span style="color:var(--orange)">⏳ بانتظار اعتماد المشرف</span>':''}
   ${!student&&isStaff()?`<span class="sp" style="flex:1"></span>${M().benApprove&&!b.ok&&!b.feat?`<button class="sm teal" data-bok="${b.id}">✔ اعتماد</button>`:''}<button class="sm" data-feat="${b.id}">${b.feat?'إلغاء التمييز':'☆ تمييز'}</button><button class="sm" data-bhide="${b.id}">${b.hide?'إظهار':'إخفاء'}</button>`:''}</div></div>`}
 function vLesson(r){
-  const l=LES().find(x=>x.id===r.a);if(!l)return'<div class="empty"><b>?</b>السبورة غير موجودة</div>';
-  const B=S.ben.filter(b=>b.l===l.id&&benVisible(b)).sort((a,b)=>(b.feat||0)-(a.feat||0)||b.at-a.at),s=sess(),st=s&&s.sid&&sOf(s.sid);
-  return `<button class="ghost sm" data-go="wall">→ كل السبورات</button>
-  <div class="board" style="cursor:default;margin:10px 0 18px;min-height:150px"><h4 style="font-size:28px">${esc(l.t)}</h4><span class="chip">${l.tr&&trOf(l.tr)?trOf(l.tr).e+' '+esc(trOf(l.tr).n):esc(l.cat||'')}</span></div>
-  ${l.tr&&st&&st.tr!==l.tr?`<div class="card" style="text-align:center">${st.tr&&trOf(st.tr)?`هذه سبورة <b>${esc(trOf(l.tr).n)}</b>، ومسارك <b>${esc(trOf(st.tr).n)}</b>. تقدر تقرأ الفوائد، والكتابة لرواد المسار. <div style="margin-top:8px"><button class="sm" data-go="track/${st.tr}">${trOf(st.tr).e} سبورة مسارك ←</button></div>`:'لم يُحدَّد مسارك بعد، اطلب من المشرف يضيفك لمسارك عشان تكتب هنا.'}</div>`:st?`<div class="card"><b>أضف فائدتك</b><textarea id="benT" maxlength="400" placeholder="اكتب الفائدة التي استفدتها…" style="margin-top:8px"></textarea>
-   <div class="row" style="margin-top:8px"><span class="mu" style="font-size:13px">تُنشر باسم: <b style="color:var(--ink)">${esc(st.n)}</b></span><span style="flex:1"></span><button class="primary" data-benadd="${l.id}">نشر الفائدة ${l.tr?(trBonus()&&!S.ben.some(b=>b.l===l.id&&b.s===st.id)?'+'+AR(trBonus()):''):'+'+AR(M().benBonus||1)}</button></div></div>`
-  :`<div class="card" style="text-align:center">${s?'اختر اسمك من صفحة «رحلتي» عشان تكتب فائدة':'ادخل برمز مكوكك واختر اسمك عشان تكتب فائدة'} <button class="sm" data-act="${s?'pickname':'login'}">${s?'اختيار الاسم':'دخول'}</button></div>`}
-  <h3 style="margin:20px 0 10px">💬 الفوائد (${AR(B.filter(benCounts).length)})</h3>
-  ${B.length?`<div style="display:flex;flex-direction:column;gap:10px">${B.map(b=>benCard(b)).join('')}</div>`:`<div class="empty"><b>✍️</b><p>الجدارية تنتظر أول فائدة. اكتب شيئًا تعلمته من آخر لقاء، وكل فائدة تضيف نقاطًا لك ولمكوكك.</p>${sess()?'':'<button class="primary" data-act="login">ادخل بمكوكك وابدأ</button>'}</div>`}`}
+ const l=LES().find(x=>x.id===r.a);if(!l)return'<div class="empty"><b>?</b>السبورة غير موجودة</div>'
+ const B=S.ben.filter(b=>b.l===l.id&&benVisible(b)).sort((a,b)=>(b.feat||0)-(a.feat||0)||b.at-a.at),s=sess(),st=s&&s.sid&&sOf(s.sid)
+ const tr=l.tr&&trOf(l.tr),mine=st&&st.tr&&trOf(st.tr),n=B.filter(benCounts).length
+ const gain=l.tr?(trBonus()&&!S.ben.some(b=>b.l===l.id&&b.s===st?.id)?trBonus():0):+M().benBonus||0
+ const page=l.tr&&st&&st.tr!==l.tr?`<div class="bookPage lessonNote">${mine?`<p>هذه سبورة <b>${esc(tr?.n||'')}</b>، ومسارك <b>${esc(mine.n)}</b>. اقرأ الفوائد هنا، واكتب في سبورة مسارك.</p><button data-go="track/${esc(st.tr)}">سبورة مسارك ←</button>`:'<p>لم يُحدَّد مسارك بعد. اطلب من المشرف أن يضيفك إلى مسارك لتكتب هنا.</p>'}</div>`
+ :st?`<div class="bookPage"><label for="benT">اكتب فائدتك</label><textarea id="benT" maxlength="400" rows="3" placeholder="وش تعلّمت؟"></textarea>
+  <div class="lessonSign"><span>بقلم <b>${esc(st.n)}</b></span><small id="benN" aria-live="off"></small><button class="primary" data-benadd="${esc(l.id)}">انشر الفائدة${gain?' +'+fmt(gain):''}</button></div></div>`
+ :`<div class="bookPage lessonNote"><p>${s?'اختر اسمك من صفحة «رحلتي» لتكتب فائدة.':'ادخل برمز مكوكك واختر اسمك لتكتب فائدة.'}</p><button data-act="${s?'pickname':'login'}">${s?'اختيار الاسم':'دخول'}</button></div>`
+ return `<section class="diyaPage honorPage studentWall lesson"><button class="ghost shuttleBack" data-go="wall">→ كل السبورات</button>
+ <header class="skyTitle"><div><p>${esc(tr?tr.n:l.cat||'سبورة')}</p><h2>${esc(l.t)}</h2></div></header>
+ <div class="openBook">${page}</div>
+ ${B.length?`<h3>${n?AN(n,BEN):'الفوائد'}</h3>${isStaff()&&!studentView()?`<div class="lessonStaff">${B.map(b=>benCard(b)).join('')}</div>`:`<div class="wallQuotes">${B.map(b=>quote(b,true)).join('')}</div>`}`
+ :'<p class="lessonFirst">الصفحة بيضاء، وأول سطر فيها لك.</p>'}</section>`
+}
+vLesson.after=()=>{
+ const t=$('#benT'),n=$('#benN');if(!t)return
+ const count=()=>{const left=400-t.value.length;n.textContent=left<=80?'بقي '+AR(left):'';t.style.height='auto';t.style.height=t.scrollHeight+'px'}
+ t.oninput=count;count()
+}
 
 /* ---------- سجل المجرة ---------- */
 const HALL=()=>(S.raw.hall&&S.raw.hall.list)||[];
@@ -3583,30 +3782,33 @@ function vLog(){
   }).sort((a,b)=>b.avg-a.avg)
   const points=leaders.reduce((sum,row)=>sum+row.points,0)
   const benefits=S.ben.filter(b=>benCounts(b)&&weekOfDate(b.at)===w).length
+  // المتعادلون في الصدارة يظهرون معًا.
+  const tied=(L,k,n)=>{const T=L.filter(x=>r1(x[k])===r1(L[0][k])).map(n);return T.length>3?`${AN(T.length,CREW)}`:T.map(esc).join(' و')}
+  const stars=leaders.filter(x=>r1(x.points)===r1(leaders[0].points))
   const star=leaders[0],top=shuttles[0]
   return [{w,html:`<li><article class="archiveEntry" id="archive-week-${w}" tabindex="-1">
    <h4>${wLabel(w)}</h4>
    <dl class="archiveFacts">
-    <div><dt>نقاط الفريق</dt><dd><bdi>${fmt(points)}</bdi> نقطة</dd></div>
-    <div><dt>نجم الأسبوع</dt><dd>${esc(star.st.n)} <bdi>(${fmt(star.points)})</bdi></dd></div>
-    ${top?.avg?`<div><dt>المكوك الأقوى</dt><dd>${esc(top.g.n)}</dd></div>`:''}
+    <div class="weekStar"><dt>${stars.length>1?'نجوم الأسبوع':'نجم الأسبوع'}</dt><dd>${tied(leaders,'points',x=>x.st.n)} <bdi>${fmt(star.points)}</bdi></dd>${stars.length>3?`<dd class="starNames">${stars.map(x=>`<span>${esc(x.st.n)}</span>`).join('')}</dd>`:''}</div>
+    ${top?.avg?`<div><dt>المكوك الأقوى</dt><dd>${tied(shuttles,'avg',x=>x.g.n)}</dd></div>`:''}
+    <div><dt>نقاط الفريق</dt><dd><bdi>${fmt(points)}</bdi></dd></div>
     ${benefits?`<div><dt>فوائد الجدارية</dt><dd><bdi>${AR(benefits)}</bdi></dd></div>`:''}
    </dl></article></li>`}]
  })
  const hall=HALL().slice().sort((a,b)=>b.at-a.at)
- return `${previewBar()}<div class="archivePage">${skyTitle('سجل المجرة','إنجازات الأسابيع المعتمدة وأبطال الترمات السابقة.','log')}
+ return `${previewBar()}<div class="archivePage honorPage"><header class="skyTitle"><div><h2>سجل المجرة</h2><p>إنجازات الأسابيع المعتمدة وأبطال الترمات السابقة.</p></div></header>
  <section aria-labelledby="archive-weeks" ${visible?'data-log-results':''}>
   <h3 id="archive-weeks">رحلة ${esc(M().name||'الترم')}</h3>
   ${!visible?'<div class="pageWait">تظهر إنجازات الأسابيع بعد إعلان المشرف.</div>':entries.length?`
-   ${entries.length>1?`<nav class="archiveJump" aria-label="انتقل إلى أسبوع">${entries.map(({w})=>`<button type="button" data-log-week="${w}">الأسبوع ${AR(w)}</button>`).join('')}</nav>`:''}
+   ${entries.length>1?`<nav class="archiveJump" aria-label="انتقل إلى أسبوع"><span>الأسبوع</span>${entries.map(({w})=>`<button type="button" data-log-week="${w}" aria-label="الأسبوع ${AR(w)}">${AR(w)}</button>`).join('')}</nav>`:''}
    <ol class="archiveTimeline">${entries.map(x=>x.html).join('')}</ol>`:'<div class="pageWait">تظهر هنا إنجازات أول أسبوع بعد اعتماد نتائجه.</div>'}
  </section>
  <section aria-labelledby="archive-hall"><h3 id="archive-hall">قاعة المشاهير</h3>
-  ${hall.length?`<div class="archiveHall">${hall.map(h=>`<article class="card">
-   ${h.y?`<small>${esc(h.y)}</small>`:''}<h4>${esc(h.t)}</h4>
-   <p>المكوك البطل <b>${esc(h.champ||'—')}</b></p>
+  ${hall.length?`<div class="archiveHall">${hall.map((h,i)=>`<article class="${i?'card':'honorStage hallStage'}">${i?'':stageSky+'<svg class="hallStar" aria-hidden="true" viewBox="-10 -10 20 20"><path fill="var(--gold)" d="M0-10Q1-1 10 0Q1 1 0 10Q-1 1-10 0Q-1-1 0-10Z"/></svg>'}
+   <h4>${esc(h.t)}${h.y?` <small>${esc(h.y)}</small>`:''}</h4>
+   <p class="hallChamp"><span>المكوك البطل</span> <b>${esc(h.champ||'—')}</b></p>
    ${h.stars?.length?`<ol aria-label="الروّاد المكرّمون">${h.stars.map(name=>`<li>${esc(name)}</li>`).join('')}</ol>`:''}
-   ${h.note?`<p class="mu">${esc(h.note)}</p>`:''}</article>`).join('')}</div>`
+   ${h.note?`<p class="mu">${esc(h.note)}</p>`:''}${i?'':stageFront}</article>`).join('')}</div>`
    :'<div class="pageWait">تظهر هنا أسماء الأبطال بعد أرشفة نتائج الترم.</div>'}
  </section></div>`
 }
@@ -3674,12 +3876,19 @@ function journeyLog(st,g,ws,tot){
  <details><summary>بطاقة المشاركة</summary>${astroCard(st,g,tot)}</details>
  ${harvestOn()?harvestHTML(st):''}</details>`
 }
+// سلّم الرتب: كل رتبة نجمة، والخط الذهبي إلى حيث وصل الطالب.
+function rankPath(tot){
+ const R=RANKS(),i=R.findLastIndex(x=>x[0]<=tot),nx=R[i+1],n=R.length-1
+ const at=(i+(nx?Math.max(0,Math.min(1,(tot-R[i][0])/Math.max(1,nx[0]-R[i][0]))):0))/n
+ return `<div class="rankPath" style="--at:${at.toFixed(4)}"><ol aria-label="سلّم الرتب">${R.map((x,j)=>`<li class="${j<i?'done':j===i?'here':j===i+1?'next':''}" style="--p:${j/n}" ${j===i?'aria-current="step"':''}><b>${x[1]}</b><small>${fmt(x[0])}</small></li>`).join('')}</ol>
+ <p>${nx?'باقٍ لك '+pts(r1(nx[0]-tot))+' وتصير '+nx[1]:'وصلت أعلى رتبة'}</p></div>`
+}
 function vMe(){
   const s=sess();if(!s)return `<div class="empty"><b>🧭</b>ادخل برمز مكوكك أولًا <div style="margin-top:10px"><button class="primary" data-act="login">دخول المكوك</button></div></div>`;
   const st=s.sid&&sOf(s.sid);if(!st)return '<button data-act="logout-g">خروج من المكوك</button>';
  const g=gOf(st.g)||{},see=journeyVisible(),cw=curWeek(),ws=see?released().filter(w=>w<=cw):[]
  const x=ws.includes(cw)?wX(cw,st.id):{},ms=msnOf(cw),tr=st.tr&&trOf(st.tr)
- const tot=see?sTotal(st.id):0,r=rankOf(tot),next=RANKS().find(a=>a[0]>tot),fl=see?streakOf(st.id).n:0
+ const tot=see?sTotal(st.id):0,fl=see?streakOf(st.id).n:0
  const fresh=!ws.some(w=>Object.keys(wScore(w,st.id)).length||sWeek(w,st.id))
  // عند النشر الفوري نستخدم أحدث أسبوع فيه رصد، لا أحدث رسالة.
  const approved=+M().upTo?ws[ws.length-1]:ws.slice().reverse().find(w=>
@@ -3688,24 +3897,19 @@ function vMe(){
  const msg=Object.hasOwn(MSG_T,approvedData._msg)?MSG_T[approvedData._msg]:''
  return `${s.va&&isStaff()?'<div class="vabar">معاينة الطالب '+esc(st.n)+'<button data-act="vaexit">رجوع للإدارة</button></div>':''}
  ${evBanner()}<section class="journey ${see?'published':'waiting'}" ${see?'data-limit="'+(+M().upTo||0)+'"':''}>
- <div class="jBio"><h2>رحلتي</h2><div class="jHero"><div class="jIntro"><div class="jSky" aria-hidden="true"><svg viewBox="0 0 358 178" preserveAspectRatio="xMidYMid slice">
-<circle cx="9" cy="124" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="75" cy="15" r="0.5" fill="#eeeaff" opacity="0.32"/><circle cx="277" cy="63" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="78" cy="12" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="72" cy="63" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="232" cy="138" r="0.85" fill="#eeeaff" opacity="0.32"/><circle cx="306" cy="27" r="0.5" fill="#eeeaff" opacity="0.32"/><circle cx="209" cy="91" r="0.5" fill="#eeeaff" opacity="0.32"/><circle cx="172" cy="104" r="0.85" fill="#eeeaff" opacity="0.72"/><circle cx="129" cy="57" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="216" cy="153" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="33" cy="17" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="71" cy="56" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="18" cy="26" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="227" cy="59" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="191" cy="53" r="0.85" fill="#eeeaff" opacity="0.72"/><circle cx="115" cy="127" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="175" cy="79" r="0.85" fill="#eeeaff" opacity="0.72"/><circle cx="205" cy="127" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="164" cy="58" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="159" cy="49" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="282" cy="79" r="0.5" fill="#eeeaff" opacity="0.32"/><circle cx="101" cy="11" r="1.1" fill="#eeeaff" opacity="0.55"/><circle cx="51" cy="106" r="0.85" fill="#eeeaff" opacity="0.55"/><circle cx="335" cy="54" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="106" cy="89" r="0.85" fill="#eeeaff" opacity="0.55"/><circle cx="27" cy="147" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="140" cy="29" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="102" cy="55" r="0.85" fill="#eeeaff" opacity="0.32"/><circle cx="80" cy="125" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="316" cy="135" r="0.85" fill="#eeeaff" opacity="0.55"/><circle cx="316" cy="129" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="22" cy="32" r="0.85" fill="#eeeaff" opacity="0.32"/><circle cx="313" cy="131" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="253" cy="124" r="0.85" fill="#eeeaff" opacity="0.32"/><circle cx="8" cy="28" r="0.85" fill="#eeeaff" opacity="0.72"/><circle cx="147" cy="118" r="0.5" fill="#eeeaff" opacity="0.32"/><circle cx="70" cy="35" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="28" cy="56" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="97" cy="145" r="0.85" fill="#eeeaff" opacity="0.72"/><circle cx="265" cy="138" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="208" cy="62" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="317" cy="122" r="0.85" fill="#eeeaff" opacity="0.72"/><circle cx="242" cy="87" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="66" cy="137" r="0.85" fill="#eeeaff" opacity="0.72"/><circle cx="101" cy="78" r="1.1" fill="#eeeaff" opacity="0.55"/><circle cx="299" cy="46" r="0.5" fill="#eeeaff" opacity="0.72"/><circle cx="63" cy="112" r="0.5" fill="#eeeaff" opacity="0.32"/><circle cx="128" cy="101" r="0.85" fill="#eeeaff" opacity="0.32"/><circle cx="220" cy="82" r="1.1" fill="#eeeaff" opacity="0.72"/><circle cx="127" cy="72" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="19" cy="124" r="1.1" fill="#eeeaff" opacity="0.55"/><circle cx="135" cy="141" r="0.5" fill="#eeeaff" opacity="0.55"/><circle cx="189" cy="57" r="0.85" fill="#eeeaff" opacity="0.32"/><circle cx="230" cy="102" r="1.1" fill="#eeeaff" opacity="0.32"/><circle cx="125" cy="58" r="0.85" fill="#eeeaff" opacity="0.55"/><circle cx="155" cy="98" r="0.5" fill="#eeeaff" opacity="0.32"/><circle cx="36" cy="67" r="1.1" fill="#eeeaff" opacity="0.72"/><path d="M0 93Q114 65 127 9M0 133Q143 100 155 0" fill="none" stroke="#9bbfd3" opacity=".2" />
-</svg><svg class="jCompass" viewBox="14 0 132 132"><circle cx="80" cy="76" r="52" stroke="#c8e6ea" opacity=".35" fill="none"/><g transform="translate(19 5) scale(.74)"><path transform="rotate(0 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(6 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(12 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(18 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(24 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(30 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(36 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(42 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(48 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(54 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(60 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(66 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(72 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(78 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(84 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(90 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(96 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(102 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(108 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(114 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(120 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(126 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(132 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(138 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(144 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(150 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(156 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(162 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(168 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(174 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(180 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(186 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(192 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(198 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(204 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(210 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(216 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(222 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(228 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(234 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(240 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(246 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(252 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(258 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(264 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(270 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(276 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(282 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(288 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(294 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(300 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(306 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(312 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(318 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(324 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(330 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(336 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(342 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(348 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(354 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/>
+ <div class="jBio"><div class="jHero honorStage">${stageSky}<svg class="jCompass" viewBox="14 0 132 132"><circle cx="80" cy="76" r="52" stroke="#c8e6ea" opacity=".35" fill="none"/><g transform="translate(19 5) scale(.74)"><path transform="rotate(0 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(6 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(12 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(18 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(24 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(30 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(36 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(42 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(48 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(54 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(60 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(66 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(72 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(78 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(84 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(90 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(96 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(102 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(108 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(114 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(120 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(126 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(132 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(138 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(144 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(150 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(156 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(162 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(168 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(174 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(180 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(186 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(192 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(198 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(204 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(210 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(216 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(222 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(228 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(234 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(240 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(246 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(252 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(258 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(264 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(270 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(276 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(282 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(288 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(294 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(300 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(306 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(312 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(318 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(324 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(330 80 76)" d="M80 16v7" stroke="#99cbdb" opacity=".65"/><path transform="rotate(336 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(342 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(348 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/><path transform="rotate(354 80 76)" d="M80 16v3" stroke="#99cbdb" opacity=".65"/>
 <g transform="rotate(22 80 76)"><path fill="#649497" d="M80 12 89 67 126 76 89 85 80 140 71 85 34 76 71 67Z"/><path fill="#fff3d7" d="M80 12 89 67 80 76 71 67Z"/><path fill="#88e2d7" d="M80 12V76L71 67M80 76 89 85 80 140M80 76 126 76 89 67M80 76 34 76 71 85"/><circle cx="80" cy="76" r="7" fill="#142342" stroke="#fff6dc" stroke-width="2"/></g></g>
-</svg><svg class="jDunes" viewBox="0 115 358 63" preserveAspectRatio="xMidYMax slice"><path d="M0 115 Q40 144 106 143T216 167L0 178" fill="#505078"/><path d="M0 152Q93 121 162 150T358 142V178H0" fill="#925f65"/><path d="M0 152Q93 121 162 150 Q95 129 62 169H0" fill="#e69e78"/><path d="M0 165 Q91 140 161 154T358 139V178H0" fill="#2e3055"/><path d="M0 169Q176 163 226 154T358 139Q328 140 262 165L0 178" fill="#615079"/><path d="M0 152Q82 171 193 163T358 154V178H0Z" fill="#182046"/></svg></div>
- <h3>حيّاك، ${esc(st.n)}</h3><span class="jName">${esc(g.n||'')}</span>
- ${fl>=2?`<span class="jFire">${fl===2?'🔥 أسبوعان':flame(st.id)+(fl<=10?' أسابيع':' أسبوعًا')}</span>`:''}
- <div class="jPoints">${!see?'بانتظار الإعلان':fresh?'تبدأ رحلتك مع أول رصد':`<strong>${fmt(tot)}</strong> نقطة`}</div></div>
- ${!see?'تظهر نتائجك بعد إعلان المشرف.':fresh?'احضر الحلقة واكتب فائدة في الجدارية.':`<div class="jRow">${r[1]}<span>${next?.[1]||''}</span></div>
- <div class="jTrack"><i style="width:${next?Math.max(0,100*(tot-r[0])/(next[0]-r[0])):100}%"></i></div>
- ${next?'باقٍ لك '+fmt(next[0]-tot)+' نقطة للرتبة القادمة':'وصلت أعلى رتبة'}`}</div>
+</svg>
+ <h2>رحلتي</h2><h3>${esc(st.n)}</h3><span class="jName">${esc(g.n||'')}${fl>=2?` <span class="jFire">${fl===2?'🔥 أسبوعان':flame(st.id)+(fl<=10?' أسابيع':' أسبوعًا')}</span>`:''}</span>
+ <div class="jPoints">${!see?'بانتظار الإعلان':fresh?'تبدأ رحلتك مع أول رصد':`<strong>${fmt(tot)}</strong> نقطة`}</div>
+ ${!see?'<p>تظهر نتائجك بعد إعلان المشرف.</p>':fresh?'<p>احضر الحلقة واكتب فائدة في الجدارية.</p>':rankPath(tot)}${stageFront}</div>
  ${see?`<div id="jAward" role="status"></div>`:''}</div>
  <div class="jNow"><div class="jRow"><h3>هذا الأسبوع</h3>الأسبوع ${AR(cw)}</div>
  ${approved!==cw?weekWins(approved,approvedData):''}
- ${ms?`<p>مهمّتك — ${esc(ms.t)} ${x._msn?'<b>✓ أنجزتها</b>':see?'(+'+fmt(ms.p||0)+' نقاط)':''}</p>`:''}
- ${msg?`<div class="jMsg"><b>رسالة مشرفك عن الأسبوع ${AR(approved)}</b><br>${esc(msg)}</div>`:''}
- ${!ms&&!msg?'<p>شارك زملاءك فائدة من الحلقة في الجدارية.</p>':''}
- ${tr?`<a class="jRow" href="#track/${esc(tr.k)}"><span>مساري · ${esc(tr.n)}<br><small>${AR(trMeetingsOf(st.id).filter(l=>l.tr===tr.k).length)} من ${AR(TRLES(tr.k).filter(l=>!l.hide).length)} لقاءات</small></span>اللقاءات ←</a>`:''}
+ ${ms?`<div class="jMission"><small>مهمّتك</small><strong>${esc(ms.t)}</strong>${x._msn?'<b>✓ أنجزتها</b>':see&&+ms.p?`<b>لك ${pts(+ms.p)}</b>`:''}</div>`:''}
+ ${msg?`<div class="jMsg"><b>رسالة مشرفك عن الأسبوع ${AR(approved)}</b><p>${esc(msg)}</p></div>`:''}
+ ${!ms&&!msg?'<div class="jMission"><strong>شارك زملاءك فائدة من الحلقة</strong><a href="#wall">اكتب فائدتك ←</a></div>':''}
+ ${tr?`<a class="jRow" href="#track/${esc(tr.k)}"><span>${esc(tr.n)}<br><small>كتبت في ${AR(trMeetingsOf(st.id).filter(l=>l.tr===tr.k).length)} من ${AR(TRLES(tr.k).filter(l=>!l.hide).length)}</small></span>اللقاءات ←</a>`:''}
  <details><summary>فوائدي في الجدارية</summary>${S.ben.filter(b=>b.s===st.id&&!b.hide&&benVisible(b)).map(b=>`<p>${esc(b.txt||'')}</p>`).join('')}<a href="#wall">الجدارية ←</a></details></div>
  ${see?`<div class="jSide">${quranMap(st)}${journeyLog(st,g,ws,tot)}</div>`:''}
  <div class="jFoot"><button class="${see?'ghost':'primary'}" data-act="howto">كيف أجمع النقاط؟</button>${isStaff()?'':'<button class="ghost" data-act="logout-g">خروج من المكوك</button>'}</div></section>`
@@ -3954,7 +4158,7 @@ function openHowto(){const D=$('#dlg');if(!D)return;const m=M(),B=m.bonus||[]
     ${MSN().length?'<li><span>مهمة الأسبوع السرية</span><span class="tn">تظهر أول الأسبوع</span></li>':''}</ul></div>
    <button class="primary" data-close style="width:100%;margin-top:10px">فهمت، يلا نبدأ</button>`;D.showModal()}
 const seatConflict='هذا الاسم مستخدم على جهاز آخر. إذا غيّرت جوالك اطلب من مشرفك فكّ الربط.'
-let seatNotice='',joinTimer,joiningBusy=false,leaving=false
+let seatNotice='',joinShown='',joinTimer,joiningBusy=false,leaving=false
 function openLogin(){
  $('#dlg').close()
  go('join')
@@ -3976,9 +4180,8 @@ function joinView(r,live){
  const intro=`<div class="step">${['المكوك','الرمز','الاسم'].map((a,i)=>`<span ${step===i+1?'aria-current="step"':''}>${a}</span>`).join('<i></i>')}</div>`
  let html=''
  if(step===1){
-  html=`<h2>من أي مكوك أنت؟</h2>
-  <div class="joinDeck"><svg class="ridge" aria-hidden="true" viewBox="0 0 600 100" preserveAspectRatio="none"><path fill="var(--fl-dune-base)" d="M0 47C130 0 191 86 340 43S512 13 600 40V100H0Z"/><path fill="var(--fl-dune-indigo)" d="M0 50C130 3 191 89 340 46S512 16 600 43V100H0Z"/><path fill="var(--fl-dune-near)" d="M0 87Q110 42 300 74T600 68V100H0Z"/></svg>
-  <div class="docks">${G().map(x=>`<button style="--ship:${safeC(x.c)}" data-go="join/${encodeURIComponent(x.id)}">${art(x)}<b>${esc(x.n)}</b></button>`).join('')}</div></div>
+  html=`<h2 class="joinLead">في السماء آلاف النجوم</h2><p class="joinAsk">هذا الترم، وش بيكون اسمك؟ اختر مكوكك.</p>
+  <div class="joinDeck">  <div class="docks">${G().map(x=>`<button style="--ship:${safeC(x.c)}" data-go="join/${encodeURIComponent(x.id)}">${art(x)}<b>${esc(x.n)}</b></button>`).join('')}</div></div>
   <div role="alert">${esc(seatNotice)}</div>
   <button class="quiet" data-act="howto">كيف أجمع النقاط؟</button>
   <button class="quiet" id="stf">دخول المشرف</button>`
@@ -4005,6 +4208,9 @@ function joinView(r,live){
   <p id="noName" ${crew.length?'hidden':''}>لم نجد اسمك. راجع مشرف المكوك.</p>
   <div id="seatError" role="alert">${esc(seatNotice)}</div><button class="quiet" data-act="logout-g">خروج من المكوك</button></div>`
  }
+ // لا يُعاد الرسم إذا لم يتغيّر المحتوى، حتى لا تضيع ضغطة وقعت لحظة وصول تحديث.
+ if(live&&joinShown===html&&v.querySelector('.join')?.dataset.key===key)return
+ joinShown=html
  v.innerHTML=`<section class="join" data-key="${esc(key)}">${intro}${html}</section>`
  if($('#stf'))$('#stf').onclick=openStaff
  if($('#pinx'))bindPin(g)
