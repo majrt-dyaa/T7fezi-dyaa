@@ -340,14 +340,22 @@ svg.planet{overflow:visible;display:block}
 .adminNav{display:grid;align-content:start;gap:8px}
 .adminSection{border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .adminSection summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px;cursor:pointer;font-weight:700}
-.adminSection summary::after{content:"";width:7px;height:7px;border-inline-end:2px solid currentColor;border-block-end:2px solid currentColor;transform:rotate(45deg);margin-inline-end:4px}
-.adminSection[open] summary::after{transform:rotate(225deg)}
+.adminSection summary::after,.adminMenu span::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);margin-inline-end:4px}
+.adminSection[open] summary::after,.adminNav.open .adminMenu span::after{transform:translateY(2px) rotate(225deg)}
 .adminSection:has([aria-current="page"]) summary{color:var(--teal)}
 .adminSectionLinks{display:grid;gap:4px;padding:0 8px 8px}
-.adminSectionLinks a{display:flex;align-items:center;min-height:44px;padding:7px 9px;border:1px solid transparent;border-radius:8px;color:var(--ink);font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.adminSectionLinks a{display:flex;align-items:center;min-height:44px;padding:7px 9px;border:1px solid transparent;border-radius:8px;color:var(--ink);font-size:15px;line-height:1.4;text-decoration:none;overflow-wrap:anywhere}
 .adminSectionLinks a[aria-current="page"]{background:var(--field);border-color:var(--line);color:var(--teal);font-weight:700}
 .adminNav :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-@media(max-width:860px){.adminSectionLinks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.adminMenu{display:none}.adminSections{display:grid;gap:8px}
+/* على الجوال سطر واحد باسم الصفحة الحالية، والأقسام تنفتح عند الطلب. */
+@media(max-width:860px){
+.adminMenu{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:8px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--surface);color:var(--ink);font-size:16px;text-align:start}
+.adminMenu b{color:var(--teal2);overflow-wrap:anywhere}
+.adminMenu span{display:flex;align-items:center;gap:10px;flex:none;color:var(--mute);font-size:14px}
+.adminNav:not(.open) .adminSections{display:none}
+.adminSectionLinks{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 .sc td select,.sc td input{min-width:120px;padding:6px 8px}
 .sc td.t{font-weight:700;color:var(--gold);text-align:center}
 .lock{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;border:1px dashed var(--orange);color:var(--orange);font-size:14px;margin-bottom:12px}
@@ -4140,9 +4148,11 @@ const ADMIN_SECTIONS=[
  ['reports','التقارير والعرض',['rep','cert','show']],
  ['settings','إعدادات الترم',['set']]
 ];
-function adminNavigation(tabs,openGroups){
+function adminNavigation(tabs,openGroups,menuOpen){
  const labels=new Map(tabs);
- return `<nav class="adminNav" aria-label="أقسام الإدارة">${ADMIN_SECTIONS.map(([id,title,keys])=>{
+ return `<nav class="adminNav ${menuOpen?'open':''}" aria-label="أقسام الإدارة">
+  <button type="button" class="adminMenu" data-act="adminMenu" aria-expanded="${menuOpen}" aria-controls="adminSections"><b>${labels.get(admTab)}</b><span>كل الصفحات</span></button>
+  <div class="adminSections" id="adminSections">${ADMIN_SECTIONS.map(([id,title,keys])=>{
   const available=keys.filter(k=>labels.has(k));
   if(!available.length)return '';
   const open=available.includes(admTab)||openGroups.includes(id);
@@ -4150,16 +4160,22 @@ function adminNavigation(tabs,openGroups){
    <summary>${title}</summary><div class="adminSectionLinks">
    ${available.map(k=>`<a href="#admin/${k}" ${admTab===k?'aria-current="page"':''}>${labels.get(k)}</a>`).join('')}
    </div></details>`;
- }).join('')}</nav>`;
+ }).join('')}</div></nav>`;
 }
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||$('#dlg')?.open)return
+ const nav=$('.adminNav.open')
+ if(nav?.contains(document.activeElement)&&$('.adminMenu',nav).offsetWidth){$('.adminMenu',nav).focus();$('.adminMenu',nav).click()}
+});
 function vAdmin(r){
   const samePage=!r.a||r.a===admTab;
   const openGroups=samePage?$$('.adminSection[open]').map(el=>el.dataset.adminSection):[];
+  const menuOpen=samePage&&!!$('.adminNav.open');
   if(r.a)admTab=r.a;
   const tabs=ADM.filter(t=>(isAdmin()||SUP_TABS.includes(t[0]))&&(t[0]!=='auc'||AUCON()));if(!tabs.find(t=>t[0]===admTab))admTab=tabs[0][0];
   const body={rep:aRep,dash:aDash,scores:aScores,bonus:aBonus,groups:aGroups,students:aStudents,auc:aAuc,wall:aWall,vis:aVis,ev:aEv,qr:aQuick,mis:aMis,plus:aPlus,par:aPar,cert:aCert,show:aShow,set:aSet}[admTab]();
   return `<div class="vh"><div><div class="k">لوحة التحكم · ${esc(S.staff.n)}</div><h2>⚙ الإدارة</h2></div></div>
-  <div class="adm">${adminNavigation(tabs,openGroups)}<div>${body}</div></div>`}
+  <div class="adm">${adminNavigation(tabs,openGroups,menuOpen)}<div>${body}</div></div>`}
 vAdmin.after=()=>{const f=window['after_'+admTab];if(f)f()};
 
 /* --- المتابعة (مستوحاة من البرنامج الذهبي) --- */
@@ -4823,6 +4839,7 @@ document.addEventListener('click',async e=>{
    for(const b of $$('.jmStop'))b.setAttribute('aria-pressed',String(b===t))
    if(c)c.textContent=wLabel(w)+' — '+nm[d.l]
    const go=$('#qlog');if(go){go.hidden=!$(`#jLog [data-jweek="${w}"]`);go.dataset.w=w}}
+  if(d.act==='adminMenu')t.setAttribute('aria-expanded',String(t.closest('.adminNav').classList.toggle('open')))
   if(d.act==='qmlog'){const log=$('#jLog'),b=log&&$(`[data-jweek="${+d.w}"]`,log)
    if(b){log.open=true;b.click();b.focus({preventScroll:true});log.scrollIntoView({block:'start',behavior:RED()?'auto':'smooth'})}}
   if(d.viewas&&isStaff()){const st=sOf(d.viewas);if(st){setSess({g:st.g,sid:st.id,va:1});go('me');toast('تشوف الآن صفحة '+st.n.split(' ')[0])}}
