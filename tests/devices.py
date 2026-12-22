@@ -19,7 +19,7 @@ with sync_playwright() as p:
  E("go('admin/students')")
  t.click('.seats summary');t.click('[data-free="s0"]')
  expect(t.locator('[data-free=s0]')).to_have_count(0)
- t.click('[data-viewas=s0]');t.wait_for_selector('.journey')
+ t.click('[data-card=s0] summary');t.click('[data-viewas=s0]');t.wait_for_selector('.journey')
  assert E("sess().va&&!JSON.parse(localStorage['majrah-term-demo-v3']).claims.s0")
  t.click('[data-act=vaexit]');t.wait_for_selector('.adm')
  E("async()=>{await Store.logout();go('join')}")
