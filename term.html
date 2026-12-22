@@ -257,7 +257,9 @@ svg.planet{overflow:visible;display:block}
 /* ---------- صفحة المجموعة ---------- */
 .archivePage{max-width:900px;margin-inline:auto}
 .archivePage .skyTitle{position:static;background:none}
-.archivePage h3{font-size:22px;margin-block:18px 10px}
+.archivePage :is(h2,h3,h4){font-family:thmanyahserifdisplay,thmanyahsans,Marks,sans-serif;font-weight:700}
+.archivePage .skyTitle h2{font-size:clamp(26px,4vw,34px);line-height:1.5}
+.archivePage h3{font-size:23px;margin-block:18px 10px}
 .archiveJump{display:flex;gap:8px;flex-wrap:wrap;margin-block:12px}
 .archiveJump button{min-height:44px}
 .archiveTimeline{list-style:none;margin:0;padding-inline-start:16px;border-inline-start:1px solid var(--line)}
@@ -357,7 +359,7 @@ svg.planet{overflow:visible;display:block}
 .adminNav:not(.open) .adminSections{display:none}
 .adminSectionLinks{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-.sc td select,.sc td input{min-width:120px;padding:6px 8px}
+.sc td select,.sc td input{min-width:140px;padding:6px 8px}
 .sc td.t{font-weight:700;color:var(--gold);text-align:center}
 .lock{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;border:1px dashed var(--orange);color:var(--orange);font-size:14px;margin-bottom:12px}
 .heat{display:inline-block;min-width:44px;text-align:center;border-radius:6px;padding:2px 6px;font-variant-numeric:tabular-nums}

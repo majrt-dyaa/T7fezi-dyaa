@@ -55,7 +55,7 @@ description: "المواصفات المرجعية لنظام تصميم مجرّ
 
 ## 3. الطباعة (Typography Scale)
 
-**الخطوط:** ثمانية للعناوين (`thmanyahserifdisplay` 700) للعناوين والأرقام الكبيرة، وثمانية الرقمي (`thmanyahsans` 400 و700) لكل ما سواها.
+**الخطوط:** ثمانية للعناوين (`thmanyahserifdisplay` 700) للعناوين، وثمانية الرقمي (`thmanyahsans` 400 و700) للنص والأرقام. أرقام الخط متفاوتة العرض ولا يدعم `tabular-nums`، فتُثبَّت خانة الأرقام المتحركة بعرض أدنى.
 
 | الرمز | الحجم / الارتفاع | الخط | الاستخدام |
 |---|---|---|---|
@@ -66,7 +66,7 @@ description: "المواصفات المرجعية لنظام تصميم مجرّ
 | `--fs-h3` | 20px / 1.4 | thmanyahserifdisplay 700 | عنوان بطاقة |
 | `--fs-h2` | 26px / 1.3 (الكمبيوتر 30px) | thmanyahserifdisplay 700 | عنوان صفحة |
 | `--fs-h1` | 34px / 1.2 (الكمبيوتر 40px) | thmanyahserifdisplay 700 | بطل المشهد |
-| `--fs-num` | 34–40px / 1 | thmanyahserifdisplay 700، tabular-nums | الرقم البطل |
+| `--fs-num` | 34–40px / 1 | thmanyahsans 700 | الرقم البطل |
 | `--fs-display` | 48–56px | thmanyahserifdisplay 700 | شاشة الحلقة فقط |
 
 **قواعد الطباعة:**
