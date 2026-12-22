@@ -2170,10 +2170,8 @@ const wX=(w,sid)=>weekAllowed(w)?S.raw['w'+w]?.[sid]||{}:{};
 /* ---------- الإضافات التحفيزية ---------- */
 const MSN=()=>(M().msn||[]).filter(x=>x&&x.t);
 const msnOf=w=>MSN().find(x=>+x.w===+w);
-const BUD=()=>(M().bud||[]).filter(x=>x&&x.a&&x.b);
-const budOf=sid=>{const p=BUD().find(x=>x.a===sid||x.b===sid);return p?(p.a===sid?p.b:p.a):null};
 const MSG_T={a:'أحسنت هذا الأسبوع، استمر 🌟',b:'حفظك يرفع الرأس، بارك الله فيك',c:'حضورك ومواظبتك مثال يُحتذى',d:'فوائدك في الجدارية جميلة، زادك الله علمًا',e:'تقدّمك واضح، فخورين فيك',f:'أخلاقك قدوة لزملائك',g:'همّتك عالية، واصل يا بطل'};
-/* النقاط تُثبَّت لحظة التعليم ({p}) فلا يغيّرها تعديل الإعدادات أو حذف الرفيق لاحقًا */
+/* النقاط تُثبَّت لحظة التعليم ({p}) فلا يغيّرها تعديل الإعدادات لاحقًا. ‏_bud نقاط قديمة من ميزة أُزيلت: تبقى محسوبة لمن سُجّلت له فلا يتغيّر مجموعه */
 const frozenP=(v,live)=>v&&typeof v==='object'?Math.max(0,+v.p||0):v?Math.max(0,+live||0):0;
 function extraPts(w,sid){const x=wX(w,sid);return frozenP(x._msn,(msnOf(w)||{}).p)+frozenP(x._bud,M().budPts??3)}
 const nn=v=>Math.max(0,+toLatin(String(v))||0);
@@ -3642,7 +3640,7 @@ function progressText(id,short=false){
 function weekWins(w,x){
  if(!w)return ''
  return (x._msn?`<p><b>✓ أنجزت مهمة الأسبوع ${AR(w)}</b></p>`:'')+
-        (x._bud?`<p><b>✓ راجعت مع رفيقك في الأسبوع ${AR(w)}</b></p>`:'')
+        (x._bud?`<p><b>✓ نقاط إضافية في الأسبوع ${AR(w)}</b></p>`:'')
 }
 function journeyWeek(st,w){
  const sc=wScore(w,st.id),bonus=BON().filter(b=>b.s===st.id&&!b.void&&+b.w===w)
@@ -3680,7 +3678,7 @@ function vMe(){
   const s=sess();if(!s)return `<div class="empty"><b>🧭</b>ادخل برمز مكوكك أولًا <div style="margin-top:10px"><button class="primary" data-act="login">دخول المكوك</button></div></div>`;
   const st=s.sid&&sOf(s.sid);if(!st)return '<button data-act="logout-g">خروج من المكوك</button>';
  const g=gOf(st.g)||{},see=journeyVisible(),cw=curWeek(),ws=see?released().filter(w=>w<=cw):[]
- const x=ws.includes(cw)?wX(cw,st.id):{},ms=msnOf(cw),buddy=sOf(budOf(st.id)),tr=st.tr&&trOf(st.tr)
+ const x=ws.includes(cw)?wX(cw,st.id):{},ms=msnOf(cw),tr=st.tr&&trOf(st.tr)
  const tot=see?sTotal(st.id):0,r=rankOf(tot),next=RANKS().find(a=>a[0]>tot),fl=see?streakOf(st.id).n:0
  const fresh=!ws.some(w=>Object.keys(wScore(w,st.id)).length||sWeek(w,st.id))
  // عند النشر الفوري نستخدم أحدث أسبوع فيه رصد، لا أحدث رسالة.
@@ -3705,9 +3703,8 @@ function vMe(){
  <div class="jNow"><div class="jRow"><h3>هذا الأسبوع</h3>الأسبوع ${AR(cw)}</div>
  ${approved!==cw?weekWins(approved,approvedData):''}
  ${ms?`<p>مهمّتك — ${esc(ms.t)} ${x._msn?'<b>✓ أنجزتها</b>':see?'(+'+fmt(ms.p||0)+' نقاط)':''}</p>`:''}
- ${buddy?`<p>رفيقك في المراجعة — ${esc(buddy.n)} ${x._bud?'✓ تراجعتوا هالأسبوع':see?'(+'+fmt(M().budPts??3)+' نقاط)':''}</p>`:''}
  ${msg?`<div class="jMsg"><b>رسالة مشرفك عن الأسبوع ${AR(approved)}</b><br>${esc(msg)}</div>`:''}
- ${!ms&&!buddy&&!msg?'<p>شارك زملاءك فائدة من الحلقة في الجدارية.</p>':''}
+ ${!ms&&!msg?'<p>شارك زملاءك فائدة من الحلقة في الجدارية.</p>':''}
  ${tr?`<a class="jRow" href="#track/${esc(tr.k)}"><span>مساري · ${esc(tr.n)}<br><small>${AR(trMeetingsOf(st.id).filter(l=>l.tr===tr.k).length)} من ${AR(TRLES(tr.k).filter(l=>!l.hide).length)} لقاءات</small></span>اللقاءات ←</a>`:''}
  <details><summary>فوائدي في الجدارية</summary>${S.ben.filter(b=>b.s===st.id&&!b.hide&&benVisible(b)).map(b=>`<p>${esc(b.txt||'')}</p>`).join('')}<a href="#wall">الجدارية ←</a></details></div>
  ${see?`<div class="jSide">${quranMap(st)}${journeyLog(st,g,ws,tot)}</div>`:''}
@@ -3739,7 +3736,6 @@ function qBadges(sid,ws){const enj=items().find(i=>i.k==='enj'),B=BON().filter(b
   const mx=weekMax()||1,v=ws.map(w=>({w,v:sWeek(w,sid),r:Object.keys(wScore(w,sid)).length>0}));
   const azm=v.some((x,i)=>i>0&&v[i-1].r&&x.r&&v[i-1].v<mx*.5&&x.v>=mx*.8);
   const back=v.some((x,i)=>i>=2&&v[i-1].r&&v[i-2].r&&x.r&&(v[i-1].v+v[i-2].v)>0&&x.v>=1.3*(v[i-1].v+v[i-2].v)/2&&x.v>=mx*.5);
-  const bud=ws.filter(w=>wX(w,sid)._bud).length;/* يبقى محسوبًا حتى لو انحذف الاقتران */
   const champ=Array.from({length:seasonsCount()},(_,i)=>i+1).some(i=>seasonChamps(i).includes(sid));
   const perf=ws.filter(w=>itemsSum(w,sid)>=mx).length;
   const star=ws.map(w=>{const x=sWeek(w,sid);return x>0&&ST().every(y=>sWeek(w,y.id)<=x)});const twoStar=star.some((x,i)=>i>0&&x&&star[i-1]);
@@ -3751,7 +3747,6 @@ function qBadges(sid,ws){const enj=items().find(i=>i.k==='enj'),B=BON().filter(b
    ['⛰️','الثبات','حضور الحلقة كاملًا ٨ أسابيع متتالية',sbt>=8],
    ['🌅','العزيمة','عاد بقوة بعد أسبوع صعب',azm],
    ['🚀','العودة الكبرى','قفز أسبوعه ٣٠٪ فوق معدله',back],
-   ['🤝','خير الرفيق','راجع مع رفيقه ٤ أسابيع',bud>=4],
    ['🏅','بطل الموسم','الأول في موسم من مواسم الترم',champ]];
   const LG=[['🪐','الكوكب الكامل','الدرجة الكاملة في ٣ أسابيع',perf>=3],['🖋️','قلم المسار','كتب فائدة في كل لقاءات مساره',trAll],['🌠','الشهاب الثاقب','نجم الأسبوع أسبوعين متتاليين',twoStar]];
   return L.concat(LG.map(b=>b[3]?b.concat(['lg']):['🔒','وسام أسطوري','شرطه سرّي… اكتشفه بنفسك',false,'lg']))}
@@ -3956,7 +3951,7 @@ function openHowto(){const D=$('#dlg');if(!D)return;const m=M(),B=m.bonus||[]
    ${C.map(c=>`<div class="how"><b>${esc(c.n)}</b><ul>${(c.items||[]).map(i=>`<li><span>${esc(i.n)}</span><span class="tn">حتى ${AR(itemMax(Object.assign({},i)))}</span></li>`).join('')}</ul></div>`).join('')}
    <div class="how"><b>نقاط إضافية</b><ul>${B.filter(b=>!b.neg).map(b=>`<li><span>${esc(b.n)}</span><span class="tn">حتى ${AR(b.max)}</span></li>`).join('')}
     ${+m.benBonus?`<li><span>فائدة في الجدارية</span><span class="tn">+${AR(+m.benBonus)} لكل فائدة</span></li>`:''}${(!sid||track)&&trBonus()?`<li><span>فوائد لقاء مسارك</span><span class="tn">+${AR(trBonus())} لكل لقاء</span></li>`:''}
-    ${MSN().length?'<li><span>مهمة الأسبوع السرية</span><span class="tn">تظهر أول الأسبوع</span></li>':''}${BUD().length?`<li><span>المراجعة مع رفيقك</span><span class="tn">+${AR(+(m.budPts??3))}</span></li>`:''}</ul></div>
+    ${MSN().length?'<li><span>مهمة الأسبوع السرية</span><span class="tn">تظهر أول الأسبوع</span></li>':''}</ul></div>
    <button class="primary" data-close style="width:100%;margin-top:10px">فهمت، يلا نبدأ</button>`;D.showModal()}
 const seatConflict='هذا الاسم مستخدم على جهاز آخر. إذا غيّرت جوالك اطلب من مشرفك فكّ الربط.'
 let seatNotice='',joinTimer,joiningBusy=false,leaving=false
@@ -4145,7 +4140,7 @@ $('#who').onclick=openWho;
    الإدارة
    ===================================================================== */
 let admTab='dash',scG='',scW=0,scC='',bonG='',stG='',showOpt={from:1,to:0,order:'asc',per:'none'};
-const ADM=[['dash','📊 المتابعة'],['rep','📑 التقارير'],['par','👨‍👦 أولياء الأمور'],['cert','🏅 الشهادات'],['qr','⚡ الرصد السريع'],['scores','✍️ تسجيل الدرجات'],['bonus','⭐ البونص والخصم'],['groups','🪐 المجموعات والرموز'],['students','👥 الطلاب'],['auc','🛰️ المزادات'],['wall','📌 الجدارية'],['vis','👁 الظهور والإعلان'],['ev','⚡ الأحداث والتحديات'],['mis','🤝 المهمات والرفقة'],['plus','🎯 الإضافات التحفيزية'],['show','🎬 العرض التقديمي'],['set','⚙ الإعدادات']];
+const ADM=[['dash','📊 المتابعة'],['rep','📑 التقارير'],['par','👨‍👦 أولياء الأمور'],['cert','🏅 الشهادات'],['qr','⚡ الرصد السريع'],['scores','✍️ تسجيل الدرجات'],['bonus','⭐ البونص والخصم'],['groups','🪐 المجموعات والرموز'],['students','👥 الطلاب'],['auc','🛰️ المزادات'],['wall','📌 الجدارية'],['vis','👁 الظهور والإعلان'],['ev','⚡ الأحداث والتحديات'],['mis','🎯 مهمات الأسبوع'],['plus','🎯 الإضافات التحفيزية'],['show','🎬 العرض التقديمي'],['set','⚙ الإعدادات']];
 const SUP_TABS=['students','dash','qr','mis','scores','bonus','show'];
 const ADMIN_SECTIONS=[
  ['work','المتابعة والرصد',['dash','qr','scores','bonus','vis']],
@@ -4626,33 +4621,26 @@ function aMis(){const gs=myGroups();if(!gs.length)return'<div class="empty"><b>�
   return`<div class="qr-chips" role="tablist" aria-label="المكوك">${G().filter(x=>gs.includes(x.id)).map(x=>`<button data-mg="${x.id}" aria-current="${x.id===misG}" style="${x.id===misG?`background:${x.c};border-color:${x.c}`:''}">${esc(x.e||'')} ${esc(x.n)}</button>`).join('')}</div>
    <div class="row" style="margin:8px 0"><select id="misW" style="width:auto;flex:1" aria-label="الأسبوع">${weeks().map(w=>`<option value="${w.n}" ${w.n===misW?'selected':''}>${wLabel(w.n)}</option>`).join('')}</select></div>
    <div class="card" style="margin-bottom:10px"><b>🎯 مهمة ${wLabel(misW).split(' (')[0]}</b><p class="note">${ms?esc(ms.t)+' · +'+AR(+ms.p||0)+' نقاط':'ما فيه مهمة لهذا الأسبوع. المدير يضيفها من «الإضافات التحفيزية».'}</p></div>
-   <div class="mis-list">${mem.map(s=>{const x=wX(misW,s.id),bd=budOf(s.id);return`<div class="mis-st" style="--c:${g.c}"><div class="hd"><span class="av" style="--c:${g.c}">${esc(ini(s.n))}</span><b>${esc(s.n)}</b></div>
-    <div class="row">${ms?`<button class="sm ${x._msn?'teal':''}" data-mx="${s.id}|_msn" aria-pressed="${!!x._msn}">${x._msn?'✓ ':''}أنجز المهمة</button>`:''}${bd?`<button class="sm ${x._bud?'teal':''}" data-mx="${s.id}|_bud" aria-pressed="${!!x._bud}" title="رفيقه: ${esc((sOf(bd)||{}).n||'')}">${x._bud?'✓ ':''}راجع مع رفيقه</button>`:''}
+   <div class="mis-list">${mem.map(s=>{const x=wX(misW,s.id);return`<div class="mis-st" style="--c:${g.c}"><div class="hd"><span class="av" style="--c:${g.c}">${esc(ini(s.n))}</span><b>${esc(s.n)}</b></div>
+    <div class="row">${ms?`<button class="sm ${x._msn?'teal':''}" data-mx="${s.id}|_msn" aria-pressed="${!!x._msn}">${x._msn?'✓ ':''}أنجز المهمة</button>`:''}
      <select data-msg="${s.id}" aria-label="رسالة تشجيع"><option value="">رسالة تشجيع…</option>${Object.entries(MSG_T).map(([k,t])=>`<option value="${k}" ${x._msg===k?'selected':''}>${t}</option>`).join('')}</select></div></div>`}).join('')||'<div class="empty">ما فيه طلاب</div>'}</div>
    <p class="note">كل ضغطة تنحفظ مباشرة. الرسائل ثناء فقط، وتظهر للطالب في «رحلتي».</p>`}
 window.after_mis=()=>{const w=$('#misW');if(w)w.onchange=()=>{misW=+w.value;RENDER()};
   $$('[data-msg]').forEach(el=>el.onchange=async()=>{try{await Store.merge('w'+misW,{[el.dataset.msg]:{_msg:el.value||null}});toast('✔ حُفظت الرسالة')}catch(e){toast('تعذّر الحفظ: '+(e.code||e.message),1)}})};
-function aPlus(){if(!isAdmin())return'';const m=M(),n=+m.weeks||16,ms=m.msn||[],B=BUD(),S2=ST();
-  const opt=(sel)=>`<option value="">—</option>${G().map(g=>`<optgroup label="${esc(g.n)}">${members(g.id).map(x=>`<option value="${x.id}" ${sel===x.id?'selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}`;
-  return`<div class="card"><b>🎯 المهمات السرية الأسبوعية</b><p class="note">تظهر للطلاب أول الأسبوع، والمشرف يعلّم مين أنجزها من «المهمات والرفقة».</p>
+function aPlus(){if(!isAdmin())return'';const m=M(),n=+m.weeks||16,ms=m.msn||[];
+  return`<div class="card"><b>🎯 المهمات السرية الأسبوعية</b><p class="note">تظهر للطلاب أول الأسبوع، والمشرف يعلّم مين أنجزها من «مهمات الأسبوع».</p>
    <div class="msn-ed">${Array.from({length:n},(_,i)=>i+1).map(w=>{const x=ms.find(y=>+y.w===w)||{};return`<div class="row"><span class="mu" style="min-width:76px">${wLabel(w).split(' (')[0]}</span><input data-mt="${w}" aria-label="مهمة ${wLabel(w).split(' (')[0]}" value="${esc(x.t||'')}" placeholder="مثال: راجع جزء عمّ مع والدك" style="flex:1"><input data-mp="${w}" aria-label="نقاط مهمة ${wLabel(w).split(' (')[0]}" value="${x.p??5}" inputmode="numeric" min="0" dir="ltr" style="width:70px" aria-label="النقاط"></div>`}).join('')}</div>
    <button class="primary" id="msnSave">حفظ المهمات</button></div>
-  <div class="card" style="margin-top:14px"><b>🤝 رفيق الرحلة</b><p class="note">اقرن الطلاب اثنين اثنين للمراجعة. كل أسبوع يراجعون فيه يكسب كل واحد +${AR(+(m.budPts??3))} نقاط.</p>
-   ${B.map((p,i)=>`<div class="row"><span>${esc((sOf(p.a)||{}).n||'؟')} ⟷ ${esc((sOf(p.b)||{}).n||'؟')}</span><button class="sm danger" data-budrm="${i}">حذف</button></div>`).join('')||'<p class="mu">ما فيه أزواج بعد.</p>'}
-   <div class="row" style="margin-top:8px"><label class="vh2" for="budA">الطالب الأول</label><select id="budA" aria-label="الطالب الأول">${opt('')}</select><span aria-hidden="true">⟷</span><label class="vh2" for="budB">الطالب الثاني</label><select id="budB" aria-label="الطالب الثاني">${opt('')}</select><button class="sm" id="budAdd">إضافة</button></div></div>
   <div class="card" style="margin-top:14px"><b>⚙ الإعدادات</b>
    <label class="row"><input type="checkbox" id="rsOn" ${RESCUE_ON()?'checked':''}> مهمة إنقاذ المكوك لآخر مكوكين</label>
    <p class="note">تعديل هذي القيم يسري على الأسابيع الجاية فقط. اللي انحسب قبل يبقى مثل ما هو.</p>
    <div class="row"><label for="rsKm">جائزة الإنقاذ (كم)</label><input id="rsKm" value="${m.rescueKm??10}" inputmode="decimal" dir="ltr" style="width:80px"></div>
-   <div class="row"><label for="bdPts">نقاط رفيق الرحلة</label><input id="bdPts" value="${m.budPts??3}" inputmode="decimal" dir="ltr" style="width:80px"></div>
    <div class="row"><label for="ssLen">طول الموسم (أسابيع)</label><input id="ssLen" value="${SEASON()}" inputmode="numeric" dir="ltr" style="width:80px"></div>
    <label class="row"><input type="checkbox" id="hvOn" ${m.harvest?'checked':''}> إظهار «حصاد الرحلة» الآن (يظهر تلقائيًا في آخر أسبوع)</label>
    <button class="primary" id="plusSave">حفظ الإعدادات</button></div>`}
 window.after_plus=()=>{const ms=$('#msnSave');if(!ms)return;
   ms.onclick=async()=>{const L=[];$$('[data-mt]').forEach(el=>{const t=el.value.trim();if(t)L.push({w:+el.dataset.mt,t,p:nn($(`[data-mp="${el.dataset.mt}"]`).value)})});await Store.merge('meta',{msn:L});toast('✔ حُفظت المهمات')};
-  $('#budAdd').onclick=async()=>{const a=$('#budA').value,b=$('#budB').value;if(!a||!b||a===b)return toast('اختر طالبين مختلفين',1);if(budOf(a)||budOf(b))return toast('أحدهما له رفيق من قبل',1);await Store.merge('meta',{bud:BUD().concat([{a,b}])})};
-  $$('[data-budrm]').forEach(el=>el.onclick=async()=>{const L=BUD();L.splice(+el.dataset.budrm,1);await Store.merge('meta',{bud:L})});
-  $('#plusSave').onclick=async()=>{await Store.merge('meta',{rescueOn:$('#rsOn').checked,rescueKm:nn($('#rsKm').value),budPts:nn($('#bdPts').value),seasonLen:Math.max(2,+toLatin($('#ssLen').value)||4),harvest:$('#hvOn').checked});toast('✔ حُفظت')}};
+  $('#plusSave').onclick=async()=>{await Store.merge('meta',{rescueOn:$('#rsOn').checked,rescueKm:nn($('#rsKm').value),seasonLen:Math.max(2,+toLatin($('#ssLen').value)||4),harvest:$('#hvOn').checked});toast('✔ حُفظت')}};
 let qrG='',qrW=0,qrK='';
 function aQuick(){
   const gs=myGroups();if(!gs.length)return'<div class="empty"><b>🪐</b>ما عندك مكوكات مرتبطة بحسابك. اطلب من المدير يربطك بمكوكك.</div>';
@@ -4851,7 +4839,7 @@ document.addEventListener('click',async e=>{
   if(d.viewas&&isStaff()){const st=sOf(d.viewas);if(st){setSess({g:st.g,sid:st.id,va:1});go('me');toast('تشوف الآن صفحة '+st.n.split(' ')[0])}}
   if(d.act==='vaexit'){setSess(null);go('admin/students');RENDER()}
   if(d.act==='harvestImg')harvestImg(d.sid);
-  if(d.mx!==undefined&&isStaff()){const [sid,k,v]=d.mx.split('|'),cur=wX(misW,sid)[k];const nv=k==='_msg'?(v||null):cur?null:{p:k==='_msn'?nn((msnOf(misW)||{}).p):nn(M().budPts??3),...(k==='_bud'?{b:budOf(sid)}:{})};try{await Store.merge('w'+misW,{[sid]:{[k]:nv}});buzz(10)}catch(e){toast('تعذّر الحفظ: '+(e.code||e.message),1)}}
+  if(d.mx!==undefined&&isStaff()){const [sid,k,v]=d.mx.split('|'),cur=wX(misW,sid)[k];const nv=k==='_msg'?(v||null):cur?null:{p:nn((msnOf(misW)||{}).p)};try{await Store.merge('w'+misW,{[sid]:{[k]:nv}});buzz(10)}catch(e){toast('تعذّر الحفظ: '+(e.code||e.message),1)}}
   if(d.mg!==undefined)misG=d.mg,RENDER();
   if(d.act==='tkp'){LS.set('majrah-tk',tkPaused()?'on':'off');RENDER();setTimeout(()=>{const b=$('.tkp');b&&b.focus({preventScroll:true})},0)}
   if(d.act==='howto')openHowto();
