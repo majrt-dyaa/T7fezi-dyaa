@@ -260,7 +260,8 @@ svg.planet{overflow:visible;display:block}
 .archivePage :is(h2,h3,h4){font-family:thmanyahserifdisplay,thmanyahsans,Marks,sans-serif;font-weight:700}
 .archivePage h3{font-size:27px;margin-block:26px 10px}
 .archiveJump{display:flex;gap:8px;flex-wrap:wrap;margin-block:12px}
-.archiveJump button{min-height:44px}
+.archiveJump{align-items:center}.archiveJump span{color:var(--fl-copy)}.archiveJump button{min-height:44px;min-width:44px;padding:0;font-weight:700}
+.archiveFacts .starNames{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:4px;font:400 16px/1.7 thmanyahsans,sans-serif!important;color:var(--fl-label)}
 .archiveTimeline{list-style:none;margin:0;padding-inline-start:30px;border-inline-start:1px dashed var(--line2);margin-inline-start:10px}
 .archiveEntry{position:relative;padding:14px 0 24px;overflow-wrap:anywhere;scroll-margin-block-start:100px}
 .archiveEntry:before{content:"";position:absolute;inset-inline-start:-41px;top:20px;width:21px;height:21px;background:var(--gold);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
@@ -1008,6 +1009,10 @@ table td,table th{border-color:var(--line)!important}
 .mestrip .mss{display:flex;gap:4px}.mestrip .mss div{text-align:center;min-width:52px}.mestrip .mss b{display:block;font:700 18px thmanyahsans,Marks,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}.mestrip .mss small{font-size:12px;color:var(--mute)}
 .mestrip .msgo{font-size:22px;color:var(--mute)}
 .mrace{display:none}
+.mrace a{display:grid;grid-template-columns:22px 24px minmax(0,1fr) 34% auto;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border-radius:10px;color:var(--ink);text-decoration:none;background:var(--sunk)}
+.mrace a.mine{outline:1px solid var(--c)}.mrace .n{color:var(--mute);font-variant-numeric:tabular-nums}.mrace .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.mrace .b{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}.mrace .b i{display:block;height:100%;background:var(--c);border-radius:3px}
+.mrace .v{font:700 13px thmanyahsans,Marks,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;min-width:44px;text-align:end}
 #more{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}#more button{min-height:56px;display:flex;align-items:center;gap:10px;justify-content:flex-start}#more button b{display:inline-flex;width:22px;height:22px}#more button b svg{width:22px;height:22px}
 .gfxq{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.gfxq b{display:block}.gfxq small{color:var(--mute);font-size:12px}
 .seg{display:flex;gap:6px;margin-top:8px}.seg button{flex:1;min-height:44px}.seg button[aria-checked=true]{background:var(--teal);color:#0B1129;border-color:var(--teal)}
@@ -1024,10 +1029,6 @@ table td,table th{border-color:var(--line)!important}
   .mc .tele{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.mc .tele::-webkit-scrollbar{display:none}
   .mc .tele div{flex:0 0 42%;scroll-snap-align:start;padding:10px 14px!important}.mc .tele b{font-size:22px!important}.mc .tele em{font-size:12px}
   .mrace{display:flex;flex-direction:column;gap:2px;margin-top:10px}
-  .mrace a{display:grid;grid-template-columns:22px 24px minmax(0,1fr) 34% auto;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border-radius:10px;color:var(--ink);text-decoration:none;background:var(--sunk)}
-  .mrace a.mine{outline:1px solid var(--c)}.mrace .n{color:var(--mute);font-variant-numeric:tabular-nums}.mrace .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
-  .mrace .b{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}.mrace .b i{display:block;height:100%;background:var(--c);border-radius:3px}
-  .mrace .v{font:700 13px thmanyahsans,Marks,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;min-width:44px;text-align:end}
   .mc .col:last-child .pn:first-child{display:none} /* الرادار: القائمة تغني عنه في الجوال */
   button,.btn,select,input:not([type=checkbox]):not([type=radio]){min-height:44px}
   button.sm{min-height:40px}
@@ -1249,12 +1250,15 @@ body.big .studentFlight{display:none}.mc .col.mid{scroll-margin-top:92px}
 @media(min-width:761px){.studentFlight{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto 1fr}.flMap{grid-area:1/2/3/3;align-self:start}.flBio{padding-top:4.68%;padding-bottom:18px}.flBio .flRow:first-child{align-items:flex-start}.flTeam{border-top:1px solid var(--line);margin-inline:5%;padding:16px 0}.flTeam .nstep small,.flTeam p{font-size:16px}.flBio{padding-inline:5%}.flTeam{align-self:start}.flMap>.flRow{border:none}.studentFlight h2{font-size:26px}.flBio h2{font-size:26px}.flRow,.flRow button,.flRow a,.studentFlight summary,.flOld,.flGoal,.flWait,.flWait small,.flCap{font-size:16px}.flGoal b,.flOld b{font-size:19px}.flTeam .flRow span b{font-size:19px}.flBar{margin-block:10px}}
 @media(min-width:861px) and (max-width:1199px){#topnav button{padding-inline:6px}#topnav button i{display:none}header .ttl{min-width:0}}
 body[data-sec=galaxy] #sync:not(.bad){position:static;display:table;margin:10px auto}
-@media(min-width:1200px){.flMap .flGoal,.flMap .flOld{font-size:18px}.flGoal b,.flOld b{font-size:22px}.flGoal{top:9%}.flOld{top:31%}.flBio strong{font-size:42px}.flRow{min-height:44px}.flWait{top:23%}.flWait h2,.flCap h2,.flBio h2{font-size:32px}}
+@media(min-width:1200px){.flMap .flGoal,.flMap .flOld{font-size:18px}.flGoal b,.flOld b{font-size:22px}.flGoal{top:9%}.flOld{top:31%}.flBio strong{font-size:42px}.flRow{min-height:44px}.flWait{top:23%}.flWait h2,.flCap h2{font-size:34px}.flBio h2{font-size:40px}.flBio .flRow:first-child strong{font-size:60px;line-height:1.1;display:block;text-align:end}.flBio .flRow:first-child>span{text-align:end}.flTeam .flRow span b{font-size:23px}.flTeam{padding-top:22px}}
 @media(max-width:860px){#botnav button{font-size:14px;line-height:1.45;white-space:nowrap}#botnav{gap:0}#botnav button[data-go="board"]{flex-grow:1.35}}
 /* ملخّص السباق للطالب. تحتفظ شاشة الحلقة بمؤشرات التشغيل. */
-body:not(.big) .mc.stu>.con{order:8}
+body:not(.big) .mc.stu>.weekBrief{order:0}body:not(.big) .mc.stu>.tick{order:1}body:not(.big) .mc.stu>.lock{order:2}body:not(.big) .mc.stu>.con{order:3}
+body:not(.big) .mc.stu>:is(.raceFold,.raceExtra){order:4}body:not(.big) .mc.stu>.sbar{order:2}
+body:not(.big) .mc.stu>.tick{background:none!important;border-width:1px 0!important;border-radius:0;margin:0}
+body:not(.big) .mc.stu>.sbar{background:none!important;border:0!important;padding:0;position:relative;z-index:1;height:44px;margin:20px 0 -66px;justify-content:flex-end;align-self:flex-end}body:not(.big) .mc.stu>.sbar .sv{display:none}
+@media(max-width:760px){body:not(.big) .mc.stu>.sbar{display:none}}
 body:not(.big) .mc.stu>.sbar :is(.live,.hm,.ttl,.mclogo){display:none}
-body:not(.big) .mc.stu>.sbar{justify-content:space-between;margin:0;gap:10px}
 body:not(.big) .mc.stu .sv{align-items:start;border:none;padding:0;gap:4px}
 body:not(.big) .mc.stu .sv small,body:not(.big) .mc.stu .bigb{font-size:14px;color:var(--fl-copy)}
 body:not(.big) .mc.stu .bigb{min-height:44px}
@@ -1327,14 +1331,31 @@ body:not(.big) .mc.stu .tdots{display:none}
 .stopNote button{margin-inline-start:auto;font-size:14px;min-height:44px}
 .raceFold{display:none}
 .raceExtra{display:contents}
+body:not(.big) .raceFold{width:100%;display:flex;align-items:center;justify-content:space-between;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--ink);background:none;box-shadow:none;padding:14px 4px;font:700 21px/1.5 thmanyahserifdisplay,sans-serif;text-align:start;min-height:60px}
+body:not(.big) .raceFold:after{content:"";width:9px;height:9px;border:solid var(--teal);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline:5px}
+body:not(.big) .raceFold[aria-expanded=true]:after{transform:rotate(225deg)}
+body:not(.big) .raceFold[aria-expanded=false]+.raceExtra{display:none}
+body:not(.big) .mc.stu .raceExtra{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start;margin-bottom:18px}
+body:not(.big) .mc.stu .raceFold[aria-expanded=false]+.raceExtra{display:none}
+body:not(.big) #view>.raceExtra{display:block}body:not(.big) #view>.raceFold[aria-expanded=false]+.raceExtra{display:none}
+body:not(.big) .mc.stu .con{display:flex;flex-direction:column;align-items:stretch;gap:0;margin-top:22px}
+body:not(.big) .mc.stu .con .mid{order:-1}
+body:not(.big) .mc.stu .mrace{display:flex;flex-direction:column;gap:4px;margin:0}
+body:not(.big) .mc.stu .pn.scr{background:none!important;border:0!important;padding:0 0 18px}
+body:not(.big) .mc.stu .pn.scr>.ph{font:700 27px/1.5 thmanyahserifdisplay,sans-serif;color:var(--ink)}
+/* هذا الأسبوع: ثلاثة أسطر كبيرة بلا صناديق */
+.weekBrief{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 22px}
+.weekBrief>div{padding:4px 28px;min-width:0;border-inline-start:1px solid var(--line2)}.weekBrief>div:first-child{border:0;padding-inline-start:4px}
+.weekBrief small{display:block;font-size:15px;color:var(--fl-copy)}
+.weekBrief b{display:block;font:700 clamp(25px,2.7vw,36px)/1.5 thmanyahserifdisplay,Marks,sans-serif;color:var(--ink);overflow-wrap:break-word}
+.weekBrief>div:first-child b{color:var(--gold)}
+.weekBrief :is(a,div>span){font-size:15px;color:var(--fl-copy)}.mc .weekBrief a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--fl-accent);text-decoration:none}
+.weekBrief div>span{display:block;padding-top:9px;line-height:1.6}
+body.big .weekBrief{display:none}
 @media(max-width:760px){
- body:not(.big) .raceFold{width:100%;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;color:var(--ink);background:var(--surface);padding:12px 16px;font:700 17px/1.5 thmanyahsans,Marks,sans-serif;text-align:start;min-height:54px}
- body:not(.big) .raceFold:after{content:"";width:9px;height:9px;border:solid var(--teal);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline:5px}
- body:not(.big) .raceFold[aria-expanded=true]:after{transform:rotate(225deg)}
- body:not(.big) .raceFold[aria-expanded=false]+.raceExtra{display:none}
- body:not(.big) #view>.raceFold{margin-top:12px}
- body:not(.big) #view>.raceFold[aria-expanded=true]{margin-bottom:12px}
- body:not(.big) .mc.stu .con{grid-template-columns:minmax(0,1fr)}
+ .weekBrief{grid-template-columns:minmax(0,1fr);margin:4px 0 14px}
+ .weekBrief>div,.weekBrief>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:10px 4px;border:0;border-top:1px solid var(--line)}.weekBrief>div:first-child{border-top:0}
+ .weekBrief small,.weekBrief b{grid-column:1}.weekBrief b{font-size:25px}.weekBrief :is(a,div>span){grid-area:1/2/3/3;max-width:150px;padding:0;text-align:end}
  body:not(.big) .mc.stu .tick.paused .tw2{max-height:156px}
  .starStop{gap:5px;flex-wrap:wrap}
 }
@@ -3175,7 +3196,7 @@ function tickerItems(R){const o=[],lead=R[0],started=lead&&lead.win>0,see=canSee
   if(see){o.push(`👑 <b>${esc(lead.g.n)}</b> يتصدّر السباق بمسافة ${fmt(lead.win)} ${UNIT}`);
     if(R[1])o.push(`🚀 <b>${esc(R[1].g.n)}</b> يطارد المتصدّر والفارق ${fmt(lead.win-R[1].win)} ${UNIT} فقط`);
     R.forEach(x=>{const ns=nextStage(x.win);if(ns&&ns[0]-x.win<=Math.max(15,T_()*.03))o.push(`📍 <b>${esc(x.g.n)}</b> على بُعد ${fmt(ns[0]-x.win)} ${UNIT} من ${ns[1]}`)});
-    const lw=lastW(),W=studentsRanked([lw]).filter(x=>x.t>0);if(W[0])o.push(`🌟 نجم ${wLabel(lw).split(' (')[0]}: <b>${esc(W[0].s.n)}</b> بـ ${fmt(W[0].t)} نقطة`);
+    const lw=lastW(),W=studentsRanked([lw]).filter(x=>x.t>0);{const T=W.filter(x=>x.rk===1);if(T[0])o.push(`🌟 ${T.length>1?'نجوم':'نجم'} ${wLabel(lw).split(' (')[0]}: <b>${T.length>2?AN(T.length,CREW):T.map(x=>esc(x.s.n)).join(' و')}</b> بـ ${pts(T[0].t)}`)};
     ST().map(x=>({s:x,n:streakOf(x.id).n})).filter(x=>x.n>=3).sort((a,b)=>b.n-a.n).slice(0,3).forEach(x=>o.push(`🔥 شعلة <b>${esc(x.s.n)}</b> مشتعلة منذ ${AR(x.n)} أسابيع`));
     const top=studentsRanked().filter(x=>x.t>0)[0];if(top)o.push(`🏔️ <b>${esc(top.s.n)}</b> الأقرب للقمة برتبة ${rankOf(top.t)[1]} ${rankOf(top.t)[2]}`)}
   DUELS().filter(d=>+d.w===curWeek()).forEach(d=>{const A=gOf(d.a),B=gOf(d.b);if(A&&B)o.push(`⚔️ تحدٍّ مشتعل: <b>${esc(A.n)}</b> ضد <b>${esc(B.n)}</b> والجائزة +${AR(d.r)} ${UNIT}`)});
@@ -3186,6 +3207,17 @@ const T_=()=>termMax();
 const expandedRace=new Set()
 function raceFold(key,title,enabled){
  return enabled?`<button class="raceFold" type="button" data-act="atlasFold" data-part="${key}" aria-controls="extra-${key}" aria-expanded="${expandedRace.has(key)}">${title}</button><div class="raceExtra" id="extra-${key}">`:''
+}
+// ثلاثة أشياء تهمّ الطالب هذا الأسبوع، والباقي في الأقسام المطوية.
+function weekBrief(s,ev,wcd){
+ const left=Math.max(0,Math.floor((wcd-Date.now())/36e5))
+ const see=journeyVisible(),lw=lastW(),W=see?studentsRanked([lw]).filter(x=>x.t>0&&x.rk===1):[]
+ const duel=DUELS().find(d=>+d.w===curWeek()&&(d.a===s.g||d.b===s.g)&&gOf(d.a)&&gOf(d.b)),foe=duel&&gOf(duel.a===s.g?duel.b:duel.a)
+ const item=(k,b,t)=>`<div><small>${k}</small><b>${b}</b>${t}</div>`
+ return `<section class="weekBrief" aria-label="هذا الأسبوع">
+ ${item(W.length>1?'نجوم '+wLabel(lw).split(' (')[0]:'نجم '+wLabel(lw).split(' (')[0],W.length>2?(W.some(x=>x.s.id===s.sid)?'أنت و'+AN(W.length-1,CREW):AN(W.length,CREW)):W.length?W.map(x=>esc(x.s.n)).join(' و'):see?'بانتظار أول رصد':'بعد الإعلان',`<a href="#board">${W.length?pts(W[0].t)+'، ':''}لوحة الشرف ←</a>`)}
+ ${ev?item('حدث الأسبوع',esc(ev.t),`<span>${esc(ev.d||'')}</span>`):foe?item('تحدّي مكوككم','ضد '+esc(foe.n),`<span>الجائزة +${AR(duel.r)} ${UNIT}</span>`):item('الجدارية','وش تعلّمت؟','<a href="#wall">اكتب فائدتك ←</a>')}
+ ${item(wcd<Date.now()?'الترم':'ينتهي الأسبوع بعد',wcd<Date.now()?'اكتملت الرحلة':left>=24?AN(Math.floor(left/24),['يوم واحد','يومان','أيام','يومًا']):left?AN(left,['ساعة واحدة','ساعتان','ساعات','ساعة']):'أقل من ساعة',`<span>الأسبوع ${AR(curWeek())} من ${AR(+M().weeks||16)}</span>`)}</section>`
 }
 function vGalaxy(){
   const R=ranked(),s=sess(),m=M(),see=canSee(),lead=R[0],started=lead&&lead.win>0,lw=lastW();
@@ -3211,15 +3243,15 @@ function vGalaxy(){
    <div class="sv"><small>نهاية الأسبوع بعد</small><b data-cd="${wcd}">${tLeft(wcd-Date.now())}</b></div>
    <div class="sv hm"><small>الأنظمة</small><b><span class="lamp ${S.ok?'':'off'}"></span> ${S.ok?'تعمل':'تنبيه'}</b></div>
    <button class="bigb" data-act="big" title="عرض على الشاشة الكبيرة">🖥 الشاشة الكبيرة</button></div>
-  ${(()=>{const st=s&&s.sid&&sOf(s.sid),g=s&&gOf(s.g);return st&&g&&(!isStaff()||preview)?Flight.panel(st,g,R,preview):meStrip()})()}
+  ${(()=>{const st=s&&s.sid&&sOf(s.sid),g=s&&gOf(s.g);return st&&g&&(!isStaff()||preview)?Flight.panel(st,g,R,preview)+weekBrief(s,ev,wcd):meStrip()})()}
   <div class="tick ${tkPaused()?'paused':'play'}" role="region" aria-label="أخبار الليلة"><div class="tl">أخبار الليلة</div><div class="tw2" tabindex="0" aria-label="الأخبار، استخدم الأسهم للتنقل"><div class="ti" style="--tkd:${Math.max(30,tk.length*9)}s">${tkh}<span class="dup" aria-hidden="true">${tkh}</span></div></div><button type="button" class="tkp" data-act="tkp" aria-pressed="${tkPaused()}" aria-label="${tkPaused()?'تشغيل الأخبار':'إيقاف الأخبار'}" title="${tkPaused()?'تشغيل':'إيقاف'}">${tkPaused()?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>'}</button></div>
   ${hiddenNote()}
-  <div class="tele${see?"":" limited"}" tabindex="0" role="group" aria-label="${student?'إحصائيات الفريق':'إحصائيات الفريق، اسحب للمزيد'}">
+  ${raceFold('team','أرقام الفريق',student)}<div class="tele${see?"":" limited"}" tabindex="0" role="group" aria-label="${student?'إحصائيات الفريق':'إحصائيات الفريق، اسحب للمزيد'}">
    <div><small>📊 إجمالي نقاط الفريق</small><b ${see?`data-n="${tot}"`:''}>${see?fmt(tot):'؟'}</b><em>كل الأسابيع المعتمدة</em></div>
    <div><small>🧑‍🚀 متوسط الرائد</small><b ${see?`data-n="${avg}"`:''}>${see?fmt(avg):'؟'}</b><em>من ${AR(termMax())} نقطة للترم</em></div>
    ${see?`<div><small>📡 رواد رُصدوا</small><b>${AR(act)}/${AR(all.length)}</b><em>${wLabel(lw).split(' (')[0]}</em></div>`:""}
    <div><small>🚀 أبعد مكوك</small><b ${see&&started?`data-n="${lead.win}"`:''}>${see&&started?fmt(lead.win):see?'٠':'؟'}</b><em>${see?`${UNIT} عند ${started?stageOf(lead.win):'🛫 منصة الإطلاق'}`:'مخفي حتى الإعلان'}</em></div>
-   <div><small>✍️ فوائد الجدارية</small><b>${AR(bn)}</b><em>هذا الأسبوع</em></div></div><div class="tdots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+   <div><small>✍️ فوائد الجدارية</small><b>${AR(bn)}</b><em>هذا الأسبوع</em></div></div><div class="tdots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>${student?'</div>':''}
   <div class="con">
    <div class="col">${raceFold('events',ev||duels.length?'حدث الأسبوع والتحديات الحيّة':'أحداث الأسبوع والتحديات',student)}
     ${pnl('EVT-01','⚡ حدث الأسبوع الكوني',ev?`<div class="evm"><div class="e">${esc(ev.e||'🌌')}</div><div><h4>${esc(ev.t)}</h4>${ev.d?`<p>${esc(ev.d)}</p>`:''}</div></div>`:idle('لا يوجد حدث معلن · المجرة مستقرة'))}
@@ -3484,12 +3516,13 @@ function stageEnter(){
 
 // العدد ومعدوده: فائدة واحدة، فائدتان، ٣ فوائد، ١١ فائدةً.
 const AN=(n,[one,two,few,many])=>n===1?one:n===2?two:AR(n)+' '+(n%100>=3&&n%100<=10?few:many)
-const BEN=['فائدة واحدة','فائدتان','فوائد','فائدة'],PTS=['نقطة واحدة','نقطتان','نقاط','نقطة']
+const BEN=['فائدة واحدة','فائدتان','فوائد','فائدة'],PTS=['نقطة واحدة','نقطتان','نقاط','نقطة'],pts=n=>Number.isInteger(n)?AN(n,PTS):fmt(n)+' نقطة'
+const CREW=['رائد واحد','رائدان','روّاد','رائدًا']
 const quoteBy=b=>{const g=gOf(b.g),l=LES().find(x=>x.id===b.l)
  return `<footer><b>${esc(b.n||'')}</b>${b.s&&journeyVisible()?nameMark(b.s,'wall'):''}${g?`<span>${esc(g.n)}</span>`:''}${l?`<a href="#lesson/${esc(l.id)}">${esc(l.t)}</a>`:''}</footer>`}
 const quote=b=>{const n=(b.txt||'').length;return `<blockquote class="wallQuote ${n>260?'xl':n>130?'lg':''}"><p>${esc(b.txt)}</p>${quoteBy(b)}</blockquote>`}
 function studentWall(lessons,featured){
- const m=M(),s=sess(),bonus=+m.benBonus||0,limit=+m.benMax||3,pts=n=>Number.isInteger(n)?AN(n,PTS):fmt(n)+' نقطة'
+ const m=M(),s=sess(),bonus=+m.benBonus||0,limit=+m.benMax||3
  const categories=WC(),[top,...rest]=featured.slice(0,8)
  return `<section class="diyaPage honorPage studentWall" ${journeyVisible()?'data-published':''}>
  <header class="skyTitle"><div><h2>الجدارية</h2><p>اختر سبورة واكتب فائدة من الدرس أو الرحلة.</p></div></header>
@@ -3661,7 +3694,7 @@ function tracksWallHTML(){const T=TRACKS();if(!T.length)return'';const s=sess(),
   const order=T.slice().sort((a,b)=>(b.k===mine)-(a.k===mine));
   return `<h3 style="margin:28px 0 6px">🧭 المسارات التطويرية</h3><p class="mu" style="font-size:13px;margin:0 0 12px">كل رائد يكتب فوائد لقاءات مساره، ويقرأ فوائد المسارات الأخرى. ${trBonus()?`ولك في كل لقاء تكتب فيه <b style="color:var(--gold)">+${AR(trBonus())}</b>.`:''}</p>
   <div class="trk3 stag">${order.map(t=>{const L=TRLES(t.k).filter(l=>!l.hide||!studentView()).sort((a,b)=>b.at-a.at),me=mine===t.k;
-   return `<section class="trcol ${me?'mine':''}"><header data-go="track/${t.k}" tabindex="0" role="link"><span class="te">${t.e}</span><div><b>${esc(t.n)}</b><small>${AN(trMembers(t.k).length,['رائد واحد','رائدان','روّاد','رائدًا'])} · ${L.length?AN(L.length,['لقاء واحد','لقاءان','لقاءات','لقاءً']):'لا لقاءات بعد'}</small></div>${me?'<span class="chip">مسارك</span>':''}</header>
+   return `<section class="trcol ${me?'mine':''}"><header data-go="track/${t.k}" tabindex="0" role="link"><span class="te">${t.e}</span><div><b>${esc(t.n)}</b><small>${AN(trMembers(t.k).length,CREW)} · ${L.length?AN(L.length,['لقاء واحد','لقاءان','لقاءات','لقاءً']):'لا لقاءات بعد'}</small></div>${me?'<span class="chip">مسارك</span>':''}</header>
     ${L.length?L.slice(0,4).map(l=>{const n=S.ben.filter(b=>b.l===l.id&&benCounts(b)).length,did=st&&S.ben.some(b=>b.l===l.id&&b.s===st.id);return`<a class="trm ${l.hide?'dim':''}" href="#lesson/${l.id}"><span>${esc(l.t)}</span><span class="mu">${did?'<b>كتبت هنا</b>':n?AN(n,BEN):me?'اكتب أول فائدة':'لا فوائد بعد'}</span></a>`}).join('')+(L.length>4?`<a class="trm more" href="#track/${t.k}">كل اللقاءات (${AR(L.length)}) ←</a>`:''):'<div class="mu" style="font-size:13px;padding:10px 4px">ما فيه لقاءات بعد</div>'}</section>`}).join('')}</div>
   ${st&&!mine&&T.length?`<p class="note">لم يُحدَّد مسارك بعد. اطلب من المشرف يضيفك لمسارك.</p>`:''}`}
 
@@ -3713,12 +3746,13 @@ function vLog(){
   const points=leaders.reduce((sum,row)=>sum+row.points,0)
   const benefits=S.ben.filter(b=>benCounts(b)&&weekOfDate(b.at)===w).length
   // المتعادلون في الصدارة يظهرون معًا.
-  const tied=(L,k,n)=>{const T=L.filter(x=>r1(x[k])===r1(L[0][k])).map(n);return T.length>3?AR(T.length)+' متعادلون':T.map(esc).join(' و')}
+  const tied=(L,k,n)=>{const T=L.filter(x=>r1(x[k])===r1(L[0][k])).map(n);return T.length>3?`${AN(T.length,CREW)}`:T.map(esc).join(' و')}
+  const stars=leaders.filter(x=>r1(x.points)===r1(leaders[0].points))
   const star=leaders[0],top=shuttles[0]
   return [{w,html:`<li><article class="archiveEntry" id="archive-week-${w}" tabindex="-1">
    <h4>${wLabel(w)}</h4>
    <dl class="archiveFacts">
-    <div class="weekStar"><dt>نجم الأسبوع</dt><dd>${tied(leaders,'points',x=>x.st.n)} <bdi>${fmt(star.points)}</bdi></dd></div>
+    <div class="weekStar"><dt>${stars.length>1?'نجوم الأسبوع':'نجم الأسبوع'}</dt><dd>${tied(leaders,'points',x=>x.st.n)} <bdi>${fmt(star.points)}</bdi></dd>${stars.length>3?`<dd class="starNames">${stars.map(x=>`<span>${esc(x.st.n)}</span>`).join('')}</dd>`:''}</div>
     ${top?.avg?`<div><dt>المكوك الأقوى</dt><dd>${tied(shuttles,'avg',x=>x.g.n)}</dd></div>`:''}
     <div><dt>نقاط الفريق</dt><dd><bdi>${fmt(points)}</bdi></dd></div>
     ${benefits?`<div><dt>فوائد الجدارية</dt><dd><bdi>${AR(benefits)}</bdi></dd></div>`:''}
@@ -3729,7 +3763,7 @@ function vLog(){
  <section aria-labelledby="archive-weeks" ${visible?'data-log-results':''}>
   <h3 id="archive-weeks">رحلة ${esc(M().name||'الترم')}</h3>
   ${!visible?'<div class="pageWait">تظهر إنجازات الأسابيع بعد إعلان المشرف.</div>':entries.length?`
-   ${entries.length>1?`<nav class="archiveJump" aria-label="انتقل إلى أسبوع">${entries.map(({w})=>`<button type="button" data-log-week="${w}">الأسبوع ${AR(w)}</button>`).join('')}</nav>`:''}
+   ${entries.length>1?`<nav class="archiveJump" aria-label="انتقل إلى أسبوع"><span>الأسبوع</span>${entries.map(({w})=>`<button type="button" data-log-week="${w}" aria-label="الأسبوع ${AR(w)}">${AR(w)}</button>`).join('')}</nav>`:''}
    <ol class="archiveTimeline">${entries.map(x=>x.html).join('')}</ol>`:'<div class="pageWait">تظهر هنا إنجازات أول أسبوع بعد اعتماد نتائجه.</div>'}
  </section>
  <section aria-labelledby="archive-hall"><h3 id="archive-hall">قاعة المشاهير</h3>
