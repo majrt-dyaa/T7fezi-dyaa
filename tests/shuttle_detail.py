@@ -10,7 +10,7 @@ with sync_playwright() as p:
   t.set_viewport_size(dict(width=width,height=844))
   panel=t.locator('.shuttleDetail[data-published]')
   expect(panel.locator('.shuttleNext')).to_contain_text('المحطة التالية')
-  expect(panel.locator('.shuttleNext')).to_contain_text('باقي')
+  expect(panel.locator('.shuttleNext')).to_contain_text('باقٍ')
   expect(panel.locator('.shuttleNext [role=progressbar]')).to_be_visible()
   assert 'المشرف المشرف' not in panel.inner_text()
   assert t.evaluate("$('.shuttleReadout').textContent.includes(fmt(gStats('g1').win))")

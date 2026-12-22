@@ -16,7 +16,7 @@ with sync_playwright() as p:
   expect(selected).to_have_count(1)
   background="el => getComputedStyle(el).backgroundColor"
   assert selected.evaluate(background)!=t.locator('.studentGroups [aria-current=false]').first.evaluate(background)
-  assert t.locator('[data-sn=s0]').bounding_box()['width']>=200
+  assert t.evaluate("document.querySelector('[data-sn=s0]').getBoundingClientRect().width")>=200
   assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
  t.fill('[data-sn=s0]',name)
  t.select_option('[data-str=s0]','shar')
