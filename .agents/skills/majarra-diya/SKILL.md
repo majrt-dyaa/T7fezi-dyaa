@@ -21,7 +21,7 @@ A term-long motivational competition for middle-school boys in a Quran halaqa (�
 
 ## Identity: «سماء الصحراء» (desert sky)
 - **Colors:** night navy `#0B1129`, surfaces `#182046`/`#202A55`, ink `#F3EEDF`, teal `#5FB9B2`, sand `#E9C08A`, gold `#F2C46D`, coral `#E58A63`.
-- **Fonts:** headings in **El Messiri** (font-family `Messiri`). Body in **IBM Plex Sans Arabic** (`Plex`). Both are embedded in the file as base64.
+- **Fonts:** headings in **Thmanyah Serif Display** (`thmanyahserifdisplay`, 700). Body in **Thmanyah Sans** (`thmanyahsans`, 400 and 700). Embedded unmodified. The license forbids subsetting, converting, or adding the raw font files to the repo. Glyphs it lacks (٫ ٬ ↑ ↓) come from `Marks` (IBM Plex, OFL).
 - **Surfaces:** solid, calm, little glow, little motion. No glassmorphism, no gradient text.
 - **Logo:** the Diya logo image is the identity, and it also sits on the rocket.
 - **Station names:** Arabic star names, from الكثيب to درب التبانة.

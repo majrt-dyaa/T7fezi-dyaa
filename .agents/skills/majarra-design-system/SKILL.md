@@ -55,19 +55,19 @@ description: "المواصفات المرجعية لنظام تصميم مجرّ
 
 ## 3. الطباعة (Typography Scale)
 
-**الخطوط:** El Messiri (`Messiri`) للعناوين والأرقام الكبيرة، وIBM Plex Sans Arabic (`Plex`) لكل ما سواها.
+**الخطوط:** ثمانية للعناوين (`thmanyahserifdisplay` 700) للعناوين، وثمانية الرقمي (`thmanyahsans` 400 و700) للنص والأرقام. أرقام الخط متفاوتة العرض ولا يدعم `tabular-nums`، فتُثبَّت خانة الأرقام المتحركة بعرض أدنى.
 
 | الرمز | الحجم / الارتفاع | الخط | الاستخدام |
 |---|---|---|---|
-| `--fs-meta` | 12px / 1.5 | Plex 500 | بيانات وصفية فقط (وقت، وحدة). ممنوع لنص يقرؤه الطالب كجملة |
-| `--fs-sm` | 14px / 1.6 | Plex | الحد الأدنى لنص الطالب |
-| `--fs-body` | 16px / 1.7 | Plex | النص الاعتيادي (الهدف) |
-| `--fs-lead` | 18px / 1.6 | Plex 600 | مقدمة القسم |
-| `--fs-h3` | 20px / 1.4 | Messiri 700 | عنوان بطاقة |
-| `--fs-h2` | 26px / 1.3 (الكمبيوتر 30px) | Messiri 700 | عنوان صفحة |
-| `--fs-h1` | 34px / 1.2 (الكمبيوتر 40px) | Messiri 700 | بطل المشهد |
-| `--fs-num` | 34–40px / 1 | Messiri 700، tabular-nums | الرقم البطل |
-| `--fs-display` | 48–56px | Messiri 700 | شاشة الحلقة فقط |
+| `--fs-meta` | 12px / 1.5 | thmanyahsans 400 | بيانات وصفية فقط (وقت، وحدة). ممنوع لنص يقرؤه الطالب كجملة |
+| `--fs-sm` | 14px / 1.6 | thmanyahsans | الحد الأدنى لنص الطالب |
+| `--fs-body` | 16px / 1.7 | thmanyahsans | النص الاعتيادي (الهدف) |
+| `--fs-lead` | 18px / 1.6 | thmanyahsans 700 | مقدمة القسم |
+| `--fs-h3` | 20px / 1.4 | thmanyahserifdisplay 700 | عنوان بطاقة |
+| `--fs-h2` | 26px / 1.3 (الكمبيوتر 30px) | thmanyahserifdisplay 700 | عنوان صفحة |
+| `--fs-h1` | 34px / 1.2 (الكمبيوتر 40px) | thmanyahserifdisplay 700 | بطل المشهد |
+| `--fs-num` | 34–40px / 1 | thmanyahsans 700 | الرقم البطل |
+| `--fs-display` | 48–56px | thmanyahserifdisplay 700 | شاشة الحلقة فقط |
 
 **قواعد الطباعة:**
 - لا `letter-spacing` على العربية.
