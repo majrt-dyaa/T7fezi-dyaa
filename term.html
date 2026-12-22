@@ -1469,24 +1469,10 @@ body.big .routeGuide{display:none}
 .skyTitle p{color:var(--fl-copy);font-size:15px}
 .skyTitle svg{width:clamp(74px,20vw,123px);flex:none;color:var(--sand)}
 .diyaPage .pageHint{margin:12px 0 20px;font-size:15px;color:var(--fl-copy)}
-.fleetGrid,.wallBooks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px;align-items:start}
-.fleetCard,.honorList,.pageWait{border-radius:18px;background:var(--surface);border:1px solid var(--line)}
-.fleetCard{border-inline-start:4px solid var(--ship);padding-inline:16px}
-.fleetCard.own{background:linear-gradient(122deg,var(--surface2),var(--surface))}
-.fleetCard>a{display:block;padding:14px 0}
-.fleetLine{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
-.fleetLine .planet{height:auto}
-.fleetLine strong,.fleetKm,.fleetFoot a,.pageTabs button[aria-current=true]{color:var(--fl-accent)}
-.fleetLine strong,.fleetPos,.fleetFoot a{font-size:14px}
-.fleetPos{color:var(--sand);margin-block-start:4px}
-.fleetKm{text-align:end;max-width:100px}
-.fleetKm b{font:700 25px/1.2 thmanyahsans,Marks;display:block}
-.own .fleetKm b{font-size:32px}
+.wallBooks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px;align-items:start}
+.honorList,.pageWait{border-radius:18px;background:var(--surface);border:1px solid var(--line)}
 .fleetRail{height:5px;background:var(--line);margin:10px 0 6px;border-radius:8px}
 .fleetRail i{display:block;height:100%;background:var(--ship);border-radius:inherit}
-.fleetFoot{position:relative;border-top:1px solid var(--line)}
-.fleetFoot summary{cursor:pointer;padding:10px 0;padding-inline-end:120px;font-size:15px}
-.fleetFoot a{position:absolute;left:0;top:0;display:flex;align-items:center;min-height:44px}
 .crewLine,.wallBook div,.honorTools{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .crewLine{padding:9px 0;border-top:1px solid var(--line)}
 .crewLine b{flex:none;font-size:14px}
@@ -1505,6 +1491,49 @@ body.big .routeGuide{display:none}
 }
 .honorRow small:not(b small){display:block}
 .honorRow .place{text-align:center;font:700 20px thmanyahsans,Marks;color:var(--fl-copy)}
+/* المكوكات: سماء سباق واحدة. --p موقع المكوك بين المحطتين من صفر إلى واحد. */
+.honorStage.fleetStage{--ship-w:46px;padding-bottom:84px}
+.fleetStage .stageSky{height:112px;mask-image:linear-gradient(to right,#000 40%,transparent 46%)}
+.honorStage+.stag{margin-top:16px}
+.skyLanes{position:relative;margin-top:22px;padding-top:62px}
+.skyMarks{position:absolute;inset:0;margin-inline:calc(var(--ship-w)/2)}
+.skyMarks span{position:absolute;top:0;bottom:-10px;inset-inline-start:calc(var(--p)*100%);width:0;border-inline-start:1px dashed var(--line2);text-align:center}
+.skyMarks span:before{content:"";position:absolute;top:44px;inset-inline-start:-5px;width:9px;height:9px;rotate:45deg;background:var(--gold);border-radius:2px}
+.skyMarks b,.skyMarks small{position:absolute;inset-inline-start:0;transform:translateX(50%);white-space:nowrap;color:var(--fl-label)}
+.skyMarks b{top:0;font:700 15px/1.4 thmanyahsans,sans-serif}.skyMarks small{top:20px;color:var(--mute);font:400 14px/1.4 thmanyahsans,sans-serif}
+.skyMarks .first b,.skyMarks .first small{transform:none;inset-inline-start:calc(var(--ship-w)/-2)}.skyMarks .last b,.skyMarks .last small{transform:none;inset-inline:auto calc(var(--ship-w)/-2)}
+.skyLane{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 12px;padding:8px 0 2px;color:var(--ink);text-decoration:none;border-radius:14px}
+.laneName b{display:block;font:700 19px/1.4 thmanyahserifdisplay,sans-serif}.laneName small,.laneKm small{font:400 14px/1.5 thmanyahsans,Marks,sans-serif;color:var(--fl-copy)}
+.skyLane em,.parkedFleet em{font-style:normal;font-weight:700;color:var(--fl-accent)}
+.laneKm b{font:700 22px/1.3 thmanyahsans,Marks,sans-serif;color:var(--gold)}
+.laneName{grid-area:1/1}.laneKm{grid-area:1/2;padding-bottom:2px}.laneSky{grid-column:1/-1;position:relative;height:48px}
+.laneSky i{position:absolute;top:50%;inset-inline-start:0;width:calc(var(--p)*(100% - var(--ship-w)) + 6px);height:4px;margin-top:-2px;border-radius:4px;transform-origin:right;background:linear-gradient(to left,transparent,var(--ship))}
+.laneShip{position:absolute;top:50%;inset-inline-start:calc(var(--p)*(100% - var(--ship-w)));width:var(--ship-w);height:var(--ship-w);margin-top:calc(var(--ship-w)/-2);display:grid;place-items:center}
+.laneShip .planet{width:auto;height:54px;rotate:-90deg;overflow:visible}
+.skyLane.own{background:color-mix(in srgb,var(--surface2) 78%,transparent);box-shadow:0 0 0 8px color-mix(in srgb,var(--surface2) 78%,transparent);margin-block:10px}
+.skyLane.own .laneShip{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--ink) 35%,transparent))}
+.parkedFleet{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:18px 8px;margin-top:20px;text-align:center}
+.parkedFleet a{display:grid;justify-items:center;gap:6px;min-width:0;color:var(--ink)}.parkedFleet b{font:700 17px/1.4 thmanyahserifdisplay,sans-serif}.parkedFleet .planet{height:auto}
+.fleet .honorMain>h3{margin:4px 0 10px}
+.ownCrew,.crews{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+.ownCrew h3{font-size:26px}.ownCrew .fleetRail{height:8px;margin-top:14px}
+.crews{padding-block:0}.crewRow+.crewRow{border-top:1px solid var(--line)}
+.crewRow summary{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;cursor:pointer;list-style:none}
+.crewRow summary::-webkit-details-marker{display:none}
+.crewRow summary .planet{height:auto}.crewRow summary b{display:block;font:700 20px/1.4 thmanyahserifdisplay,sans-serif}
+.crewRow summary>small:after{content:"";display:inline-block;width:7px;height:7px;margin-inline-start:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-3px) rotate(45deg)}
+.crewRow[open] summary>small:after{transform:translateY(1px) rotate(225deg)}
+.crewRow>div{padding:0 0 12px}.crewLink{display:inline-flex;align-items:center;min-height:44px;color:var(--fl-accent)!important;font-weight:700}
+@media(min-width:900px){
+ .fleetStage .stageSky{height:160px;mask-image:linear-gradient(to right,#000 60%,transparent 66%)}
+ .honorStage.fleetStage{--ship-w:66px;padding-bottom:128px}
+ .skyLanes{padding-top:64px;margin-top:0}
+ .skyMarks{margin-inline:calc(250px + var(--ship-w)/2) calc(130px + var(--ship-w)/2)}
+ .skyLane{grid-template-columns:238px minmax(0,1fr) 118px;align-items:center;padding:4px 0}
+ .laneSky{grid-area:1/2;height:66px}.laneKm{grid-area:1/3;text-align:end;padding:0}
+ .laneShip .planet{height:78px}.laneName b{font-size:23px}.laneKm b{font-size:30px}
+ .parkedFleet{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.parkedFleet .planet{width:84px}
+}
 /* لوحة الشرف: المنصة كثبان، والضوء من أعلى اليمين. */
 .honorStage{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:20px 16px 0;background:linear-gradient(var(--night),var(--fl-sky-zenith) 52%,var(--fl-sky-dusk) 82%,var(--fl-dune-distant))}
 .honorStage.flat{padding-bottom:16px;background:linear-gradient(var(--night),var(--fl-sky-zenith))}
@@ -1561,15 +1590,6 @@ body.big .routeGuide{display:none}
  .honorBody:not(.solo){grid-template-columns:minmax(0,1fr) 340px}
  .honorSide{grid-column:2;grid-row:1}.honorMain{grid-column:1;grid-row:1}
 }
-@media(min-width:800px){
- .fleetCard.own .fleetMain{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding:22px 14px}
- .fleetCard.own .fleetLine h3{font-size:26px}
- .fleetCard.own .fleetPos{font-size:18px}
- .fleetCard.own .fleetRail{height:8px}
- .fleetCard.own .fleetProgress small{font-size:16px}
- .fleet:not([data-published]) .own .fleetMain{display:block}
- .fleetCard.own .fleetMain:has(.fleetProgress:empty){display:block}
-}
 .honorRow.own{background:var(--surface2);box-shadow:inset -4px 0 var(--teal)}
 .honorRow b small{color:var(--fl-accent)}
 .honorScore{grid-column:-2;grid-row:1;text-align:end;color:var(--sand);font-size:20px}
@@ -1588,16 +1608,9 @@ body.big .routeGuide{display:none}
  .honorTools{gap:0}
  .honorTools .pageTabs{flex:1}
  .honorTools button{flex:1}
- .fleetLine .planet{width:48px}
- .own .fleetLine .planet{width:66px}
- .fleetLine{gap:7px}
- .fleetLine h3{font-size:18px}
- .fleetCard{padding-inline:12px}
- .own .fleetKm b{font-size:25px}
- .fleetKm{max-width:72px}
  .diyaPage .trk3{grid-template-columns:minmax(0,1fr)}
 }
-@media(hover:hover){.wallBook:hover,.fleetCard:hover{background-color:var(--surface2)}}
+@media(hover:hover){.wallBook:hover{background-color:var(--surface2)}}
 .vabar button{min-height:44px;margin-inline-start:auto}
 .crewLine{overflow-wrap:anywhere}
 .crewLine.myCrew,.myStanding strong,.gainPanel span,.benefitMeter strong{color:var(--fl-accent)}
@@ -3332,32 +3345,55 @@ function myWeeklyBenefits(s,limit){
  <small>${n>=limit?'اكتمل حدّ الفوائد لهذا الأسبوع. ':''}لقاءات المسار تُحسب بشكل مستقل.</small></div>`
 }
 
+const NIGHT_DOTS='<g fill="var(--fl-star-sand)"><circle cx="90" cy="120" r="1.6"/><circle cx="210" cy="250" r="1.2"/><circle cx="330" cy="90" r="1.4"/><circle cx="420" cy="210" r="1.1"/><circle cx="478" cy="60" r="1.6"/><circle cx="664" cy="96" r="1.3"/><circle cx="742" cy="230" r="1.5"/><circle cx="860" cy="70" r="1.2"/><circle cx="930" cy="190" r="1.6"/><circle cx="1040" cy="110" r="1.3"/><circle cx="1010" cy="300" r="1.1"/><circle cx="140" cy="340" r="1.3"/></g>'
+const stageFront='<svg class="stageFront" aria-hidden="true" viewBox="0 0 1120 90" preserveAspectRatio="xMidYMax slice"><path fill="var(--fl-dune-indigo)" d="M0 44C190 6 330 30 520 48S900 76 1120 26V90H0Z"/><path fill="none" stroke="var(--fl-dune-marker)" stroke-width="1.5" d="M0 44C190 6 330 30 520 48S900 76 1120 26"/><path fill="var(--fl-dune-near)" d="M0 74C240 44 420 60 640 76S980 82 1120 60V90H0Z"/></svg>'
+const stageSky=`<svg class="stageSky" aria-hidden="true" viewBox="0 0 1120 620" preserveAspectRatio="xMidYMin slice">${NIGHT_DOTS}</svg>`
+// سماء السباق: كل المكوكات على مقياس واحد، من آخر محطة خلفهم إلى أول محطة أمامهم.
+function fleetSky(R,own,head){
+ const wins=R.map(x=>x.win),low=Math.min(...wins),top=Math.max(...wins),D=DEST()
+ const from=D.filter(d=>d[0]<=low).pop()?.[0]||0,to=(D.find(d=>d[0]>top)||D[D.length-1])[0]
+ const at=v=>to>from?Math.max(0,Math.min(1,(v-from)/(to-from))):0
+ const marks=D.filter(d=>d[0]>=from&&d[0]<=to);let shown=-1
+ // تُسمّى المحطة إذا اتسع لاسمها المكان، وتبقى نجمتها في كل الأحوال.
+ const label=(v,i)=>{const p=at(v),ok=!i||i===marks.length-1||(p-shown>=.24&&p<=.76);if(ok)shown=p;return ok}
+ return `<div class="honorStage fleetStage">${head&&stageSky}${head}
+ <div class="skyLanes" role="list" aria-label="مواقع المكوكات في السباق"><div class="skyMarks" aria-hidden="true">${marks.map((d,i)=>`<span style="--p:${at(d[0]).toFixed(4)}" class="${i===0?'first':i===marks.length-1?'last':''}">${label(d[0],i)?`<b>${d[1]}</b><small>${fmt(d[0])}</small>`:''}</span>`).join('')}</div>
+ ${R.map((x,i)=>{const mine=x===own,pos=flightGap(R,i,!mine,!mine)||(R[0].win?'المركز '+AR(i+1):'جاهزون للانطلاق')
+  return `<a role="listitem" class="skyLane ${mine?'own':''}" href="#group/${esc(x.id)}" style="--ship:${safeC(x.g.c)};--p:${at(x.win).toFixed(4)}">
+  <span class="laneName"><b>${esc(x.g.n)}</b><small>${mine?'<em>مكوكك</em> ':''}${pos}</small></span>
+  <span class="laneSky"><i></i><span class="laneShip">${planetSVG({g:x.g},{w:46})}</span></span>
+  <span class="laneKm"><b>${fmt(x.win)}</b> <small>كم</small></span></a>`}).join('')}</div>${stageFront}</div>`
+}
 function studentFleet(){
  const see=journeyVisible(),s=sess(),R=see?ranked():G().map(g=>({g,id:g.id,mem:members(g.id)}))
  const own=R.find(x=>x.id===s?.g)
- function card(x){
-  const mine=x===own,i=R.indexOf(x),n=see?nextStage(x.win):null
-  const pos=see&&R[0].win?(flightGap(R,i,!mine,!mine)||'المركز '+AR(i+1)):''
-  const previous=see?DEST().filter(a=>a[0]<=x.win).pop()?.[0]||0:0
-  const crew=x.mem
-  return `<article class="fleetCard ${mine?'own':''}" style="--ship:${safeC(x.g.c)}">
-  <a class="fleetMain" href="#group/${esc(x.id)}"><div class="fleetLine">${planetSVG(x,{w:mine?90:58})}
-    <div>${mine?'<strong>مكوكك</strong>':''}<h3>${esc(x.g.n)}</h3>
-    <small>${see?stageOf(x.win):esc(x.g.sup||'')}${see&&x.g.sup?' — '+esc(x.g.sup):''}</small></div>
-    ${see?`<div class="fleetKm"><b>${fmt(x.win)}</b> كم</div>`:'<span aria-hidden="true">←</span>'}</div>
-    <div class="fleetProgress">${pos?`<div class="fleetPos">${pos}</div>`:''}
-    ${see&&x.win>0?`<div class="fleetRail"><i style="width:${n?Math.max(0,Math.min(100,100*(x.win-previous)/(n[0]-previous))):100}%"></i></div>
-    <small>${n?'باقٍ '+fmt(n[0]-x.win)+' كم للوصول إلى '+n[1]:'وصلتم إلى درب التبانة'}</small>`:''}
-    ${see&&AUCON()?`<small> المحركات +${fmt(x.size)}، الوحدات ${AR(x.moons.length)}، الوقود ${fmt(x.avail)}</small>`:''}
-    </div></a>
-    <div class="fleetFoot"><details><summary>الروّاد (${AR(crew.length)})</summary>
-    ${crewRows(crew)}</details><a href="#group/${esc(x.id)}">تفاصيل المكوك ←</a></div>
-  </article>`
+ const head=`<div class="stageHead"><header class="skyTitle"><div><h2>المكوكات</h2><p>${AR(R.length)} مكوكات تضم ${AR(ST().length)} من الروّاد</p></div></header></div>`
+ function more(x){
+  const n=see?nextStage(x.win):null,previous=see?DEST().filter(a=>a[0]<=x.win).pop()?.[0]||0:0
+  return `${see&&x.win>0?`<div class="fleetRail"><i style="width:${n?Math.max(0,Math.min(100,100*(x.win-previous)/(n[0]-previous))):100}%"></i></div>
+   <p>${n?'باقٍ '+fmt(n[0]-x.win)+' كم للوصول إلى '+n[1]:'وصلتم إلى درب التبانة'}</p>`:''}
+   ${see&&AUCON()?`<small>المحركات +${fmt(x.size)}، الوحدات ${AR(x.moons.length)}، الوقود ${fmt(x.avail)}</small>`:''}
+   ${crewRows(x.mem)}<a class="crewLink" href="#group/${esc(x.id)}">تفاصيل المكوك ←</a>`
  }
- return `<section class="diyaPage fleet" ${see?'data-published':''}>${skyTitle('المكوكات',AR(R.length)+' مكوكات تضم '+AR(ST().length)+' من الروّاد','fleet')}
- ${see?'':'<p class="pageHint">تظهر المسافات والمراكز بعد إعلان المشرف.</p>'}
- ${own?card(own):''}${own&&R.length===1?'':`<h3>${own?'بقية المكوكات':'كل المكوكات'}</h3>`}
- <div class="fleetGrid">${R.filter(x=>x!==own).map(card).join('')}</div></section>`
+ const sub=x=>[see?stageOf(x.win):'',x.g.sup?esc(x.g.sup):''].filter(Boolean).join(' — ')
+ const row=x=>`<details class="crewRow" style="--ship:${safeC(x.g.c)}"><summary>${planetSVG({g:x.g},{w:40})}<span><b>${esc(x.g.n)}</b><small>${sub(x)}</small></span><small>الروّاد (${AR(x.mem.length)})</small></summary><div>${more(x)}</div></details>`
+ const others=R.filter(x=>x!==own)
+ return `<section class="diyaPage honorPage fleet" ${see?'data-published':''}>
+ ${see?fleetSky(R,own,head):`<div class="honorStage fleetStage">${stageSky}${head}<p class="pageHint">تظهر المسافات والمراكز بعد إعلان المشرف.</p>
+  <div class="parkedFleet">${R.map(x=>`<a href="#group/${esc(x.id)}" class="${x===own?'own':''}">${planetSVG({g:x.g},{w:64})}<b>${esc(x.g.n)}</b>${x===own?'<em>مكوكك</em>':''}</a>`).join('')}</div>${stageFront}</div>`}
+ <div class="honorBody ${own&&others.length?'':'solo'}">${own?`<div class="honorSide"><section class="ownCrew" style="--ship:${safeC(own.g.c)}"><h3>${esc(own.g.n)}</h3><small>${sub(own)}</small>${more(own)}</section></div>`:''}
+ ${others.length?`<div class="honorMain"><h3>${own?'بقية المكوكات':'كل المكوكات'}</h3><div class="crews">${others.map(row).join('')}</div></div>`:''}</div></section>`
+}
+// تنطلق المكوكات إلى مواقعها مرة واحدة لكل ترتيب.
+let fleetShown=''
+function fleetEnter(){
+ const ships=$$('.laneShip'),key=ships.map(x=>x.closest('.skyLane').textContent).join()
+ if(!ships.length||key===fleetShown)return
+ fleetShown=key
+ if(RED()||document.hidden)return
+ for(const ship of ships){const lane=ship.parentElement.getBoundingClientRect(),far=lane.right-ship.getBoundingClientRect().right
+  ship.animate([{transform:`translateX(${far}px)`},{transform:'none'}],{duration:1200,easing:'cubic-bezier(.42,0,.58,1)'})
+  ship.previousElementSibling.animate([{transform:'scaleX(0)'},{transform:'none'}],{duration:1200,easing:'cubic-bezier(.42,0,.58,1)'})}
 }
 // منصة من كثبان: ارتفاع الكثيب من المركز، فيقف المتعادلون على ارتفاع واحد.
 function honorStage(top,head,sid){
@@ -3371,9 +3407,9 @@ function honorStage(top,head,sid){
    <span class="place"><span aria-label="المركز ${AR(x.rk)}">${AR(x.rk)}</span></span>
    <div><b>${esc(x.s.n)}${me?' <small>أنت</small>':''}</b><small>${esc(x.g?.n||'')}</small>${flame(x.s.id)?`<span class="heat">${flame(x.s.id)}</span>`:''}</div>
    <div class="honorScore"><b>${fmt(x.t)}</b><small>نقطة</small></div></li>`}).join('')
- return `<div class="honorStage ${peaks?'':'flat'}">${peaks?`<svg class="stageSky" aria-hidden="true" viewBox="0 0 1120 620" preserveAspectRatio="xMidYMin slice"><g fill="var(--fl-star-sand)"><circle cx="90" cy="120" r="1.6"/><circle cx="210" cy="250" r="1.2"/><circle cx="330" cy="90" r="1.4"/><circle cx="420" cy="210" r="1.1"/><circle cx="478" cy="60" r="1.6"/><circle cx="664" cy="96" r="1.3"/><circle cx="742" cy="230" r="1.5"/><circle cx="860" cy="70" r="1.2"/><circle cx="930" cy="190" r="1.6"/><circle cx="1040" cy="110" r="1.3"/><circle cx="1010" cy="300" r="1.1"/><circle cx="140" cy="340" r="1.3"/></g></svg>`:''}
+ return `<div class="honorStage ${peaks?'':'flat'}">${peaks?stageSky:''}
  ${head}
- ${top.length?`<ul class="honorPodium ${trio?'trio':''} ${peaks?'peaks n'+top.length:''}" aria-label="منصة الأوائل">${rows}</ul>`:''}${peaks?'<svg class="stageFront" aria-hidden="true" viewBox="0 0 1120 90" preserveAspectRatio="xMidYMax slice"><path fill="var(--fl-dune-indigo)" d="M0 44C190 6 330 30 520 48S900 76 1120 26V90H0Z"/><path fill="none" stroke="var(--fl-dune-marker)" stroke-width="1.5" d="M0 44C190 6 330 30 520 48S900 76 1120 26"/><path fill="var(--fl-dune-near)" d="M0 74C240 44 420 60 640 76S980 82 1120 60V90H0Z"/></svg>':''}</div>`
+ ${top.length?`<ul class="honorPodium ${trio?'trio':''} ${peaks?'peaks n'+top.length:''}" aria-label="منصة الأوائل">${rows}</ul>`:''}${peaks?stageFront:''}</div>`
 }
 function studentHonors(){
  const title=skyTitle('لوحة الشرف',journeyVisible()?AR(ST().length)+' رائد فضاء في '+AR(G().length)+' مكوكات':'تعرّف على إنجازات الروّاد ومكوكاتهم','board')
@@ -3441,10 +3477,11 @@ function studentWall(lessons,featured){
  ${featured.length?`<h3>فوائد مميّزة</h3><div class="grid2">${featured.slice(0,8).map(b=>benCard(b,1,true)).join('')}</div>`:''}</section>`
 }
 
+vGroups.after=()=>afterIntro(fleetEnter)
 function vGroups(){
   if(studentView())return previewBar()+studentFleet()
   const R=ranked(),started=R[0]&&R[0].win>0,see=canSee(),L=see?R:G().map(g=>R.find(x=>x.id===g.id)).filter(Boolean);
-  return `<div class="vh"><div><div class="k">ترتيب السباق</div><h2>🛸 المكوكات</h2><div class="mu">${AR(G().length)} مكوكات · ${AR(ST().length)} رائد فضاء</div></div></div>${hiddenNote()}
+  return `<div class="vh"><div><div class="k">ترتيب السباق</div><h2>🛸 المكوكات</h2><div class="mu">${AR(G().length)} مكوكات · ${AR(ST().length)} رائد فضاء</div></div></div>${hiddenNote()}${see&&started?fleetSky(R,null,''):''}
   <div style="display:flex;flex-direction:column;gap:12px" class="stag">${L.map((x,i)=>{const mem=x.mem.map(s=>({s,t:sTotal(s.id)})).sort((a,b)=>see?b.t-a.t:String(a.s.n).localeCompare(String(b.s.n),'ar')),ns=nextStage(x.win),pv=DEST().filter(q=>q[0]<=x.win).pop();
    return `<article class="gcard" style="--c:${x.g.c}" data-go="group/${x.id}" tabindex="0">
    <div class="grk ${see&&started&&i<3?'r'+(i+1):''}">${see&&!flightGap(R,i)?AR(i+1):''}</div>
