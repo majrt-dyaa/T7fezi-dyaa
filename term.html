@@ -282,20 +282,6 @@ svg.planet{overflow:visible;display:block}
 .hallChamp{margin:6px 0}.hallChamp span{display:block;font-size:15px;color:var(--fl-copy)}.hallStage .hallChamp b{display:block;font:700 clamp(36px,6vw,60px)/1.4 thmanyahserifdisplay,sans-serif;color:var(--gold)}
 .archiveHall .hallStage ol{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 44px;margin:12px 0 0;padding:0 20px 0 0;font:700 21px/1.6 thmanyahserifdisplay,Marks,sans-serif}
 .archiveHall ol{padding-inline-start:24px;list-style:arabic-indic}
-.shuttleDetail{margin-block:10px 18px;border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden}
-.shuttleIntro{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:clamp(14px,4vw,28px);border-block-end:1px solid var(--line)}
-.shuttleIntro h2{font-size:clamp(22px,5vw,34px);margin:3px 0;overflow-wrap:anywhere}
-.shuttleIntro svg{width:clamp(74px,26vw,138px);height:auto}
-.shuttleIntro small,.shuttleDetail dt{font-size:14px;color:var(--mute)}
-.shuttleReadout{padding:16px;display:grid;gap:14px}
-.shuttleReadout dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
-.shuttleReadout dl>div{padding:10px;background:var(--night);border-radius:10px}
-.shuttleReadout dd{margin:4px 0 0;font-size:16px;font-weight:700}
-.shuttleReadout p{margin:0}
-.shuttleNext{display:flex;align-items:end;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:12px;background:var(--night);border-radius:10px}
-.shuttleNext small{display:block;color:var(--mute);font-size:14px}
-.shuttleNext .bar{flex-basis:100%;height:8px}
-.shuttleNext .bar i{background:var(--c)}
 .shuttleReadout button,.shuttleBack{min-height:44px}
 .ghero{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:18px;border-radius:20px;border:1px solid var(--c);background:radial-gradient(circle at 90% 10%,color-mix(in srgb,var(--c) 26%,transparent),transparent 60%),#1a2f5299}
 @media (max-width:640px){.ghero{grid-template-columns:1fr;justify-items:center;text-align:center}}
@@ -383,18 +369,6 @@ svg.planet{overflow:visible;display:block}
 .pin{display:flex;gap:8px;justify-content:center;direction:ltr}
 .pin input{width:54px;height:60px;text-align:center;font:700 26px thmanyahsans,Marks,sans-serif;border-radius:12px}
 /* ---------- العرض التقديمي ---------- */
-#show{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 30%,#1e3a66,#0c1730 70%);display:none;align-items:center;justify-content:center;overflow:hidden;cursor:none}
-#show.on{display:flex}
-#show canvas{position:absolute;inset:0;width:100%;height:100%}
-#show .sl{position:relative;display:flex;flex-direction:column;align-items:center;gap:2vh;text-align:center;padding:4vh 5vw;width:100%}
-#show .k{font-size:2.2vh;color:var(--teal);letter-spacing:normal}
-#show h2{font-size:7vh;line-height:1.5}
-#show .big{font:700 12vh thmanyahsans,Marks,sans-serif;font-variant-numeric:tabular-nums;color:var(--gold);line-height:1}
-#show .sub{font-size:3vh;color:var(--mute)}
-#show .stamp{font:700 6vh thmanyahsans,Marks,sans-serif;padding:1vh 4vh;border:.5vh solid var(--c);color:var(--c);border-radius:2vh;transform:rotate(-4deg);animation:stamp .5s var(--ease,cubic-bezier(.23,1,.32,1)) both}
-#show .mem{display:grid;grid-template-columns:repeat(auto-fit,minmax(28vh,1fr));gap:1.5vh;width:min(150vh,92vw)}
-#show .mem div{display:flex;justify-content:space-between;gap:2vh;padding:1.4vh 2.4vh;border-radius:1.6vh;border:1px solid var(--line);background:#1a2f52cc;font-size:2.8vh;animation:rise .5s both}
-#show .hint{position:fixed;bottom:2vh;inset-inline:0;text-align:center;font-size:1.6vh;color:#ffffff40}
 @keyframes stamp{from{transform:scale(2.4) rotate(-12deg);opacity:0}to{transform:scale(1) rotate(-4deg);opacity:1}}
 @keyframes rise{from{transform:translateY(3vh);opacity:0}to{transform:none;opacity:1}}
 @keyframes grow{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
@@ -674,11 +648,6 @@ body.parent #topnav,body.parent #botnav,body.parent #who,body.parent #sync{displ
 .cert .ver{position:absolute;bottom:-7mm;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:3mm;color:#8a93a8;direction:ltr}
 @media print{body.printing.certs #printBox{padding:0}body.printing.certs #printBox .cert{transform:none;page-break-after:always;margin:0}}
 /* ===================== العرض التقديمي v3 ===================== */
-#show .duelsl{display:flex;flex-direction:column;gap:2.4vh;width:min(130vh,90vw)}
-#show .duelsl>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3vh;padding:2vh 3vh;border-radius:2vh;background:#1a2f52cc;border:1px solid var(--line);font-size:3.2vh;animation:rise .5s both}
-#show .duelsl b{font-size:4.4vh;display:block}
-#show .flames{display:grid;grid-template-columns:repeat(auto-fit,minmax(30vh,1fr));gap:1.6vh;width:min(150vh,92vw)}
-#show .flames div{display:flex;justify-content:space-between;align-items:center;padding:1.6vh 2.4vh;border-radius:1.6vh;background:#ff7a2a1f;border:1px solid #ff8a3d66;font-size:3vh;animation:rise .5s both}
 /* ===================== هوية ضياء ===================== */
 :root{--orange:#DB7550;--brand:#3E8C88;--coral:#D9714A;--maroon:#8E3B34}
 header .brand{display:block;flex:none;line-height:0;filter:drop-shadow(0 4px 12px #0007);transition:transform .4s var(--ease,cubic-bezier(.23,1,.32,1))}
@@ -1542,6 +1511,70 @@ body.big .routeGuide{display:none}
 .lesson .openBook button{background:var(--night)!important;color:var(--fl-label)!important;border-color:var(--night)!important;font-weight:700;padding-inline:22px}.lessonNote p{font-size:19px}.lessonNote button{margin-top:14px}
 .lessonStaff{display:grid;gap:10px}.lessonFirst{margin:26px 0;font:700 clamp(23px,3vw,32px)/1.6 thmanyahserifdisplay,sans-serif;color:var(--fl-copy)}
 .wallQuote footer em{font-style:normal;font-weight:700;color:var(--gold)}.openBook .wallQuote footer em{color:inherit}
+/* ليلة الإعلان والشاشة الكبيرة: مشهد كامل يُقرأ من آخر المجلس. --u وحدة القياس. */
+#show{--u:min(1vh,.6vw);position:fixed;inset:0;z-index:80;display:none;overflow:hidden;cursor:none;color:var(--ink);background:linear-gradient(var(--night),var(--fl-sky-zenith) 52%,var(--fl-sky-dusk) 82%,var(--fl-dune-distant))}
+#show.on{display:block}#show.auto{cursor:default}
+#show canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+#show>.stageFront{position:absolute;bottom:0;left:0;width:100%;height:calc(var(--u)*13)}
+#show .sl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1.4);text-align:center;padding:calc(var(--u)*5) 5vw calc(var(--u)*14)}
+#show.auto .sl{padding-top:calc(var(--u)*13)}
+#show .sl>*{animation:castIn .5s var(--ease,ease-out) both}
+#show .sl>:nth-child(2){animation-delay:.12s}#show .sl>:nth-child(3){animation-delay:.24s}
+#show h2{margin:0;font:700 calc(var(--u)*13)/1.35 thmanyahserifdisplay,sans-serif;text-wrap:balance}
+#show .k{font:700 calc(var(--u)*3.4)/1.5 thmanyahsans,Marks,sans-serif;color:var(--gold)}
+#show .sub{font:400 calc(var(--u)*3.6)/1.6 thmanyahsans,Marks,sans-serif;color:var(--fl-copy)}
+#show .late{animation-delay:1.5s!important}
+#show .castLogo{height:calc(var(--u)*15)}
+#show .hint{position:absolute;z-index:1;bottom:calc(var(--u)*3);inset-inline:0;text-align:center;font-size:max(14px,calc(var(--u)*1.9));color:var(--fl-copy)}
+#show:not(.first) .hint,#show.auto .hint{display:none}
+.castBar{display:none}#show.auto .castBar{position:absolute;z-index:2;inset:0 0 auto;display:flex;align-items:center;gap:calc(var(--u)*3);padding:calc(var(--u)*3) 4vw;font:700 calc(var(--u)*3)/1.4 thmanyahsans,Marks,sans-serif;color:var(--fl-copy)}
+.castBar img{height:calc(var(--u)*6.5)}.castBar [data-clock]{margin-inline-start:auto;color:var(--ink)}
+.castBar button{min-height:44px;font-size:max(15px,calc(var(--u)*2));background:none;box-shadow:none;border-color:var(--line2);color:var(--fl-copy)}
+/* السباق */
+#show .cRace{position:relative;width:100%;flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*6)}
+.cHead{display:flex;align-items:baseline;justify-content:space-between;gap:3vw}#show .cHead h2{font-size:calc(var(--u)*8.4)}
+.cLanes{--n:26vw;--k:15vw;--s:calc(var(--u)*8);position:relative;flex:1;min-height:0}
+.cTrack{position:absolute;inset:calc(var(--u)*-6) var(--n) 0 var(--k);overflow:hidden;background:radial-gradient(circle,var(--fl-star-sand) 1.5px,transparent 2px) var(--x,0) 0/calc(var(--u)*41) calc(var(--u)*23),radial-gradient(circle,var(--fl-sky-stars) 1px,transparent 1.6px) var(--x2,0) calc(var(--u)*9)/calc(var(--u)*27) calc(var(--u)*17);mask-image:linear-gradient(to left,transparent,#000 8%,#000 92%,transparent)}
+.cTrack span{position:absolute;inset-block:0;right:0;width:0;border-right:1px dashed var(--line2);will-change:transform}
+.cTrack b{position:absolute;top:0;right:0;transform:translateX(50%);padding-inline:1vw;white-space:nowrap;font:700 calc(var(--u)*3)/1.4 thmanyahsans,sans-serif;color:var(--fl-label)}
+.cLane{position:absolute;inset:0 0 auto;height:calc(100%/var(--c));display:grid;grid-template-columns:calc(var(--n) - 1vw) minmax(0,1fr) calc(var(--k) - 1vw);gap:1vw;align-items:center;transform:translateY(calc(var(--i)*100%));transition:transform .5s cubic-bezier(.42,0,.58,1);text-align:start}
+.cLane .nm2{min-width:0;font:700 calc(var(--u)*4)/1.25 thmanyahserifdisplay,sans-serif}.cLane .nm2 small{display:block;font:400 calc(var(--u)*2.3)/1.3 thmanyahsans,Marks,sans-serif;color:var(--fl-copy);opacity:0;transition:opacity .4s}
+.cRun{position:relative;height:var(--s)}
+.cRun i{position:absolute;inset:calc(50% - var(--u)*.4) 0;border-radius:9px;transform-origin:right;background:linear-gradient(to left,transparent,var(--ship))}
+.cShip{position:absolute;top:0;right:0;width:var(--s);height:var(--s);display:grid;place-items:center;will-change:transform}.cShip .planet{width:auto;height:calc(var(--s)*1.18);rotate:-90deg;overflow:visible}
+.cKm{text-align:end;font:700 calc(var(--u)*5.4)/1.2 thmanyahsans,Marks,sans-serif;color:var(--gold);white-space:nowrap}.cKm small{font-size:.45em;color:var(--fl-copy)}
+.cRace.done .nm2 small{opacity:1}
+.cRace.done .cLane.top:before{content:"";position:absolute;z-index:-1;inset:4% -1.5vw;border-radius:calc(var(--u)*2.4);background:color-mix(in srgb,var(--gold) 16%,transparent);animation:castIn .5s both}
+/* النجوم */
+#show .cStars{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));align-items:end;gap:3vw;width:100%}
+.cStar{display:grid;justify-items:center;gap:calc(var(--u)*.6);padding-bottom:var(--lift,0)}
+.cStar svg.st{width:var(--d);height:var(--d);filter:drop-shadow(0 0 calc(var(--u)*3) color-mix(in srgb,var(--gold) 60%,transparent))}
+.cStar.r1{--d:calc(var(--u)*24);--f:calc(var(--u)*9.5)}.cStar.r2{--d:calc(var(--u)*15);--f:calc(var(--u)*6.4)}.cStar.r3{--d:calc(var(--u)*11);--f:calc(var(--u)*5.6)}
+.cStars[style*="--c:3"] .r1{--lift:calc(var(--u)*7)}
+.cStar .who{font:700 var(--f)/1.35 thmanyahserifdisplay,sans-serif;text-wrap:balance}.cStar .who :is(span,i){display:block}
+.cStar.many .who{display:flex;flex-wrap:wrap;justify-content:center;gap:0 calc(var(--u)*5);font-size:calc(var(--u)*5.6)}.cStar.many svg.st{width:calc(var(--u)*13);height:calc(var(--u)*13)}
+.cStar p{margin:0;font:400 calc(var(--u)*2.8)/1.5 thmanyahsans,Marks,sans-serif;color:var(--fl-copy)}.cStar p b{color:var(--gold);font-size:1.3em}
+.cStar.off>:not(.st){visibility:hidden}.cStar.off .st{filter:none;opacity:.22}
+.cStar.new .st{animation:castStar .9s var(--ease,ease-out) both}.cStar.new>:not(.st){animation:castIn .6s .45s both}
+#show .castQuote{width:min(150vh,84vw);padding:calc(var(--u)*5) calc(var(--u)*7);color:var(--night);border-radius:calc(var(--u)*1.6);background:linear-gradient(115deg,var(--fl-label),var(--sand));text-align:start}
+#show .castQuote .wallQuote p{font-size:calc(var(--u)*7)}#show .castQuote .lg p{font-size:calc(var(--u)*5.2)}#show .castQuote .xl p{font-size:calc(var(--u)*3.7)}
+#show .castQuote em{display:none}#show .castQuote footer{font-size:calc(var(--u)*3)}
+#show .stamp{font:700 calc(var(--u)*11)/1.4 thmanyahserifdisplay,sans-serif}
+#show .big{font:700 calc(var(--u)*13)/1.1 thmanyahsans,Marks,sans-serif;color:var(--gold)}
+#show .castShip .planet{width:auto;height:calc(var(--u)*30);overflow:visible}
+#show :is(.mem,.flames){display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--u)*46),1fr));column-gap:calc(var(--u)*7);width:min(150vh,88vw)}
+#show :is(.mem,.flames)>div{display:flex;align-items:center;justify-content:space-between;gap:2vw;padding:calc(var(--u)*1.1) 0;border-bottom:1px solid var(--line2);font-size:calc(var(--u)*3.6);text-align:start}
+#show .mem b,#show .flames b{color:var(--gold)}#show .flames small{display:block;font-size:.65em;color:var(--fl-copy)}
+#show .duelsl{display:grid;gap:calc(var(--u)*3);width:min(150vh,88vw)}
+#show .duelsl>div{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:2vw;padding-block:calc(var(--u)*2);border-bottom:1px solid var(--line2);font:700 calc(var(--u)*5)/1.4 thmanyahserifdisplay,sans-serif}
+#show .duelsl b{display:block;font:700 calc(var(--u)*7)/1.2 thmanyahsans,Marks,sans-serif;color:var(--gold)}#show .duelsl em{font:700 calc(var(--u)*3)/1.5 thmanyahsans,Marks,sans-serif;color:var(--fl-copy)}
+@keyframes castIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes castStar{from{opacity:.2;transform:scale(.7)}60%{opacity:1}}
+@media(max-aspect-ratio:1/1){#show{--u:1.25vw}#show h2{font-size:calc(var(--u)*11)}
+ .cLanes{--n:0px;--k:0px;--s:calc(var(--u)*9)}.cLane{grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:0 2vw}.cRun{grid-row:2;grid-column:1/-1}.cLane .cKm{grid-area:1/2}
+ .cTrack{top:calc(var(--u)*-5);background:none}.cTrack b{font-size:14px}.cLane .nm2 small{font-size:14px}.cStar p{font-size:14px}.castBar [data-clock]{display:none}.castBar button:first-of-type{margin-inline-start:auto}}
+@media(prefers-reduced-motion:reduce){#show *,#show .sl>*{animation:none!important;transition:none!important}}
+body.big .pn:has(>.idle:only-of-type):not(:has(.row2,.evm,.dmini,.am)){display:none}
 /* المكوكات: سماء سباق واحدة. --p موقع المكوك بين المحطتين من صفر إلى واحد. */
 .honorStage.fleetStage{--ship-w:46px;padding-bottom:84px}
 .fleetStage .stageSky{height:112px;mask-image:linear-gradient(to right,#000 40%,transparent 46%)}
@@ -1585,6 +1618,23 @@ body.big .routeGuide{display:none}
  .laneShip .planet{height:78px}.laneName b{font-size:23px}.laneKm b{font-size:30px}
  .parkedFleet{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.parkedFleet .planet{width:84px}
 }
+/* تفاصيل المكوك */
+.honorStage.shuttleDetail{margin-block:10px 22px;padding:22px 18px 92px}
+.shuttleDetail .stageSky{height:120px;mask-image:linear-gradient(to right,#000 26%,transparent 34%)}
+.shuttleIntro h2{margin:0;font:700 clamp(36px,6vw,68px)/1.35 thmanyahserifdisplay,sans-serif;overflow-wrap:break-word}
+.shuttleIntro small,.shuttleDetail :is(dt,.shuttleNext small){font-size:15px;color:var(--fl-copy)}
+.shuttleReadout{display:grid;gap:18px;justify-items:start}.shuttleReadout p{margin:0}
+.shuttleKm{color:var(--fl-copy)}.shuttleKm strong{font-size:clamp(46px,6vw,72px);line-height:1.2;color:var(--gold)}
+.shuttleNext{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px 12px}
+.shuttleNext>div:last-child:not(.shuttlePath){text-align:end}.shuttleNext small{display:block}.shuttleNext strong{font:700 clamp(22px,3vw,30px)/1.4 thmanyahserifdisplay,sans-serif}
+.shuttlePath{--ship-w:66px;grid-column:1/-1;position:relative;height:var(--ship-w);margin-inline:11px}
+.shuttlePath:before,.shuttlePath:after{content:"";position:absolute;top:calc(50% - 11px);width:22px;height:22px;background:var(--gold);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.shuttlePath:before{inset-inline-start:-11px}.shuttlePath:after{inset-inline-end:-11px}
+.shuttlePath i{position:absolute;inset:calc(50% - 1px) 0 auto;border-top:2px dashed var(--fl-star-sand);opacity:.6}
+.shuttlePath .planet{width:auto;height:78px;rotate:-90deg;overflow:visible}
+.shuttleReadout dl{display:flex;flex-wrap:wrap;gap:12px 40px;margin:0}.shuttleReadout dd{margin:0;font-size:19px;font-weight:700}
+.shuttleReadout summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.shuttleReadout summary:after{content:"";width:7px;height:7px;margin-inline-start:12px;border:solid var(--fl-accent);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.shuttleReadout [open] summary:after{transform:translateY(2px) rotate(225deg)}
+@media(min-width:760px){.honorStage.shuttleDetail{padding:30px 40px 124px}.shuttleDetail .stageSky{height:190px;mask-image:linear-gradient(to right,#000 48%,transparent 56%)}}
 /* لوحة الشرف: المنصة كثبان، والضوء من أعلى اليمين. */
 .honorStage{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:20px 16px 0;background:linear-gradient(var(--night),var(--fl-sky-zenith) 52%,var(--fl-sky-dusk) 82%,var(--fl-dune-distant))}
 .honorStage.flat{padding-bottom:16px;background:linear-gradient(var(--night),var(--fl-sky-zenith))}
@@ -1652,7 +1702,7 @@ body.big .routeGuide{display:none}
 .diyaPage .trcol,.diyaPage .trm{min-width:0;overflow-wrap:anywhere}
 .studentWall .trm,.studentWall .trm .mu{color:var(--night)}.studentWall .trm .mu{white-space:nowrap}
 /* نجوم الخلفية تخفت خلف النص حتى لا تشبه نقاط الحروف. */
-body:is([data-sec=groups],[data-sec=board],[data-sec=wall],[data-sec=log],[data-sec=me],[data-sec=lesson]) #sky{opacity:.16}
+body:is([data-sec=groups],[data-sec=board],[data-sec=wall],[data-sec=log],[data-sec=me],[data-sec=lesson],[data-sec=group]) #sky{opacity:.16}
 /* الجدارية: كتاب مفتوح، الفائدة في صفحة وتقدّمك في الأخرى. */
 .openBook{display:grid;margin:18px 0 26px;color:var(--night);border-radius:10px;background:linear-gradient(115deg,var(--fl-label),var(--sand));box-shadow:0 24px 44px -26px var(--night)}
 .bookPage{padding:22px 22px 26px;min-width:0}.bookPage+.bookPage{border-top:1px solid color-mix(in srgb,var(--night) 22%,transparent)}
@@ -1825,7 +1875,7 @@ body.joining{--sky-star:var(--fl-star-sand)}
 <div id="sync" role="status">…</div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg"></dialog>
-<div id="show" aria-live="polite"><canvas id="showSky"></canvas><div class="sl" id="slide"></div><div class="hint">Enter أو المسافة للتالي · Backspace للرجوع · Esc للخروج</div></div>
+<div id="show" aria-live="polite"><canvas id="showSky"></canvas><div class="castBar"></div><div class="sl" id="slide"></div><div class="hint">اضغط للمتابعة، والسهم الأيمن للرجوع، وEsc للخروج</div></div>
 
 <script>
 'use strict';
@@ -2493,6 +2543,7 @@ function finishIntro(sp){
   run?.()
 }
 RENDER=function(fromData){
+  castGuard()
   pendingIntro=null
   MEMO={};resGuard();
   codesWatch();parWatch();scopeWatch();
@@ -3279,7 +3330,7 @@ function vGalaxy(){
    <div class="sv"><small>${esc(m.name||'الترم')}</small><b>الأسبوع ${AR(curWeek())}/${AR(+m.weeks||16)}</b></div>
    <div class="sv"><small>نهاية الأسبوع بعد</small><b data-cd="${wcd}">${tLeft(wcd-Date.now())}</b></div>
    <div class="sv hm"><small>الأنظمة</small><b><span class="lamp ${S.ok?'':'off'}"></span> ${S.ok?'تعمل':'تنبيه'}</b></div>
-   <button class="bigb" data-act="big" title="عرض على الشاشة الكبيرة">🖥 الشاشة الكبيرة</button></div>
+   <button class="bigb" data-act="big" title="عرض على الشاشة الكبيرة">${document.body.classList.contains('big')?'↩ خروج من الشاشة الكبيرة':'🖥 الشاشة الكبيرة'}</button></div>
   ${(()=>{const st=s&&s.sid&&sOf(s.sid),g=s&&gOf(s.g);return st&&g&&(!isStaff()||preview)?Flight.panel(st,g,R,preview)+weekBrief(s,ev,wcd):meStrip()})()}
   <div class="tick ${tkPaused()?'paused':'play'}" role="region" aria-label="أخبار الليلة"><div class="tl">أخبار الليلة</div><div class="tw2" tabindex="0" aria-label="الأخبار، استخدم الأسهم للتنقل"><div class="ti" style="--tkd:${Math.max(30,tk.length*9)}s">${tkh}<span class="dup" aria-hidden="true">${tkh}</span></div></div><button type="button" class="tkp" data-act="tkp" aria-pressed="${tkPaused()}" aria-label="${tkPaused()?'تشغيل الأخبار':'إيقاف الأخبار'}" title="${tkPaused()?'تشغيل':'إيقاف'}">${tkPaused()?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>'}</button></div>
   ${hiddenNote()}
@@ -3593,29 +3644,28 @@ function vGroups(){
    ${mem.length?`<div class="gmem">${mem.map(m=>`<span class="chip" style="color:var(--ink)"><span class="av" style="--c:${x.g.c};width:20px;height:20px;font-size:12px">${esc(ini(m.s.n))}</span>${esc(m.s.n)} ${canSee()&&m.t?'<b class="tn">'+fmt(m.t)+'</b>':''}${flame(m.s.id)}</span>`).join('')}</div>`:''}</article>`}).join('')}</div>`}
 
 
+// مشهد المكوك: على الخط بين محطته الحالية والتالية.
 function shuttleDetail(g, result){
- const intro=`<div class="shuttleIntro"><div><small>تفاصيل المكوك</small><h2>${esc(g.n)}</h2>
-   ${g.sup?`<small>${esc(g.sup)}</small>`:''}</div>${planetSVG(result?.x||{g},{w:132})}</div>`
- if(!result)return `<section class="shuttleDetail">${intro}<div class="shuttleReadout">
+ const intro=`<div class="shuttleIntro"><h2>${esc(g.n)}</h2>${g.sup?`<small>${esc(g.sup)}</small>`:''}</div>`
+ if(!result)return `<section class="shuttleDetail honorStage">${stageSky}${intro}<div class="shuttleReadout">
   <strong>نتائج المكوك تنتظر الإعلان</strong>
   <p>تظهر المسافة والمحطة التالية بعد إعلان المشرف.</p>
   <button data-act="howto">كيف أجمع النقاط؟</button>
- </div></section>`
+ </div>${stageFront}</section>`
  const {x,ns,pv,rank,R}=result
  const progress=ns?Math.max(0,Math.min(100,100*(x.win-pv[0])/(ns[0]-pv[0]))):100
- return `<section class="shuttleDetail" data-published>${intro}<div class="shuttleReadout">
-  <dl><div><dt>المسافة المقطوعة</dt><dd><bdi>${fmt(x.win)}</bdi> ${UNIT}</dd></div>
-  <div><dt>نسبة الفريق</dt><dd><bdi>${pc(x.pct)}</bdi></dd></div><div><dt>المحطة الحالية</dt><dd>${esc(stageOf(x.win))}</dd></div></dl>
-  ${ns?`<div class="shuttleNext"><div><small>المحطة التالية</small><strong>${esc(ns[1])}</strong></div>
-   <p>باقٍ ${fmt(ns[0]-x.win)} ${UNIT}</p>
-   <div class="bar" style="--c:${safeC(g.c)}" role="progressbar" aria-label="التقدّم نحو المحطة التالية" aria-valuenow="${Math.round(progress)}"><i style="width:${progress}%"></i></div>
-  </div>`:'<p>وصلتم حافة المجرة</p>'}
-  <details><summary>تفاصيل النقاط والترتيب</summary>
-   <p>${flightGap(R,rank-1)||'المركز '+AR(rank)+' من '+AR(G().length)}</p>
+ return `<section class="shuttleDetail honorStage" style="--ship:${safeC(g.c)}" data-published>${stageSky}${intro}<div class="shuttleReadout">
+  <div class="shuttleKm"><strong><bdi>${fmt(x.win)}</bdi></strong> ${UNIT}</div>
+  <div class="shuttleNext"><div class="shuttlePath" style="--p:${(progress/100).toFixed(4)}" ${ns?`role="progressbar" aria-label="التقدّم نحو المحطة التالية" aria-valuenow="${Math.round(progress)}"`:''}><i></i><span class="laneShip">${planetSVG(x,{w:66})}</span></div>
+   <div><small>${ns?'المحطة الحالية':'المحطة الأخيرة'}</small><strong>${esc(stageOf(x.win))}</strong></div>
+   ${ns?`<p>باقٍ ${fmt(ns[0]-x.win)} ${UNIT}</p><div><small>المحطة التالية</small><strong>${esc(ns[1])}</strong></div>`:'<p>وصلتم حافة المجرة</p>'}
+  </div>
+  <dl><div><dt>نسبة الفريق</dt><dd><bdi>${pc(x.pct)}</bdi></dd></div><div><dt>في السباق</dt><dd>${flightGap(R,rank-1)||'المركز '+AR(rank)+' من '+AR(G().length)}</dd></div></dl>
+  <details><summary>تفاصيل النقاط</summary>
    <p>مجموع النقاط ${fmt(x.pts)}، متوسط الروّاد ${fmt(x.avg)}، المحركات ${AR(x.size)}، الوحدات ${AR(x.moonV)}${x.duelV?'، التحديات '+AR(x.duelV):''}</p>
    ${AUCON()?`<p>وقود متاح ${fmt(x.avail)}${x.reserved?'، محجوز بالمزاد '+AR(x.reserved):''}</p>`:''}
   </details>
- </div></section>`
+ </div>${stageFront}</section>`
 }
 function vGroup(r){
   const g=gOf(r.a);if(!g)return'<div class="empty"><b>?</b>المجموعة غير موجودة</div>';
@@ -4354,7 +4404,7 @@ $('#who').onclick=openWho;
 /* =====================================================================
    الإدارة
    ===================================================================== */
-let admTab='dash',scG='',scW=0,scC='',bonG='',stG='',showOpt={from:1,to:0,order:'asc',per:'none'};
+let admTab='dash',scG='',scW=0,scC='',bonG='',stG='',showOpt={from:1,to:0,order:'asc',per:'skip'};
 const ADM=[['dash','📊 المتابعة'],['rep','📑 التقارير'],['par','👨‍👦 أولياء الأمور'],['cert','🏅 الشهادات'],['qr','⚡ الرصد السريع'],['scores','✍️ تسجيل الدرجات'],['bonus','⭐ البونص والخصم'],['groups','🪐 المجموعات والرموز'],['students','👥 الطلاب'],['auc','🛰️ المزادات'],['wall','📌 الجدارية'],['vis','👁 الظهور والإعلان'],['ev','⚡ الأحداث والتحديات'],['mis','🎯 مهمات الأسبوع'],['plus','🎯 الإضافات التحفيزية'],['show','🎬 العرض التقديمي'],['set','⚙ الإعدادات']];
 const SUP_TABS=['students','dash','qr','mis','scores','bonus','show'];
 const ADMIN_SECTIONS=[
@@ -5005,38 +5055,116 @@ window.after_cert=()=>{const s=$('#cSave');if(!s)return;
    العرض التقديمي (البروجكتر)
    ===================================================================== */
 function aShow(){const W=weeks();
-  return `<div class="card"><b>🎬 العرض التقديمي</b><p class="note">عرض كامل الشاشة أمام الطلاب: الكواكب تكبر واحدًا واحدًا مع نقاط كل مجموعة، ثم صفحة أعضائها، وفي النهاية منصة الأوائل.</p>
+  return `<div class="card"><b>🎬 العرض التقديمي</b><p class="note">ليلة الإعلان على الشاشة: السباق أسبوعًا بأسبوع، ثم نجوم الفترة من الثالث إلى الأول، ثم المكوك المتصدّر. كل ضغطة تنقلك للمشهد التالي.</p>
   <div class="frm"><label>من الأسبوع<select id="shF">${W.map(w=>`<option value="${w.n}" ${w.n===showOpt.from?'selected':''}>${wLabel(w.n)}</option>`).join('')}</select></label>
   <label>إلى الأسبوع<select id="shT">${W.map(w=>`<option value="${w.n}" ${w.n===(showOpt.to||Math.min(curWeek(),W.length))?'selected':''}>${wLabel(w.n)}</option>`).join('')}</select></label>
-  <label>ترتيب الظهور<select id="shO"><option value="asc" ${showOpt.order==='asc'?'selected':''}>من الأقل للأعلى (تشويق)</option><option value="desc" ${showOpt.order==='desc'?'selected':''}>من الأعلى للأقل</option></select></label>
-  <label>صفحة الأعضاء<select id="shP"><option value="mem" ${showOpt.per==='mem'?'selected':''}>بعد كل مجموعة: أعضاؤها ودرجاتهم</option><option value="none" ${showOpt.per==='none'?'selected':''}>بدون</option></select></label></div>
+  <label>ترتيب صفحات المجموعات<select id="shO"><option value="asc" ${showOpt.order==='asc'?'selected':''}>من الأقل للأعلى (تشويق)</option><option value="desc" ${showOpt.order==='desc'?'selected':''}>من الأعلى للأقل</option></select></label>
+  <label>صفحات المجموعات<select id="shP"><option value="skip" ${showOpt.per==='skip'?'selected':''}>السباق يكفي</option><option value="mem" ${showOpt.per==='mem'?'selected':''}>صفحة لكل مجموعة، ثم أعضاؤها ودرجاتهم</option><option value="none" ${showOpt.per==='none'?'selected':''}>صفحة لكل مجموعة</option></select></label></div>
   <button class="primary" id="shGo">▶ ابدأ العرض</button></div>`}
 window.after_show=()=>{const b=$('#shGo');if(!b)return;b.onclick=()=>{showOpt={from:+$('#shF').value,to:+$('#shT').value,order:$('#shO').value,per:$('#shP').value};if(showOpt.to<showOpt.from)return toast('«إلى» قبل «من»',1);startShow()}};
-let SL=[],si=0,showSkyOn=false;
+let SL=[],si=0,showSkyOn=false,castAuto=false,castSee=true,castTimer=0,castEnd=null,castWake=null;
+const wName=w=>wLabel(w).split(' (')[0],bare=n=>esc(String(n).replace(/^(مكوك|مجموعة)\s+/,''))
+const STAR='<svg class="st" aria-hidden="true" viewBox="-10 -10 20 20"><path fill="var(--gold)" d="M0-10Q1-1 10 0Q1 1 0 10Q-1 1-10 0Q-1-1 0-10Z"/></svg>'
+// السباق: مسافة كل مكوك بعد كل أسبوع، من الأول إلى الأخير، والكاميرا تتبعهم.
+function raceScene(to){
+ const ws=released().filter(w=>w<=to),on=ws.filter(w=>ST().some(x=>Object.keys(wScore(w,x.id)).length))
+ const last=ws.filter(w=>w<=(on[on.length-1]||0)),R=ranked(ws),D=DEST()
+ const F=[R.map(()=>0),...on.map(w=>{const now=last.filter(x=>x<=w);return R.map(x=>gStats(x.id,now).win)})]
+ F[F.length-1]=R.map(x=>x.win)
+ return {html:`<div class="cRace"><div class="cHead"><h2>سباق المكوكات</h2><div class="k" data-week>الانطلاق</div></div>
+  <div class="cLanes" style="--c:${R.length}"><div class="cTrack" aria-hidden="true">${D.map(d=>`<span><b>${d[1]}</b></span>`).join('')}</div>
+  ${R.map((x,i)=>`<div class="cLane ${x.win===R[0].win?'top':''}" style="--ship:${safeC(x.g.c)};--i:${i}"><span class="nm2">${bare(x.g.n)}<small>${R.findIndex(y=>y.win===x.win)<3?'المركز '+AR(R.findIndex(y=>y.win===x.win)+1):'عند '+stageOf(x.win)}</small></span><span class="cRun"><i></i><span class="cShip">${planetSVG({g:x.g},{w:60})}</span></span><span class="cKm"><b>${fmt(x.win)}</b> <small>كم</small></span></div>`).join('')}</div></div>`,
+ run(el){
+  const lanes=$$('.cLane',el),track=$('.cTrack',el),marks=$$('.cTrack span',el),wk=$('[data-week]',el),N=F.length-1
+  const total=Math.min(11000,4000+N*500);let raf=0,done=false,t0=0,order='',swap=-1e9
+  const paint=p=>{
+   const i=Math.min(N-1,Math.floor(p)),f=p-i,v=R.map((_,j)=>N?F[i][j]+(F[i+1][j]-F[i][j])*f:R[j].win)
+   const min=Math.min(...v),max=Math.max(...v),pad=Math.max(D[D.length-1][0]*.05,(max-min)*.3),lo=min-pad*.4,hi=max+pad,W=track.clientWidth,at=x=>(x-lo)/(hi-lo)
+   const idx=v.map((_,j)=>j).sort((a,b)=>v[b]-v[a]||a-b),key=idx.join()
+   const now=performance.now()
+   // المتجاوَز يخفت لحظة التبديل حتى لا تتداخل الأسماء.
+   if(key!==order&&(p>=N||now-swap>650)){order=key;swap=now;idx.forEach((j,k)=>{const l=lanes[j],was=+l.style.getPropertyValue('--i');l.style.setProperty('--i',k);if(k>was&&p>0&&!RED())l.animate([{opacity:1},{opacity:.12,offset:.3},{opacity:.12,offset:.6},{opacity:1}],{duration:560})})}
+   lanes.forEach((l,j)=>{const run=l.children[1],w=run.clientWidth,s=run.children[1].offsetWidth,x=at(v[j])*(w-s);run.children[1].style.transform=`translateX(${-x}px)`;run.children[0].style.transform=`scaleX(${Math.max(0,(x+s*.2)/w)})`;l.children[2].firstElementChild.textContent=fmt(p>=N?R[j].win:Math.round(v[j]))})
+   marks.forEach((m,j)=>{const q=at(D[j][0]);m.style.visibility=q<-.1||q>1.1?'hidden':'';m.style.transform=`translateX(${-q*W}px)`})
+   const cam=lo/(hi-lo)*W;track.style.setProperty('--x',cam*.5+'px');track.style.setProperty('--x2',cam*.22+'px')
+   wk.textContent=p<=0?'الانطلاق':wName(on[Math.min(N,Math.ceil(p))-1]||to)
+  }
+  const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);paint(N);$('.cRace',el)?.classList.add('done');castEnd=null}
+  if(RED()||!N){end();return}
+  castEnd=end;paint(0)
+  raf=requestAnimationFrame(function f(t){if(done||!el.querySelector('.cRace'))return;t0=t0||t+500;const q=Math.max(0,Math.min(1,(t-t0)/total));paint(N*q*q*(3-2*q));if(q<1)raf=requestAnimationFrame(f);else end()})
+ },hold:19000}
+}
+// النجوم: ينكشف الثالث ثم الثاني ثم الأول، والمتعادلون معًا.
+function starScenes(ws,auto){
+ const top=studentsRanked(ws).filter(x=>x.t>0&&x.rk<=3),K=[...new Set(top.map(x=>x.rk))];if(!K.length)return []
+ const title=ws.length===1?'نجوم '+wName(ws[0]):'نجوم الرحلة',seat={1:2,2:1,3:3}
+ const html=(from,fresh)=>`<div class="k">${title}</div><div class="cStars" style="--c:${K.length}">${K.slice().sort((a,b)=>K.length<3?a-b:seat[a]-seat[b]).map(k=>{const L=top.filter(x=>x.rk===k),many=L.length>3
+  return `<div class="cStar r${k} ${many?'many':''} ${k<from?'off':k===fresh?'new':''}" data-rk="${k}">${STAR}<p>${L.length>1?AN(L.length,CREW)+' في المركز '+AR(k):'المركز '+AR(k)}</p><div class="who">${L.map(x=>k<from?'<i>&nbsp;</i>':`<span>${esc(x.s.n)}</span>`).join('')}</div><p>${k<from?(many?'':'&nbsp;<br>')+'<b>&nbsp;</b>':(many?'':[...new Set(L.map(x=>bare(x.g?.n||'')))].join('، ')+'<br>')+`<b>${pts(L[0].t)}</b>`}</p></div>`}).join('')}</div>`
+ const steps=K.slice().reverse()
+ if(auto)return [{html:html(1,0),hold:14000}]
+ return [{html:html(9,0)},...steps.map(k=>({html:html(k,k)}))]
+}
+const eventScene=e=>({html:`<div class="k">حدث الأسبوع</div><h2>${esc(e.t)}</h2><div class="sub">${esc(e.d||'')}</div>`,hold:10000})
+const quoteScene=b=>({html:`<div class="k">فائدة مميّزة</div><div class="castQuote">${quote(b,true)}</div>`,hold:13000})
+const duelScene=DS=>({html:`<h2>التحديات</h2><div class="duelsl">${DS.map(d=>{const A=gOf(d.a),B=gOf(d.b),st=duelState(d),Wn=st.win&&gOf(st.win);return A&&B?`<div><div>${bare(A.n)}<b>${fmt(st.sa)}</b></div><em>${st.done?(Wn?'فاز '+bare(Wn.n)+'<br>+'+AR(d.r)+' '+UNIT:'تعادل'):'التحدي جارٍ'}</em><div>${bare(B.n)}<b>${fmt(st.sb)}</b></div></div>`:''}).join('')}</div>`,hold:12000})
+const flameList=()=>ST().map(x=>({s:x,n:streakOf(x.id).n,g:gOf(x.g)})).filter(x=>x.n>=2).sort((a,b)=>b.n-a.n).slice(0,10)
+const flameScene=L=>({html:`<div class="k">شعلة الحلقة</div><h2 style="font-size:calc(var(--u)*8)">حضور متواصل</h2><div class="flames">${L.map(x=>`<div><span>${esc(x.s.n)}<small>${esc(x.g?bare(x.g.n):'')}</small></span><b>${AN(x.n,['أسبوع','أسبوعان','أسابيع','أسبوعًا'])}</b></div>`).join('')}</div>`,hold:12000})
+function leadScene(ws){
+ const R=ranked(ws),L=R.filter(x=>x.win>0&&x.win===R[0].win);if(!L.length)return null
+ return {html:`<div class="castShip">${L.slice(0,3).map(x=>planetSVG(x,{w:200})).join('')}</div><div class="k">${L.length>1?'المتصدّرون في السباق':'المتصدّر في السباق'}</div><h2>${L.map(x=>bare(x.g.n)).join(' و')}</h2><div class="sub">مبروك لكم، وشكرًا لكل المكوكات</div>`,hold:9000}
+}
+const titleScene=sub=>({html:`<img class="castLogo" src="${LOGO_L}" alt="ضياء"><h2>مجرّة ضياء</h2><div class="sub">${sub}</div>`,hold:7000})
+const featured=ok=>S.ben.filter(b=>b.feat&&benCounts(b)&&ok(b)).sort((a,b)=>b.at-a.at)
 function startShow(){
   const ws=[];for(let w=showOpt.from;w<=showOpt.to;w++)ws.push(w);
-  const R=G().map(g=>{const mem=members(g.id).map(s=>({s,t:sTotal(s.id,ws)})).sort((a,b)=>b.t-a.t);return{g,st:gStats(g.id),pts:r1(mem.reduce((a,x)=>a+x.t,0)),mem}}).sort((a,b)=>b.st.win-a.st.win||b.pts-a.pts);
-  R.forEach((x,i)=>x.rank=i+1);const order=showOpt.order==='asc'?R.slice().reverse():R;
-  const EVS=curEv();SL=[()=>`<img src="${LOGO_L}" alt="" style="height:16vh;margin-bottom:2vh"><div class="k">${esc(M().name||'الترم')}</div><h2 class="grow">مجرّة ضياء</h2><div class="sub">${showOpt.from===showOpt.to?wLabel(showOpt.from):'من '+wLabel(showOpt.from)+' إلى '+wLabel(showOpt.to)}</div><div class="sub" style="font-size:2.2vh">${AR(G().length)} مجموعات · ${AR(ST().length)} طالب</div>`];
-  if(EVS)SL.push(()=>`<div class="k">⚡ حدث الأسبوع الكوني</div><div class="grow" style="font-size:20vh;line-height:1.1">${esc(EVS.e||'🌌')}</div><h2 style="color:#ffd27d">${esc(EVS.t)}</h2><div class="sub">${esc(EVS.d||'')}</div>`);
-  order.forEach(x=>{SL.push(()=>`<div class="k">المركز ${AR(x.rank)}</div><div class="grow">${planetSVG(x.st,{w:Math.round(innerHeight*.22),k:'s'})}</div><div class="stamp" style="--c:${x.g.c}">${esc(x.g.e||'')} ${esc(x.g.n)}</div><div class="big" data-count="${x.st.win}">٠</div><div class="sub">${UNIT} · ${stageOf(x.st.win)} · ${AR(x.st.moons.length)} وحدة · ${fmt(x.pts)} نقطة في الفترة</div>`);
-    if(showOpt.per==='mem'&&x.mem.length)SL.push(()=>`<div class="k" style="color:${x.g.c}">${esc(x.g.n)}</div><h2 style="font-size:5vh">أعضاء المجموعة</h2><div class="mem">${x.mem.map((m,i)=>`<div style="animation-delay:${i*.12}s"><span>${esc(m.s.n)}</span><b class="tn">${fmt(m.t)}</b></div>`).join('')}</div>`)});
-  const DS=DUELS().filter(d=>+d.w>=showOpt.from&&+d.w<=showOpt.to);
-  if(DS.length)SL.push(()=>`<div class="k">⚔️ نتائج التحديات</div><h2 style="font-size:5.5vh">التحديات بين المكوكات</h2><div class="duelsl">${DS.map((d,i)=>{const A=gOf(d.a),B=gOf(d.b),st=duelState(d),Wn=st.win&&gOf(st.win);return A&&B?`<div style="animation-delay:${i*.25}s"><div style="color:${A.c}">${esc(A.n)}<b>${fmt(st.sa)}</b></div><div style="font-size:3vh;color:#ffd27d">⚡<br>${st.done?(Wn?'🏆 '+esc(Wn.n)+' +'+AR(d.r):'تعادل'):'جارٍ'}</div><div style="color:${B.c}">${esc(B.n)}<b>${fmt(st.sb)}</b></div></div>`:''}).join('')}</div>`);
-  const FLS=ST().map(x=>({s:x,n:streakOf(x.id).n,g:gOf(x.g)})).filter(x=>x.n>=2).sort((a,b)=>b.n-a.n).slice(0,12);
-  if(FLS.length)SL.push(()=>`<div class="k">🔥 شعلة الحلقة</div><h2 style="font-size:5.5vh">أبطال الحضور المتواصل</h2><div class="flames">${FLS.map((x,i)=>`<div style="animation-delay:${i*.1}s"><span>${esc(x.s.n)} <span class="mu" style="font-size:2.2vh">${esc(x.g?x.g.n:'')}</span></span><b>🔥${AR(x.n)}</b></div>`).join('')}</div>`);
-  const top=studentsRanked(ws).slice(0,3);
-  SL.push(()=>`<div class="k">أبطال الفترة</div><h2>🏆 منصة الأوائل</h2><div class="podium" style="max-width:110vh;width:90vw;font-size:2.4vh">${[1,0,2].map(i=>{const t=top[i];return t?`<div class="pod p${i+1}" style="animation:rise .6s ${i===0?1.2:i===1?.6:0}s both"><span class="av" style="--c:${t.g?t.g.c:'#888'};width:9vh;height:9vh;font-size:4vh">${esc(ini(t.s.n))}</span><b style="font-size:3vh">${esc(t.s.n)}</b><span class="mu">${esc(t.g?t.g.n:'')}</span><div class="blk" style="height:${[26,20,15][i]}vh;font-size:5vh">#${AR(i+1)}<small style="font-size:2.4vh">${fmt(t.t)}</small></div></div>`:'<div></div>'}).join('')}</div>`);
-  SL.push(()=>{const w=R[0];return w?`<div class="k">المتصدر في السباق</div><div class="grow">${planetSVG(w.st,{w:Math.round(innerHeight*.26),k:'w'})}</div><h2 style="color:${w.g.c}">👑 ${esc(w.g.n)}</h2><div class="sub">مبروك لهم، وشكرًا لكل المجموعات ✦</div>`:'<h2>✦</h2>'});
-  si=0;$('#show').classList.add('on');if(!showSkyOn){sky($('#showSky'),1);showSkyOn=true}try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}drawSlide()}
-function drawSlide(){const el=$('#slide');el.innerHTML=SL[si]();el.style.animation='none';el.offsetWidth;el.style.animation='rise .5s both';
-  $$('[data-count]',el).forEach(c=>{const to=+c.dataset.count,t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);c.textContent=fmt(to*e);if(p<1)requestAnimationFrame(f)})(t0)})}
-function endShow(){$('#show').classList.remove('on');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+  const upTo=released().filter(w=>w<=showOpt.to),one=showOpt.from===showOpt.to
+  const EVS=curEv(),DS=DUELS().filter(d=>+d.w>=showOpt.from&&+d.w<=showOpt.to),FL=flameList(),Q=featured(b=>ws.includes(weekOfDate(b.at)))[0],stars=starScenes(ws)
+  SL=[titleScene(one?wLabel(showOpt.from):'من '+wLabel(showOpt.from)+' إلى '+wLabel(showOpt.to))]
+  if(EVS)SL.push(eventScene(EVS))
+  if(upTo.length)SL.push(raceScene(showOpt.to))
+  if(showOpt.per!=='skip'){
+   const R=ranked(upTo);(showOpt.order==='asc'?R.slice().reverse():R).forEach(x=>{const rank=R.findIndex(y=>y.win===x.win)+1,mem=members(x.id).map(st=>({s:st,t:sTotal(st.id,ws)})).sort((a,b)=>b.t-a.t)
+    SL.push({html:`<div class="castShip">${planetSVG(x,{w:200})}</div><div class="k">${rank<=3?'المركز '+AR(rank):'عند '+stageOf(x.win)}</div><div class="stamp">${esc(x.g.n)}</div><div class="big" data-count="${x.win}">${fmt(x.win)}</div><div class="sub">${UNIT}، النسبة ${pc(x.pct)}${x.moons.length?'، '+AR(x.moons.length)+' وحدة':''}</div>`})
+    if(showOpt.per==='mem'&&mem.length)SL.push({html:`<div class="k">روّاد المكوك</div><h2 style="font-size:calc(var(--u)*8)">${esc(x.g.n)}</h2><div class="mem">${mem.map(m=>`<div><span>${esc(m.s.n)}</span><b>${fmt(m.t)}</b></div>`).join('')}</div>`})})
+  }
+  if(DS.length)SL.push(duelScene(DS))
+  if(FL.length)SL.push(flameScene(FL))
+  if(Q)SL.push(quoteScene(Q))
+  if(stars.length)SL.push({html:`<h2>في السماء آلاف النجوم</h2><div class="sub late">${one?'وهذا الأسبوع':'وفي هذه الرحلة'} نعرف بعضها بالاسم</div>`},...stars)
+  const lead=leadScene(upTo);if(lead)SL.push(lead)
+  castAuto=false;openCast()
+}
+// الشاشة الكبيرة: بثّ يدور وحده، ولا يعرض إلا المعتمد والمعلن.
+function castLoop(){
+ castSee=canSee();const ws=released(),lw=lastW(),EV=curEv(),Q=featured(()=>true).slice(0,3),FL=castSee?flameList():[],DS=castSee?DUELS().filter(d=>+d.w>=curWeek()-1&&+d.w<=curWeek()):[]
+ const go=castSee&&anyScores()
+ SL=[titleScene(wName(curWeek())+' من '+AR(+M().weeks||16)),...(go?[raceScene(Math.max(...ws)),...starScenes([lw],true)]:[{html:`<h2>في السماء آلاف النجوم</h2><div class="sub">${castSee?'والسباق يبدأ مع أول رصد':'والنتائج تنتظر الإعلان'}</div>`,hold:10000}]),
+  ...(Q[0]?[quoteScene(Q[Math.floor(Date.now()/9e4)%Q.length])]:[]),...(EV?[eventScene(EV)]:[]),...(DS.length?[duelScene(DS)]:[]),...(FL.length?[flameScene(FL)]:[])]
+}
+function startBig(){castAuto=true;castLoop();$('.castBar').innerHTML=`<img src="${LOGO_L}" alt="ضياء"><span>${wName(curWeek())}</span><span data-clock>${clockTxt()}</span><button data-act="bigMap">الخريطة</button><button data-act="castClose">إغلاق</button>`;openCast();
+ try{navigator.wakeLock?.request('screen').then(x=>castAuto?castWake=x:x.release()).catch(()=>{})}catch(e){}}
+function openCast(){
+ const el=$('#show');si=0;el.classList.add('on');el.classList.toggle('auto',castAuto)
+ if(!$('.stageFront',el))el.insertAdjacentHTML('beforeend',stageFront)
+ if(!showSkyOn){sky($('#showSky'),1);showSkyOn=true}
+ try{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}
+ drawSlide()
+}
+function drawSlide(){const el=$('#slide'),x=SL[si];clearTimeout(castTimer);castEnd=null;el.innerHTML=x.html;$('#show').classList.toggle('first',!si);
+  x.run?.(el)
+  if(castAuto)castTimer=setTimeout(nextSlide,x.hold||9000)
+  if(!RED())$$('[data-count]',el).forEach(c=>{const to=+c.dataset.count,t0=performance.now();(function f(t){if(!c.isConnected)return;const p=Math.max(0,Math.min(1,(t-t0)/1400)),e=1-Math.pow(1-p,3);c.textContent=fmt(p<1?Math.round(to*e):to);if(p<1)requestAnimationFrame(f)})(t0)})}
+// ضغطة أثناء السباق تكمله، والضغطة التالية تنقل للمشهد الذي بعده.
+function nextSlide(){if(castEnd)return castEnd();if(si<SL.length-1)si++;else if(castAuto){castLoop();si=0}else return endShow();drawSlide()}
+function castGuard(){if(castAuto&&$('#show').classList.contains('on')&&castSee!==canSee()){castLoop();si=0;drawSlide()}}
+function endShow(keep){clearTimeout(castTimer);castAuto=false;castEnd=null;castWake?.release?.().catch(()=>{});castWake=null;$('#show').classList.remove('on','auto');$('#slide').innerHTML='';if(keep===true)return;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('#show').classList.contains('on'))endShow()});
 document.addEventListener('keydown',e=>{if(!$('#show').classList.contains('on'))return;
-  if(['Enter',' ','ArrowLeft','PageDown'].includes(e.key)){e.preventDefault();if(si<SL.length-1){si++;drawSlide()}else endShow()}
-  else if(['Backspace','ArrowRight','PageUp'].includes(e.key)){e.preventDefault();if(si>0){si--;drawSlide()}}
-  else if(e.key==='Escape')endShow()});
-$('#show').addEventListener('click',()=>{if(si<SL.length-1){si++;drawSlide()}else endShow()});
+  if(e.key==='Escape')return endShow();if(e.target.closest?.('.castBar button'))return;
+  if(['Enter',' ','ArrowLeft','PageDown'].includes(e.key)){e.preventDefault();nextSlide()}
+  else if(['Backspace','ArrowRight','PageUp'].includes(e.key)){e.preventDefault();if(si>0){si--;drawSlide()}}});
+$('#show').addEventListener('click',e=>{if(!e.target.closest('button,a'))nextSlide();if(e.target.closest('a'))e.preventDefault()});
 
 /* =====================================================================
    أحداث عامة
@@ -5108,7 +5236,9 @@ document.addEventListener('click',async e=>{
   if(d.pcopy){try{await navigator.clipboard.writeText(d.pcopy);toast('📋 نُسخ الرابط')}catch(err){prompt('انسخ الرابط:',d.pcopy)}}
   if(d.prev&&isAdmin())revokeParent(d.prev);
   if(d.act==='mycert'){const s=sess(),st=s&&s.sid&&sOf(s.sid);if(st)printCerts([st])}
-  if(d.act==='big'){const on=!document.body.classList.contains('big');document.body.classList.toggle('big',on);try{if(on&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(err){}t.textContent=on?'↩ خروج من الشاشة الكبيرة':'🖥 الشاشة الكبيرة'}
+  if(d.act==='big'){if(document.body.classList.contains('big')){document.body.classList.remove('big');try{document.fullscreenElement&&document.exitFullscreen()}catch(err){}RENDER()}else startBig()}
+  if(d.act==='castClose')endShow()
+  if(d.act==='bigMap'){endShow(true);document.body.classList.add('big');RENDER()}
   if(d.evp&&isAdmin()){const p=EVP.find(x=>x.k===d.evp);if(p){$('#eE').value=p.e;$('#eT').value=p.t;$('#eD').value=p.d}}
   if(d.dudel&&isAdmin()){await Store.put('duels',{list:DUELS().filter(x=>x.id!==d.dudel)});toast('حُذف التحدي')}
   if(d.lb){lbMode=d.lb;RENDER();$('.diyaPage [data-lb][aria-current=true]')?.focus({preventScroll:true})}
