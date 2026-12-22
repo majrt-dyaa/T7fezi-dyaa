@@ -2307,10 +2307,10 @@ const curSeason=()=>Math.min(seasonsCount(),Math.ceil(Math.max(1,curWeek())/SEAS
 const termOver=()=>{const m=M(),s=new Date(m.start+'T00:00:00').getTime();return !!m.harvest||Date.now()>=s+(+m.weeks||16)*6048e5};
 function seasonChamps(i){const k='sc'+i;if(MEMO[k])return MEMO[k];const ws=seasonWeeks(i),last=i>=seasonsCount();if(!ws.length||(!last&&i*SEASON()>=curWeek())||(last&&!termOver()))return MEMO[k]=[];
   const L=ST().map(x=>({id:x.id,t:sTotal(x.id,ws)})),top=Math.max(0,...L.map(x=>x.t));return MEMO[k]=top>0?L.filter(x=>x.t===top).map(x=>x.id):[]}
-/* مهمة الإنقاذ: آخر مكوكين (بمتوسط الأسابيع السابقة) لهم مهمة: كل الأعضاء يحضرون الحلقة كاملة */
+/* مهمة الإنقاذ: آخر مكوكين (بنسبة الأسابيع السابقة) لهم مهمة: كل الأعضاء يحضرون الحلقة كاملة */
 const RESCUE_ON=()=>M().rescueOn!==false&&M().rescueOn!==0;
 function rescueGroups(w){const k='rg'+w;if(MEMO[k])return MEMO[k];if(!RESCUE_ON()||w<2||G().length<4)return MEMO[k]=[];const prior=released().filter(x=>x<w);if(!prior.length)return MEMO[k]=[];
-  return MEMO[k]=G().map(g=>({id:g.id,a:gPts(g.id,prior).avg})).sort((a,b)=>a.a-b.a).slice(0,2).map(x=>x.id)}
+  return MEMO[k]=G().map(g=>({id:g.id,a:gRate(g.id,prior)})).sort((a,b)=>a.a-b.a).slice(0,2).map(x=>x.id)}
 const rescueProg=(gid,w)=>{const m=membersAt(gid,w);return{n:m.length,ok:m.filter(x=>halFull(w,x.id)===true).length}};
 const rescueOk=(gid,w)=>{const p=rescueProg(gid,w);return p.n>0&&p.ok===p.n};
 const RSW=()=>M().rsw||{};
@@ -2340,6 +2340,16 @@ const members=gid=>ST().filter(s=>s.g===gid);
 /* سجل النقل: s.h=[{g,to}] يعني كان في المكوك g حتى الأسبوع to. أسابيعه السابقة تبقى لمكوكه القديم */
 const gAt=(s,w)=>{for(const e of (s&&s.h)||[])if(+w<=+e.to)return e.g;return s&&s.g};
 const membersAt=(gid,w)=>ST().filter(s=>gAt(s,w)===gid);
+/* نسبة المكوك كما في ملف التحضير: نقاط الطالب دون الإضافية ÷ الدرجة الممكنة له، ثم متوسط نِسَب الأعضاء.
+   الخانة الفارغة لا تُحسب على الطالب. ‎_mx (إن وُجدت) هي الدرجة الممكنة للأسبوع كما جاءت من الملف. */
+function possible(w,sid){const x=wX(w,sid);if(x._mx!==undefined)return Math.max(0,+x._mx||0)
+  return items().reduce((a,i)=>a+(x[i.k]!==undefined&&x[i.k]!==''?itemMax(i):0),0)}
+function gRate(gid,ws){const S1={}
+  for(const w of ws)for(const s of membersAt(gid,w)){const m=possible(w,s.id);if(m){const o=S1[s.id]||(S1[s.id]=[0,0]);o[0]+=itemsSum(w,s.id);o[1]+=m}}
+  const L=Object.values(S1);return L.length?100*L.reduce((a,o)=>a+o[0]/o[1],0)/L.length:0}
+// أبعد مسافة ممكنة حتى الآن، واحدة للجميع، فيبقى ترتيب المسافات هو ترتيب النسب.
+function reach(ws){const k='rc'+ws.join();return k in MEMO?MEMO[k]:MEMO[k]=ws.reduce((a,w)=>a+Math.max(0,...ST().map(s=>possible(w,s.id))),0)}
+const pc=v=>fmt(r1(v))+'٪'
 function gPts(gid,ws){let pts=0,avg=0;for(const w of ws){const m=membersAt(gid,w);if(!m.length)continue;const t=m.reduce((a,s)=>a+sWeek(w,s.id),0);pts+=t;avg+=t/m.length}return{pts:r1(pts),avg}}
 function auctionState(a){
   const bs=S.bids.filter(b=>b.a===a.id&&+b.at<=+a.ends&&Number.isInteger(+b.amt)).sort((x,y)=>x.at-y.at);let top=null;const valid=[];
@@ -2366,9 +2376,9 @@ function gStats(gid,ws){
   (g.extra||[]).forEach(x=>{const it=shopItem(x.t,x.k);if(x.t==='boost')size+=+it.v||0;else if(x.t==='orbit')cap+=+it.v||0;else moons.push(it)});
   const moonV=moons.reduce((a,x)=>a+(+x.v||0),0);
   const fuel=Math.floor(earn*(+m.rate||1)+(+g.fb||0)-spent);
-  const avg=gp.avg;
+  const avg=gp.avg,pct=gRate(gid,ws);
   const duelV=duelBonus(gid),resV=rescueV(gid,ws);
-  return {g,mem,pts,avg,fuel,avail:fuel-reserved,reserved,spent,size,cap,moons,moonV,duelV,resV,win:r1(avg+size+moonV+duelV+resV),buys}}
+  return {g,mem,pts,avg,fuel,avail:fuel-reserved,reserved,spent,size,cap,moons,moonV,duelV,resV,pct,win:r1(pct/100*reach(ws)+size+moonV+duelV+resV),buys}}
 const stageOf=d=>{let s=DEST()[0];for(const x of DEST())if(d>=x[0])s=x;return s[1]};
 const nextStage=d=>DEST().find(x=>x[0]>d);
 // عرض سباق المكوكات فقط. يبقى الفرز وفك التعادل كما هما.
@@ -2380,7 +2390,7 @@ function flightGap(R,i,brief=false,card=false){
  if(card)return fmt(d)+' كم عن المكوك أمامه'
  return (brief?'الفارق ':'أقرب مكوك أمامكم على بُعد ')+fmt(d)+' كم'
 }
-function ranked(ws){return G().map(g=>Object.assign({id:g.id},gStats(g.id,ws))).sort((a,b)=>b.win-a.win||b.pts-a.pts)}
+function ranked(ws){return G().map(g=>Object.assign({id:g.id},gStats(g.id,ws))).sort((a,b)=>b.win-a.win||b.pct-a.pct||b.pts-a.pts)}
 function studentsRanked(ws){const L=ST().map(s=>({s,t:sTotal(s.id,ws),g:gOf(s.g)})).sort((a,b)=>b.t-a.t||String(a.s.n).localeCompare(String(b.s.n),'ar'));
   L.forEach((x,i)=>{x.rk=i&&L[i-1].t===x.t?L[i-1].rk:i+1});return L}
 /* ترتيب مشترك: المتعادلون يأخذون نفس المركز */
@@ -3084,7 +3094,7 @@ function mark(i,x,y,goal){
   return `<section class="studentFlight" ${see?'data-shown':''} aria-label="رحلة الطالب">
    <div class="flBio"><div class="flRow"><h2>حيّاك، ${esc(st.n.split(' ')[0])}</h2>${points}</div>${level}
     <div class="flRow">${hint}<a href="#me">رحلتي ←</a></div></div>
-   <div class="flMap">${scene(g,win)}<div class="flRow">${see?'مسافة المكوك تعتمد على متوسّط نقاط الفريق.':'تظهر النتائج بعد إعلان المشرف.'}<button data-act="allstops">كل المحطات ←</button></div></div>
+   <div class="flMap">${scene(g,win)}<div class="flRow">${see?'مسافة المكوك من نسبة الحضور والإنجاز في فريقكم.':'تظهر النتائج بعد إعلان المشرف.'}<button data-act="allstops">كل المحطات ←</button></div></div>
    <div class="flTeam"><div class="flRow"><b>${g.n.length>14?esc(g.n):"فريقنا"}</b><a href="#groups">كل المكوكات ←</a></div>
     <div class="flRow"><span>عدد الروّاد<b>${AR(members(g.id).length)}</b></span>${rank>=0?`${flightGap(R,rank)?`<span class="flGap">${flightGap(R,rank)}</span>`:`<span>ترتيب المكوك<b>${AR(rank+1)} من ${AR(R.length)}</b></span>`}<span>المحطة الحالية<b>${stageOf(win)}</b></span>`:''}</div>
     ${extra}${see?nextStepHTML(st):'<p>يرصد مشرفك درجاتك كل أسبوع. نقاطك ترفع رتبتك وتساهم في تقدّم مكوككم.</p>'+pointsGuide()}</div></section>`
@@ -3454,7 +3464,7 @@ function studentFleet(){
  function more(x){
   const n=see?nextStage(x.win):null,previous=see?DEST().filter(a=>a[0]<=x.win).pop()?.[0]||0:0
   return `${see&&x.win>0?`<div class="fleetRail"><i style="width:${n?Math.max(0,Math.min(100,100*(x.win-previous)/(n[0]-previous))):100}%"></i></div>
-   <p>${n?'باقٍ '+fmt(n[0]-x.win)+' كم للوصول إلى '+n[1]:'وصلتم إلى درب التبانة'}</p>`:''}
+   <p>النسبة <b>${pc(x.pct)}</b>، ${n?'باقٍ '+fmt(n[0]-x.win)+' كم للوصول إلى '+n[1]:'وصلتم إلى درب التبانة'}</p>`:''}
    ${see&&AUCON()?`<small>المحركات +${fmt(x.size)}، الوحدات ${AR(x.moons.length)}، الوقود ${fmt(x.avail)}</small>`:''}
    ${crewRows(x.mem)}<a class="crewLink" href="#group/${esc(x.id)}">تفاصيل المكوك ←</a>`
  }
@@ -3503,18 +3513,18 @@ function studentHonors(){
  const choice=lbWeek>0?weeksNow.includes(lbWeek):seasons.includes(-lbWeek)
  const period=choice?lbWeek:0,ws=period>0?[period]:period<0?seasonWeeks(-period):weeksNow
  const group=lbMode==='g'
- const list=group?G().map(g=>{const gp=gPts(g.id,ws);return {g,t:gp.pts,avg:r1(gp.avg),n:members(g.id).length}}).sort((a,b)=>b.avg-a.avg):studentsRanked(ws)
+ const list=group?G().map(g=>{const gp=gPts(g.id,ws);return {g,t:gp.pts,pct:r1(gRate(g.id,ws)),n:members(g.id).length}}).sort((a,b)=>b.pct-a.pct):studentsRanked(ws)
  const mine=!group&&s?.sid&&list.find(x=>x.s.id===s.sid)
  const leaders=group?list:list.filter(x=>x.rk<=10&&x.t>0)
  const rest=group?[]:list.filter(x=>x.rk>10||x.t<=0)
  const medals=group?0:leaders.filter(x=>x.rk<=3).length
  const rows=leaders.slice(medals).map((x,i)=>{
-  const rank=group?i+1:x.rk,me=group?s?.g===x.g.id:s?.sid===x.s.id,name=group?x.g.n:x.s.n,value=group?x.avg:x.t
+  const rank=group?i+1:x.rk,me=group?s?.g===x.g.id:s?.sid===x.s.id,name=group?x.g.n:x.s.n,value=group?x.pct:x.t
   return `<li class="honorRow ${me?'own':''}">
    <span class="place">${rank<=(group?3:10)&&value>0?`<span aria-label="المركز ${AR(rank)}">${AR(rank)}</span>`:''}</span>
    <div><b>${esc(name)} ${me?'<small>'+(group?'مكوكك':'أنت')+'</small>':''}${group?'':nameMark(x.s.id,'lb')+flame(x.s.id)}</b>
    <small>${group?AR(x.n)+' من الروّاد':esc(x.g?.n||'')+' — '+rankOf(x.t)[1]}</small></div>
-   <div class="honorScore"><b>${fmt(value)}</b><small>${group?'المتوسط':'نقطة'}</small></div>
+   <div class="honorScore"><b>${group?pc(value):fmt(value)}</b><small>${group?'النسبة':'نقطة'}</small></div>
    ${group?`<small class="honorExtra">المجموع ${fmt(x.t)}</small>`:''}
   </li>`
  })
@@ -3527,7 +3537,7 @@ function studentHonors(){
  const side=(mine?`<a class="myStanding" href="#me"><div><b>تقدّمك في الترم</b><small>${progressText(mine.s.id)}</small></div><strong>${fmt(sTotal(mine.s.id))} نقطة ←</strong></a>`:'')+(!period&&!group?weeklyGains(weeksNow):'')
  return `<section class="diyaPage honorPage" data-published>${honorStage(leaders.slice(0,medals),head,s?.sid)}
  <div class="honorBody ${side?'':'solo'}">${side?`<div class="honorSide">${side}</div>`:''}
- <div class="honorMain">${group?'<p class="pageHint">نرتّب المجموعات بمتوسط نقاط الطالب حتى تتساوى الفرص بين المكوكات المختلفة في العدد.</p>':''}
+ <div class="honorMain">${group?'<p class="pageHint">نرتّب المجموعات بنسبة ما حققه كل طالب من الدرجة الممكنة له، حتى تتساوى الفرص بين المكوكات. النقاط الإضافية تُحسب للطالب وحده.</p>':''}
  ${rows.length?`<ul class="honorList ${group?'':'individual'}">${rows.join('')}</ul>`:medals?'':'<p class="pageHint">لم تُرصد نقاط لهذه الفترة بعد.</p>'}
  ${rankBands(rest)}</div></div></section>`
 }
@@ -3595,7 +3605,7 @@ function shuttleDetail(g, result){
  const progress=ns?Math.max(0,Math.min(100,100*(x.win-pv[0])/(ns[0]-pv[0]))):100
  return `<section class="shuttleDetail" data-published>${intro}<div class="shuttleReadout">
   <dl><div><dt>المسافة المقطوعة</dt><dd><bdi>${fmt(x.win)}</bdi> ${UNIT}</dd></div>
-  <div><dt>المحطة الحالية</dt><dd>${esc(stageOf(x.win))}</dd></div></dl>
+  <div><dt>نسبة الفريق</dt><dd><bdi>${pc(x.pct)}</bdi></dd></div><div><dt>المحطة الحالية</dt><dd>${esc(stageOf(x.win))}</dd></div></dl>
   ${ns?`<div class="shuttleNext"><div><small>المحطة التالية</small><strong>${esc(ns[1])}</strong></div>
    <p>باقٍ ${fmt(ns[0]-x.win)} ${UNIT}</p>
    <div class="bar" style="--c:${safeC(g.c)}" role="progressbar" aria-label="التقدّم نحو المحطة التالية" aria-valuenow="${Math.round(progress)}"><i style="width:${progress}%"></i></div>
@@ -3623,7 +3633,7 @@ function vGroup(r){
    <div>${planetSVG(x,{w:150,k:'h'})}</div>
    <div><div class="k mu">${canSee()?stageOf(x.win):'🔒 مخفي حتى الإعلان'}${g.sup?' · '+esc(g.sup):''}</div><h2>${esc(g.e||'')} ${esc(g.n)}</h2>
     <div class="stats" style="margin-top:12px"><div><b ${canSee()?`data-n="${x.win}"`:''}>${canSee()?fmt(x.win):'؟'}</b>🚀 المسافة (${UNIT})</div>${flightGap(R,rank-1)?`<div class="flGap">${flightGap(R,rank-1)}</div>`:`<div><b>${canSee()?'#'+AR(rank):'؟'}</b>🏆 من ${AR(G().length)}</div>`}${AUCON()?`<div><b>${canSee()?fmt(x.avail):'؟'}</b>⛽ وقود متاح${x.reserved&&canSee()?'<br><small>'+AR(x.reserved)+' محجوز بالمزاد</small>':''}</div>`:''}<div><b>${canSee()?fmt(x.pts):'؟'}</b>📊 مجموع النقاط</div></div>
-    ${canSee()?`<div style="margin-top:12px;font-size:13px" class="mu">متوسط الرواد ${fmt(x.avg)} + محركات ${AR(x.size)} + وحدات ${AR(x.moonV)}${x.duelV?' + تحديات '+AR(x.duelV):''}${ns?' · باقٍ '+fmt(ns[0]-x.win)+' للوصول إلى '+ns[2]+' «'+ns[1]+'»':' · وصلتم حافة المجرة!'}</div>
+    ${canSee()?`<div style="margin-top:12px;font-size:13px" class="mu">النسبة ${pc(x.pct)} = ${fmt(r1(x.pct/100*reach(ws)))} كم + محركات ${AR(x.size)} + وحدات ${AR(x.moonV)}${x.duelV?' + تحديات '+AR(x.duelV):''}${ns?' · باقٍ '+fmt(ns[0]-x.win)+' للوصول إلى '+ns[2]+' «'+ns[1]+'»':' · وصلتم حافة المجرة!'}</div>
     <div class="bar" style="margin-top:6px;--c:${g.c}"><i style="width:${ns?((x.win-pv[0])/(ns[0]-pv[0])*100):100}%"></i></div>`:''}</div>
   </section>`}
   ${AUCON()||x.moons.length?`<h3 style="margin:22px 0 10px">🧩 حجرات المكوك (${AR(x.moons.length)}/${AR(x.cap)})</h3>
@@ -3650,7 +3660,7 @@ function vStation(){if(!AUCON())return teaser('🛰️','محطة الفضاء �
    ${Object.entries(SHOP).map(([k,v])=>`<div class="mu" style="margin:12px 0 6px;font-size:14px">${v.n} · <span style="font-size:12px">${v.hint}</span></div><div class="shop stag">${v.items.map(i=>`<div><b>${i.e}</b>${esc(i.n)}<small>${k==='boost'?'+'+AR(i.v)+' '+UNIT:k==='orbit'?'سعة '+AR(i.v)+' وحدات':'+'+AR(i.v)+' '+UNIT}</small></div>`).join('')}</div>`).join('')}
    <div class="card" style="margin-top:18px"><b>كيف تشتغل المحطة؟</b><ul class="mu" style="margin:6px 0 0;padding-inline-start:18px;font-size:14px">
    <li>كل نقطة يجمعها أعضاء مجموعتك في الأسابيع المعتمدة = ${AR(M().rate||1)} ⛽ وقود.</li><li>الوقود المحجوز في مزاد تتصدّرونه ما تقدرون تصرفونه في مزاد ثاني.</li>
-   <li>الوحدات تحتاج حجرة فارغة: إذا امتلأت حجراتكم اشتروا حجرة أولًا.</li><li>المسافة = متوسط نقاط رواد المكوك + المحركات + الوحدات، وهي اللي ترتب السباق.</li></ul></div>`}
+   <li>الوحدات تحتاج حجرة فارغة: إذا امتلأت حجراتكم اشتروا حجرة أولًا.</li><li>المسافة = نسبة رواد المكوك من أبعد مسافة ممكنة + المحركات + الوحدات، وهي اللي ترتب السباق.</li></ul></div>`}
 function aucCard(a){
   const it=shopItem(a.type,a.item),st=auctionState(a),s=sess(),g=s&&gOf(s.g),ms=+a.ends-Date.now();
   const need=st.top?st.top.amt+(+a.mult||5):(+a.start||0);
@@ -3696,9 +3706,9 @@ function vBoard(){
     body=`${honorStage(L.filter(x=>x.rk<=3&&x.t>0),'',s?.sid)}
     <div class="tw"><table><thead><tr><th>#</th><th>رائد الفضاء</th><th>الرتبة</th><th>المجموعة</th><th>${lbWeek>0?wLabel(lbWeek).split(' (')[0]:'آخر أسبوع معتمد'}</th><th>المجموع</th></tr></thead><tbody>
     ${L.map((x,i)=>`<tr class="${s&&s.sid===x.s.id?'me':''}"><td class="mu">${AR(x.rk)}</td><td><div class="nm"><span class="av" style="--c:${x.g?x.g.c:'#888'}">${esc(ini(x.s.n))}</span><span style="${sRk(x.s.id)>=4&&x.g?'color:'+x.g.c:''}">${esc(x.s.n)}</span>${nameMark(x.s.id,'lb')} ${flame(x.s.id)}${s&&s.sid===x.s.id?' <span class="chip">أنت</span>':''}</div></td><td title="${rankOf(x.t)[1]}">${rankOf(x.t)[2]} <span class="mu" style="font-size:12px">${rankOf(x.t)[1]}</span></td><td class="mu">${esc(x.g?x.g.n:'')}</td><td class="tn">${fmt(sWeek(lbWeek>0?lbWeek:lastW(),x.s.id))}</td><td class="tn"><b>${fmt(x.t)}</b></td></tr>`).join('')}</tbody></table></div>`}
-  else{const L=G().map(g=>{const gp=gPts(g.id,ws);return{g,t:gp.pts,avg:r1(gp.avg),n:members(g.id).length}}).sort((a,b)=>b.avg-a.avg);
-    body=`<p class="note">ترتيب المجموعات بمتوسط الطالب (مجموع المجموعة ÷ عدد أعضائها) حتى لا تُظلم المجموعة الأصغر. ترتيب المجرة نفسه يكون بنقاط الفوز.</p><div class="tw"><table><thead><tr><th>#</th><th>المجموعة</th><th>الأعضاء</th><th>المجموع</th><th>متوسط الطالب</th></tr></thead><tbody>
-    ${L.map((x,i)=>`<tr class="${s&&s.g===x.g.id?'me':''}"><td class="mu">${AR(i+1)}</td><td><div class="nm"><span class="av" style="--c:${x.g.c}">${esc(x.g.e||ini(x.g.n))}</span>${esc(x.g.n)}</div></td><td>${AR(x.n)}</td><td class="tn">${fmt(x.t)}</td><td class="tn"><b>${fmt(x.avg)}</b></td></tr>`).join('')}</tbody></table></div>`}
+  else{const L=G().map(g=>{const gp=gPts(g.id,ws);return{g,t:gp.pts,avg:r1(gp.avg),pct:r1(gRate(g.id,ws)),n:members(g.id).length}}).sort((a,b)=>b.pct-a.pct);
+    body=`<p class="note">ترتيب المجموعات بالنسبة كما في ملف التحضير: نقاط الطالب دون الإضافية ÷ الدرجة الممكنة له، ثم متوسط نِسَب المجموعة.</p><div class="tw"><table><thead><tr><th>#</th><th>المجموعة</th><th>الأعضاء</th><th>المجموع</th><th>متوسط الطالب</th><th>النسبة</th></tr></thead><tbody>
+    ${L.map((x,i)=>`<tr class="${s&&s.g===x.g.id?'me':''}"><td class="mu">${AR(i+1)}</td><td><div class="nm"><span class="av" style="--c:${x.g.c}">${esc(x.g.e||ini(x.g.n))}</span>${esc(x.g.n)}</div></td><td>${AR(x.n)}</td><td class="tn">${fmt(x.t)}</td><td class="tn">${fmt(x.avg)}</td><td class="tn"><b>${pc(x.pct)}</b></td></tr>`).join('')}</tbody></table></div>`}
   return `<div class="vh"><div><div class="k">لوحة الشرف</div><h2>🏆 الترتيب</h2><div class="mu">${AR(ST().length)} رائد فضاء في ${AR(G().length)} مركبات</div></div><span class="sp"></span>
    <select id="lbw" style="width:auto" aria-label="الفترة"><option value="0">كل الأسابيع المعتمدة</option><optgroup label="المواسم">${Array.from({length:curSeason()},(_,i)=>i+1).map(i=>`<option value="${-i}" ${lbWeek===-i?'selected':''}>الموسم ${AR(i)}${i===curSeason()?' (الحالي)':''}</option>`).join('')}</optgroup><optgroup label="الأسابيع">${released().map(n=>`<option value="${n}" ${lbWeek===n?'selected':''}>${wLabel(n)}</option>`).join('')}</optgroup></select></div>
    ${lbWeek<0?`<p class="note">🏅 لوحة الموسم ${AR(-lbWeek)}: الأسابيع ${AR((-lbWeek-1)*SEASON()+1)}–${AR(-lbWeek*SEASON())}. السباق الكبير مستمر تراكميًا، وبطل كل موسم يأخذ وسام «بطل الموسم».</p>`:''}
@@ -3777,9 +3787,8 @@ function vLog(){
   const leaders=ST().map(st=>({st,points:sWeek(w,st.id)})).filter(row=>row.points>0).sort((a,b)=>b.points-a.points)
   if(!leaders.length)return []
   const shuttles=G().map(g=>{
-   const crew=membersAt(g.id,w)
-   return {g,avg:crew.length?crew.reduce((sum,st)=>sum+sWeek(w,st.id),0)/crew.length:0}
-  }).sort((a,b)=>b.avg-a.avg)
+   return {g,pct:gRate(g.id,[w])}
+  }).sort((a,b)=>b.pct-a.pct)
   const points=leaders.reduce((sum,row)=>sum+row.points,0)
   const benefits=S.ben.filter(b=>benCounts(b)&&weekOfDate(b.at)===w).length
   // المتعادلون في الصدارة يظهرون معًا.
@@ -3790,7 +3799,7 @@ function vLog(){
    <h4>${wLabel(w)}</h4>
    <dl class="archiveFacts">
     <div class="weekStar"><dt>${stars.length>1?'نجوم الأسبوع':'نجم الأسبوع'}</dt><dd>${tied(leaders,'points',x=>x.st.n)} <bdi>${fmt(star.points)}</bdi></dd>${stars.length>3?`<dd class="starNames">${stars.map(x=>`<span>${esc(x.st.n)}</span>`).join('')}</dd>`:''}</div>
-    ${top?.avg?`<div><dt>المكوك الأقوى</dt><dd>${tied(shuttles,'avg',x=>x.g.n)}</dd></div>`:''}
+    ${top?.pct?`<div><dt>المكوك الأقوى</dt><dd>${tied(shuttles,'pct',x=>x.g.n)}</dd></div>`:''}
     <div><dt>نقاط الفريق</dt><dd><bdi>${fmt(points)}</bdi></dd></div>
     ${benefits?`<div><dt>فوائد الجدارية</dt><dd><bdi>${AR(benefits)}</bdi></dd></div>`:''}
    </dl></article></li>`}]
@@ -4151,9 +4160,9 @@ function openHowto(){const D=$('#dlg');if(!D)return;const m=M(),B=m.bonus||[]
     if(c.k!=='path'||!sid)return [c]
     return track?[{...c,items:c.items.filter(i=>i.k===track.k)}]:[]
   })
-  D.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h3>كيف أجمع النقاط؟</h3><p class="note">كل أسبوع يرصد مشرفك هذي البنود، وكل نقطة تقرّب مكوكك من «درب التبانة».</p>
+  D.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h3>كيف أجمع النقاط؟</h3><p class="note">كل أسبوع يرصد مشرفك هذي البنود، وكل نقطة منها تقرّب مكوكك من «درب التبانة».</p>
    ${C.map(c=>`<div class="how"><b>${esc(c.n)}</b><ul>${(c.items||[]).map(i=>`<li><span>${esc(i.n)}</span><span class="tn">حتى ${AR(itemMax(Object.assign({},i)))}</span></li>`).join('')}</ul></div>`).join('')}
-   <div class="how"><b>نقاط إضافية</b><ul>${B.filter(b=>!b.neg).map(b=>`<li><span>${esc(b.n)}</span><span class="tn">حتى ${AR(b.max)}</span></li>`).join('')}
+   <div class="how"><b>نقاط إضافية (لك وحدك، ولا تدخل في ترتيب المكوكات)</b><ul>${B.filter(b=>!b.neg).map(b=>`<li><span>${esc(b.n)}</span><span class="tn">حتى ${AR(b.max)}</span></li>`).join('')}
     ${+m.benBonus?`<li><span>فائدة في الجدارية</span><span class="tn">+${AR(+m.benBonus)} لكل فائدة</span></li>`:''}${(!sid||track)&&trBonus()?`<li><span>فوائد لقاء مسارك</span><span class="tn">+${AR(trBonus())} لكل لقاء</span></li>`:''}
     ${MSN().length?'<li><span>مهمة الأسبوع السرية</span><span class="tn">تظهر أول الأسبوع</span></li>':''}</ul></div>
    <button class="primary" data-close style="width:100%;margin-top:10px">فهمت، يلا نبدأ</button>`;D.showModal()}
