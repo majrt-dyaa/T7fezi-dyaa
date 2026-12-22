@@ -11,7 +11,7 @@ with sync_playwright() as p:
  S.raw.wall={list:[{id:'l1',t:'الدرس العلمي: فضل طلب العلم والعمل به',cat:'درس علمي',at:Date.now()},{id:'tr',t:'لقاء',tr:'shar',at:Date.now()}]}
  S.raw.meta.benApprove=true;S.ben=S.benLive=[{id:'b1',s:'s1',n:'محمد',g:'g2',l:'l1',txt:'فائدة <i>أولى</i>',ok:true,at:1},{id:'b2',s:'s0',n:'سالم',g:'g1',l:'l1',txt:'فائدتي',by:Store.myUid(),at:2},{id:'b3',s:'s2',n:'عبدالله',g:'g3',l:'l1',txt:'معلّقة لغيري',by:'x',at:3}]}""")
  # الاسم الطويل وكل الرتب
- E("S.raw.students.list[0].n='عبدالرحمن بن عبدالعزيز العبدالسلام'")
+ E("()=>{S.raw.students.list[0].n='عبدالرحمن بن عبدالعزيز العبدالسلام';G()[0].n='مجموعة عبدالعزيز العبدالسلام'}")
  for v in (0,30,70,100,160,250,300):
   E("v=>{for(let j=1;j<=4;j++)S.raw['w'+j].s0={trip:v};upd('me')}",v)
   o=E("()=>{const T=sTotal('s0'),R=RANKS(),i=R.findLastIndex(x=>x[0]<=T);return {here:$$('.rankPath li').findIndex(x=>x.matches('.here')),i,at:+$('.rankPath').style.getPropertyValue('--at'),n:R.length-1,p:$('.rankPath p').textContent}}")
