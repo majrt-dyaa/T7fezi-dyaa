@@ -20,6 +20,8 @@ with sync_playwright() as p:
  t.get_by_role('button',name='نعم، هذا أنا').press('Enter')
  t.wait_for_selector('#boardNow')
  assert E("getComputedStyle($('.ticket')).animationName==='none'")
+ # وصول تحديث لا يستبدل الزر تحت إصبع الطالب
+ E("()=>{$('#boardNow').dataset.same=1;emit()}");t.wait_for_timeout(200);assert E("$('#boardNow').dataset.same==='1'")
  t.locator('#boardNow').press('Enter')
  t.wait_for_selector('.journey')
  assert not errors,errors
