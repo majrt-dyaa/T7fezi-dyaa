@@ -1500,27 +1500,66 @@ body.big .routeGuide{display:none}
 .honorList{list-style:none;padding:0;margin:0;overflow:hidden}
 .honorRow{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,180px) 90px;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line)}
 .honorRow:last-child{border:0}
-.honorPodium{margin-bottom:14px}
 @media(min-width:651px){
- .individual .honorRow,.honorPodium .honorRow{grid-template-columns:40px minmax(0,1fr) 90px}
+ .individual .honorRow,.honorPodium .honorRow{grid-template-columns:52px minmax(0,1fr) 110px}
 }
-.honorList.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end;background:none;border:none;border-radius:0;padding-top:12px}
-.trio .honorRow{display:flex;flex-direction:column;text-align:center;gap:6px;padding:10px 4px;border-radius:16px 16px 4px 4px;border:1px solid var(--line);height:100%;overflow-wrap:anywhere}
-.trio .place{width:36px}
-.trio .gold{grid-column:2;grid-row:1;transform:translateY(-12px);border-color:var(--gold)}
-.trio .silver{grid-column:1;grid-row:1}
-.trio .honorScore{margin-top:auto;text-align:center}
-.trio .honorRow small{font-size:14px}
-.trio .honorRow>div{max-width:100%}
-.trio .honorRow>div:first-of-type>small{line-height:1.5;margin-top:4px}
 .honorRow small:not(b small){display:block}
 .honorRow .place{text-align:center;font:700 20px thmanyahsans,Marks;color:var(--fl-copy)}
-.honorRow.leader .place{position:relative;color:var(--gold);aspect-ratio:44/48;display:grid;place-items:center;font-size:17px}
-.honorRow.leader.silver .place{color:var(--fl-copy)}
-.honorRow.leader.bronze .place{color:var(--coral)}
-.honorRow.leader .place svg{position:absolute;inset:0;width:100%;fill:var(--night);stroke:currentColor;stroke-width:1.5}
-.honorRow.leader .place span{z-index:1;padding-top:22%}
-.honorRow.leader{background:linear-gradient(270deg,var(--surface2),var(--surface))}
+/* لوحة الشرف: المنصة كثبان، والضوء من أعلى اليمين. */
+.honorStage{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:20px 16px 0;background:linear-gradient(var(--night),var(--fl-sky-zenith) 52%,var(--fl-sky-dusk) 82%,var(--fl-dune-distant))}
+.honorStage.flat{padding-bottom:16px;background:linear-gradient(var(--night),var(--fl-sky-zenith))}
+.stageSky{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.stageHead{display:grid;gap:8px}
+.honorPage .skyTitle{margin:0;padding:0;border:0}
+.honorPage .skyTitle h2{font-size:clamp(40px,7vw,68px);line-height:1.25}
+.honorPage .skyTitle p{font-size:16px}
+.honorStage .honorTools{margin:0}
+.honorPodium{list-style:none;margin:0;padding:0}
+.honorPodium.peaks{--base:116px;--step:42px;position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;margin-inline:-10px;padding-top:26px}
+.peaks.n1{grid-template-columns:minmax(0,1fr)}.peaks.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.peaks .honorRow{--h:calc(var(--base) + var(--step)*2);position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:300px;justify-content:end;padding:0 4px var(--h);border:0;text-align:center;overflow-wrap:anywhere;background:none;box-shadow:none}
+.peaks .r2{--h:calc(var(--base) + var(--step))}.peaks .r3{--h:var(--base)}
+.trio .r1{grid-column:2;grid-row:1}.trio .r2{grid-column:1;grid-row:1}.trio .r3{grid-column:3;grid-row:1}
+.dune{position:absolute;bottom:-1px;left:50%;height:calc(var(--h) + 1px);aspect-ratio:3.2;transform:translateX(-50%);z-index:-1}
+.dune .shade{fill:var(--fl-dune-face)}.dune .lit{fill:var(--fl-dune-base)}.dune .ridge{fill:none;stroke:var(--fl-dune-marker);stroke-width:2}
+.r1 .dune{z-index:-2}.r1 .dune .shade{fill:var(--fl-dune-base)}.r1 .dune .lit{fill:var(--fl-dune-light)}
+.r3 .dune .shade{fill:var(--fl-dune-shade)}.r3 .dune .lit{fill:var(--fl-dune-distant)}
+.craft{order:3;margin-bottom:-12px;line-height:0}
+.craft .planet{width:58px;height:auto}.r1 .craft .planet{width:82px}
+.peaks .honorRow>div:not(.craft){order:1;width:100%}
+.peaks .honorRow .honorScore{order:2;text-align:center}
+.peaks .honorRow b{font:700 20px/1.35 thmanyahserifdisplay,thmanyahsans,Marks,sans-serif;color:var(--ink)}
+.peaks .r1>div>b{font-size:27px}
+.peaks .honorRow b small{font:700 14px thmanyahsans,sans-serif}
+.peaks .honorRow b small{color:var(--fl-accent)}
+.peaks .heat{display:block;margin-top:2px}
+.peaks .honorScore b{font:700 24px/1.2 thmanyahsans,Marks,sans-serif;color:var(--gold)}.peaks .r1 .honorScore b{font-size:38px}
+.peaks .place{position:absolute;bottom:42px;left:0;right:0;font:700 52px/1 thmanyahserifdisplay,sans-serif;color:var(--fl-label)}
+.peaks .r1 .place{font-size:92px;bottom:58px}
+.honorPodium.peaks .honorRow{background:none;box-shadow:none}
+.peaks .honorRow small{font:400 14px/1.5 thmanyahsans,Marks,sans-serif;color:var(--fl-copy)}
+.northStar{order:0;width:34px;fill:var(--fl-star-core);filter:drop-shadow(0 0 12px color-mix(in srgb,var(--gold) 35%,transparent))}
+.stageFront{position:absolute;left:0;bottom:-1px;width:100%;height:56px;pointer-events:none}
+.honorStage+.tw{margin-top:16px}
+.peaks .own .craft{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--ink) 35%,transparent))}
+.flat .honorPodium{margin-top:14px;border-radius:16px;background:var(--surface)}
+.honorBody{display:grid;gap:16px;margin-top:16px;align-items:start}
+.honorSide{display:grid;gap:14px}.honorPage .honorSide>*{margin:0}
+.individual .place{font:700 30px/1 thmanyahserifdisplay,sans-serif;color:var(--sand)}
+.individual .honorRow>div>b{font-size:18px}
+.individual .honorScore b{font-size:24px}
+@media(min-width:900px){
+ .honorStage{padding:36px 40px 0}
+ .stageHead{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+ .honorPodium.peaks{--base:158px;--step:60px;margin-inline:auto;max-width:940px}
+ .stageHead+.peaks{margin-top:-70px}
+ .peaks .honorRow b{font-size:28px}.peaks .r1>div>b{font-size:42px}
+ .peaks .honorScore b{font-size:34px}.peaks .r1 .honorScore b{font-size:58px}
+ .craft .planet{width:84px}.r1 .craft .planet{width:122px}
+ .peaks .place{font-size:78px;bottom:66px}.stageFront{height:86px}.northStar{width:52px}.peaks .r1 .place{font-size:140px;bottom:86px}
+ .honorBody:not(.solo){grid-template-columns:minmax(0,1fr) 340px}
+ .honorSide{grid-column:2;grid-row:1}.honorMain{grid-column:1;grid-row:1}
+}
 @media(min-width:800px){
  .fleetCard.own .fleetMain{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding:22px 14px}
  .fleetCard.own .fleetLine h3{font-size:26px}
@@ -3319,6 +3358,22 @@ function studentFleet(){
  ${own?card(own):''}${own&&R.length===1?'':`<h3>${own?'بقية المكوكات':'كل المكوكات'}</h3>`}
  <div class="fleetGrid">${R.filter(x=>x!==own).map(card).join('')}</div></section>`
 }
+// منصة من كثبان: ارتفاع الكثيب من المركز، فيقف المتعادلون على ارتفاع واحد.
+function honorStage(top,head,sid){
+ const peaks=top.length&&top.length<=3
+ const trio=top.length===3&&top[1].rk===2&&top[2].rk===3
+ const rows=top.map(x=>{const me=sid===x.s.id
+  return `<li class="honorRow leader r${x.rk} ${me?'own':''}">
+   ${peaks?`<svg class="dune" aria-hidden="true" viewBox="0 0 640 200"><path class="shade" d="M0 200C120 188 196 70 292 12C306 3 318 0 326 0C356 4 392 44 440 96C494 152 560 190 640 200Z"/><path class="lit" d="M326 0C356 4 392 44 440 96C494 152 560 190 640 200H452C470 168 440 140 416 116C384 84 398 58 372 36C352 20 336 12 326 0Z"/><path class="ridge" d="M292 12C306 3 318 0 326 0C336 12 352 20 372 36C398 58 384 84 416 116C440 140 470 168 452 200"/></svg>
+   ${x.rk===1?'<svg class="northStar" aria-hidden="true" viewBox="0 0 20 20"><path d="M10 0C11 7 13 9 20 10C13 11 11 13 10 20C9 13 7 11 0 10C7 9 9 7 10 0Z"/></svg>':''}
+   <span class="craft">${planetSVG({g:x.g||{}},{w:88})}</span>`:''}
+   <span class="place"><span aria-label="المركز ${AR(x.rk)}">${AR(x.rk)}</span></span>
+   <div><b>${esc(x.s.n)}${me?' <small>أنت</small>':''}</b><small>${esc(x.g?.n||'')}</small>${flame(x.s.id)?`<span class="heat">${flame(x.s.id)}</span>`:''}</div>
+   <div class="honorScore"><b>${fmt(x.t)}</b><small>نقطة</small></div></li>`}).join('')
+ return `<div class="honorStage ${peaks?'':'flat'}">${peaks?`<svg class="stageSky" aria-hidden="true" viewBox="0 0 1120 620" preserveAspectRatio="xMidYMin slice"><g fill="var(--fl-star-sand)"><circle cx="90" cy="120" r="1.6"/><circle cx="210" cy="250" r="1.2"/><circle cx="330" cy="90" r="1.4"/><circle cx="420" cy="210" r="1.1"/><circle cx="478" cy="60" r="1.6"/><circle cx="664" cy="96" r="1.3"/><circle cx="742" cy="230" r="1.5"/><circle cx="860" cy="70" r="1.2"/><circle cx="930" cy="190" r="1.6"/><circle cx="1040" cy="110" r="1.3"/><circle cx="1010" cy="300" r="1.1"/><circle cx="140" cy="340" r="1.3"/></g></svg>`:''}
+ ${head}
+ ${top.length?`<ul class="honorPodium ${trio?'trio':''} ${peaks?'peaks n'+top.length:''}" aria-label="منصة الأوائل">${rows}</ul>`:''}${peaks?'<svg class="stageFront" aria-hidden="true" viewBox="0 0 1120 90" preserveAspectRatio="xMidYMax slice"><path fill="var(--fl-dune-indigo)" d="M0 44C190 6 330 30 520 48S900 76 1120 26V90H0Z"/><path fill="none" stroke="var(--fl-dune-marker)" stroke-width="1.5" d="M0 44C190 6 330 30 520 48S900 76 1120 26"/><path fill="var(--fl-dune-near)" d="M0 74C240 44 420 60 640 76S980 82 1120 60V90H0Z"/></svg>':''}</div>`
+}
 function studentHonors(){
  const title=skyTitle('لوحة الشرف',journeyVisible()?AR(ST().length)+' رائد فضاء في '+AR(G().length)+' مكوكات':'تعرّف على إنجازات الروّاد ومكوكاتهم','board')
  if(!journeyVisible()||!anyScores())return `<section class="diyaPage">${title}<div class="pageWait"><h3>${journeyVisible()?'تبدأ اللوحة مع أول رصد':'ننتظر إعلان النتائج'}</h3>
@@ -3333,30 +3388,37 @@ function studentHonors(){
  const leaders=group?list:list.filter(x=>x.rk<=10&&x.t>0)
  const rest=group?[]:list.filter(x=>x.rk>10||x.t<=0)
  const medals=group?0:leaders.filter(x=>x.rk<=3).length
- const rows=leaders.map((x,i)=>{
-  const rank=group?i+1:x.rk,me=group?s?.g===x.g.id:s?.sid===x.s.id,name=group?x.g.n:x.s.n
-  const value=group?x.avg:x.t,star=rank<=3&&value>0
-  return `<li class="honorRow ${me?'own':''} ${star?'leader '+['gold','silver','bronze'][rank-1]:''}">
-   <span class="place">${star?'<svg aria-hidden="true" viewBox="0 0 44 48"><path d="M8 2H36L28 16H16Z"/><circle cx="22" cy="29" r="16"/></svg>':''}${rank<=(group?3:10)&&value>0?`<span aria-label="المركز ${AR(rank)}">${AR(rank)}</span>`:''}</span>
+ const rows=leaders.slice(medals).map((x,i)=>{
+  const rank=group?i+1:x.rk,me=group?s?.g===x.g.id:s?.sid===x.s.id,name=group?x.g.n:x.s.n,value=group?x.avg:x.t
+  return `<li class="honorRow ${me?'own':''}">
+   <span class="place">${rank<=(group?3:10)&&value>0?`<span aria-label="المركز ${AR(rank)}">${AR(rank)}</span>`:''}</span>
    <div><b>${esc(name)} ${me?'<small>'+(group?'مكوكك':'أنت')+'</small>':''}${group?'':nameMark(x.s.id,'lb')+flame(x.s.id)}</b>
    <small>${group?AR(x.n)+' من الروّاد':esc(x.g?.n||'')+' — '+rankOf(x.t)[1]}</small></div>
    <div class="honorScore"><b>${fmt(value)}</b><small>${group?'المتوسط':'نقطة'}</small></div>
    ${group?`<small class="honorExtra">المجموع ${fmt(x.t)}</small>`:''}
   </li>`
  })
- const podium=medals?`<ul class="honorList honorPodium ${medals===3&&leaders[1].rk===2&&leaders[2].rk===3?'trio':''}" aria-label="منصة الأوائل">${rows.slice(0,medals).join('')}</ul>`:''
- return `<section class="diyaPage" data-published>${title}<div class="honorTools">
- <div class="pageTabs"><button data-lb="s" aria-current="${!group}">الطلاب</button><button data-lb="g" aria-current="${group}">المجموعات</button></div>
+ const caption=period>0?'نتائج '+wLabel(period):period<0?'الموسم '+AR(-period)+': ينال بطله وسام «بطل الموسم»':AR(ST().length)+' رائد فضاء في '+AR(G().length)+' مكوكات'
+ const head=`<div class="stageHead"><header class="skyTitle"><div><h2>لوحة الشرف</h2><p>${caption}</p></div></header>
+ <div class="honorTools"><div class="pageTabs"><button data-lb="s" aria-current="${!group}">الطلاب</button><button data-lb="g" aria-current="${group}">المجموعات</button></div>
  <select id="lbw" aria-label="الفترة"><option value="0">كل الأسابيع المعتمدة</option>
  ${seasons.map(i=>`<option value="-${i}" ${period===-i?'selected':''}>الموسم ${AR(i)}</option>`).join('')}
- ${weeksNow.map(w=>`<option value="${w}" ${period===w?'selected':''}>${wLabel(w)}</option>`).join('')}</select></div>
- ${period<0?`<p>الأسابيع المعتمدة من الموسم ${AR(-period)}. ينال بطل الموسم وسام «بطل الموسم».</p>`:''}
- ${group?'<p class="pageHint">نرتّب المجموعات بمتوسط نقاط الطالب حتى تتساوى الفرص بين المكوكات المختلفة في العدد.</p>':''}
- ${mine?`<a class="myStanding" href="#me"><div><b>تقدّمك في الترم</b><small>${progressText(mine.s.id)}</small></div><strong>${fmt(sTotal(mine.s.id))} نقطة ←</strong></a>`:''}
- ${!period&&!group?weeklyGains(weeksNow):''}
- ${podium}
- ${rows.length>medals?`<ul class="honorList ${group?'':'individual'}">${rows.slice(medals).join('')}</ul>`:podium?'':'<p class="pageHint">لم تُرصد نقاط لهذه الفترة بعد.</p>'}
- ${rankBands(rest)}</section>`
+ ${weeksNow.map(w=>`<option value="${w}" ${period===w?'selected':''}>${wLabel(w)}</option>`).join('')}</select></div></div>`
+ const side=(mine?`<a class="myStanding" href="#me"><div><b>تقدّمك في الترم</b><small>${progressText(mine.s.id)}</small></div><strong>${fmt(sTotal(mine.s.id))} نقطة ←</strong></a>`:'')+(!period&&!group?weeklyGains(weeksNow):'')
+ return `<section class="diyaPage honorPage" data-published>${honorStage(leaders.slice(0,medals),head,s?.sid)}
+ <div class="honorBody ${side?'':'solo'}">${side?`<div class="honorSide">${side}</div>`:''}
+ <div class="honorMain">${group?'<p class="pageHint">نرتّب المجموعات بمتوسط نقاط الطالب حتى تتساوى الفرص بين المكوكات المختلفة في العدد.</p>':''}
+ ${rows.length?`<ul class="honorList ${group?'':'individual'}">${rows.join('')}</ul>`:medals?'':'<p class="pageHint">لم تُرصد نقاط لهذه الفترة بعد.</p>'}
+ ${rankBands(rest)}</div></div></section>`
+}
+// ظهور الأوائل مرة واحدة لكل فترة: الثالث ثم الثاني ثم الأول.
+let stageShown=''
+function stageEnter(){
+ const rows=$$('.honorPodium.peaks .honorRow'),key=lbWeek+rows.map(x=>x.textContent).join()
+ if(!rows.length||key===stageShown)return
+ stageShown=key
+ if(RED()||document.hidden)return
+ rows.forEach((row,i)=>row.animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:300,delay:(rows.length-1-i)*160,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'}))
 }
 
 function studentWall(lessons,featured){
@@ -3502,9 +3564,8 @@ function vBoard(){
   let body='';
   if(lbMode==='s'&&!ST().length)body=teaser('🏆','لوحة الشرف تنتظر روادها','أول ما ينضاف الطلاب وتنرصد الدرجات تظهر هنا منصة الأبطال… جهّز نفسك تكون فوقها');
   else if(lbMode==='s'&&!anyScores())body=teaser('🏆','المنصة فارغة… لين متى؟','أول رصد يحدد أول ثلاثة على منصة الأبطال. مين بيكون؟',cdBox());
-  else if(lbMode==='s'){const L=studentsRanked(ws),top=L.slice(0,3);
-    const pod=(x,c)=>x?`<div class="pod ${c}"><span class="av" style="--c:${x.g?x.g.c:'#888'}">${esc(ini(x.s.n))}</span><b>${esc(x.s.n)}</b><span class="mu" style="font-size:12px">${esc(x.g?x.g.n:'')}</span><div class="blk">#${AR(c.slice(1))}<small>${fmt(x.t)}</small></div></div>`:'<div></div>';
-    body=`<div class="podium">${pod(top[1],'p2')}${pod(top[0],'p1')}${pod(top[2],'p3')}</div>
+  else if(lbMode==='s'){const L=studentsRanked(ws);
+    body=`${honorStage(L.filter(x=>x.rk<=3&&x.t>0),'',s?.sid)}
     <div class="tw"><table><thead><tr><th>#</th><th>رائد الفضاء</th><th>الرتبة</th><th>المجموعة</th><th>${lbWeek>0?wLabel(lbWeek).split(' (')[0]:'آخر أسبوع معتمد'}</th><th>المجموع</th></tr></thead><tbody>
     ${L.map((x,i)=>`<tr class="${s&&s.sid===x.s.id?'me':''}"><td class="mu">${AR(x.rk)}</td><td><div class="nm"><span class="av" style="--c:${x.g?x.g.c:'#888'}">${esc(ini(x.s.n))}</span><span style="${sRk(x.s.id)>=4&&x.g?'color:'+x.g.c:''}">${esc(x.s.n)}</span>${nameMark(x.s.id,'lb')} ${flame(x.s.id)}${s&&s.sid===x.s.id?' <span class="chip">أنت</span>':''}</div></td><td title="${rankOf(x.t)[1]}">${rankOf(x.t)[2]} <span class="mu" style="font-size:12px">${rankOf(x.t)[1]}</span></td><td class="mu">${esc(x.g?x.g.n:'')}</td><td class="tn">${fmt(sWeek(lbWeek>0?lbWeek:lastW(),x.s.id))}</td><td class="tn"><b>${fmt(x.t)}</b></td></tr>`).join('')}</tbody></table></div>`}
   else{const L=G().map(g=>{const gp=gPts(g.id,ws);return{g,t:gp.pts,avg:r1(gp.avg),n:members(g.id).length}}).sort((a,b)=>b.avg-a.avg);
@@ -3514,7 +3575,7 @@ function vBoard(){
    <select id="lbw" style="width:auto" aria-label="الفترة"><option value="0">كل الأسابيع المعتمدة</option><optgroup label="المواسم">${Array.from({length:curSeason()},(_,i)=>i+1).map(i=>`<option value="${-i}" ${lbWeek===-i?'selected':''}>الموسم ${AR(i)}${i===curSeason()?' (الحالي)':''}</option>`).join('')}</optgroup><optgroup label="الأسابيع">${released().map(n=>`<option value="${n}" ${lbWeek===n?'selected':''}>${wLabel(n)}</option>`).join('')}</optgroup></select></div>
    ${lbWeek<0?`<p class="note">🏅 لوحة الموسم ${AR(-lbWeek)}: الأسابيع ${AR((-lbWeek-1)*SEASON()+1)}–${AR(-lbWeek*SEASON())}. السباق الكبير مستمر تراكميًا، وبطل كل موسم يأخذ وسام «بطل الموسم».</p>`:''}
    <div class="tabs"><button data-lb="s" aria-current="${lbMode==='s'}">الطلاب</button><button data-lb="g" aria-current="${lbMode==='g'}">المجموعات</button></div>${body}`}
-vBoard.after=()=>{const s=$('#lbw');if(s)s.onchange=()=>{lbWeek=+s.value;RENDER()}};
+vBoard.after=()=>{const s=$('#lbw');if(s)s.onchange=()=>{lbWeek=+s.value;RENDER()};afterIntro(stageEnter)};
 
 /* =====================================================================
    المسارات التطويرية: كل طالب في مسار واحد، ولكل مسار سبورة لقاءات في الجدارية
