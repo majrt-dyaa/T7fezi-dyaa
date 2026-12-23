@@ -1,11 +1,11 @@
 """الانطلاقة: ترتيب المشاهد، والتخطي، وتأجيل الخريطة، والنجوم تصير مكوكات، وإقلاع مكوك الطالب إلى موضعه."""
 from real import *
 DOC=(Path(__file__).resolve().parents[1]/'term.html').read_text()
-def page(b,url,motion='no-preference',seen=False,w=390,h=844):
+def page(b,url,motion='no-preference',w=390,h=844):
  t=b.new_page(viewport=dict(width=w,height=h),reduced_motion=motion);t.set_default_timeout(20000)
  t.on('pageerror',lambda e:errors.append(str(e)))
  t.route('**/*',lambda r:r.fulfill(content_type='text/html',body=DOC) if r.request.is_navigation_request() else r.abort())
- t.add_init_script("""window.__c=[];document.addEventListener('DOMContentLoaded',()=>{const s=document.querySelector('#splash');if(s)new MutationObserver(()=>__c.push(s.className)).observe(s,{attributes:true,attributeFilter:['class']})})"""+(";localStorage.setItem('majrah-intro-seen','1')" if seen else ''))
+ t.add_init_script("""window.__c=[];document.addEventListener('DOMContentLoaded',()=>{const s=document.querySelector('#splash');if(s)new MutationObserver(()=>__c.push(s.className)).observe(s,{attributes:true,attributeFilter:['class']})})""")
  t.goto('http://localhost/term.html'+url);return t
 with sync_playwright() as p:
  b=launch(p)
@@ -20,7 +20,7 @@ with sync_playwright() as p:
  order=E("__c.map(x=>x.trim())");want=['cd','cd ign','cd ign go','cd ign go ttl','cd ign go ttl lgshow']
  at=[order.index(x) for x in want];assert at==sorted(at),order
  assert E("!introBusy&&getComputedStyle($('header .brand img')).visibility==='visible'")
- assert E("$$('.docks svg').every(x=>getComputedStyle(x).opacity==='1')")
+ t.wait_for_function("$$('.docks svg').every(x=>getComputedStyle(x).opacity==='1')")
  t.close()
  # التخطي لا يترك طبقات، والصفحة تكتمل بعده
  t=page(b,'?demo#galaxy');E=t.evaluate;t.wait_for_timeout(400);t.locator('.sp-skip').click()
@@ -28,7 +28,7 @@ with sync_playwright() as p:
  t.close()
  # إقلاع الطالب، ومع تقليل الحركة ينتقل مباشرة إلى الوجهة نفسها
  for motion in ('no-preference','reduce'):
-  t=page(b,'?demo&guest#join/g1',motion,True);E=t.evaluate
+  t=page(b,'?demo&guest#join/g1',motion);E=t.evaluate;t.wait_for_timeout(400);E("$('.sp-skip')?.click()");t.wait_for_function("!$('#splash')")
   t.fill('#pinx','123456');t.click('[data-passenger]');t.click('#claimYes');t.wait_for_selector('#boardNow')
   t.click('#boardNow')
   if motion=='reduce':assert E("!$('.flyLayer')&&location.hash==='#galaxy'")

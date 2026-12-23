@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<!-- المقدمة لأول زيارة فقط. يُقرَّر قبل رسم أي شيء، لأن الصاروخ مكتوب في الصفحة ويظهر أثناء تحميلها لو انتظرنا آخر الملف. -->
+<!-- الانطلاقة مع كل دخول للموقع. لا تُعاد عند تحديث الصفحة أو الرجوع إليها، ولا في روابط ولي الأمر، ولا مع تقليل الحركة. يُقرَّر قبل رسم أي شيء، لأن الصاروخ مكتوب في الصفحة ويظهر أثناء تحميلها لو انتظرنا آخر الملف. -->
 <style>.introSeen #splash{display:none!important}</style>
-<script>try{if(localStorage.getItem('majrah-intro-seen')==='1'||sessionStorage.getItem('majrah-launch')==='1'||/^#p\//.test(location.hash)||matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('introSeen')}catch(e){}</script>
+<script>try{if((performance.getEntriesByType('navigation')[0]||{type:'navigate'}).type!=='navigate'||/^#p\//.test(location.hash)||matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('introSeen')}catch(e){}</script>
 <style>
 /* خط ثمانية © شركة ثمانية للنشر والتوزيع، مضمّن كما هو دون تعديل ضمن هذا المنتج وفق «ترخيص خط ثمانية». لا يُستخرج ولا يُعاد توزيعه. https://font.thmanyah.com
    والفاصلة العشرية والأسهم من IBM Plex Sans Arabic (SIL OFL 1.1) لأنها غير موجودة في خط ثمانية. */
@@ -5304,9 +5304,9 @@ function liftOff(btn){
       const s0=1.25,fx=mid[0]+(r.width/2-ox)*(1-s0),fy=mid[1]+(r.height/2-oy)*(1-s0);
       S0.animate([{transform:p(fx,fy,s0)},{transform:p(m.e-ox,m.f-oy,k,ang)}],{duration:900,easing:EIO,fill:'both'}).onfinish=()=>{const w=$('.flScene [href="#fl-shuttle"]');u.style.visibility='';if(w)w.style.visibility='';done()};
       jet.animate([{opacity:1},{opacity:0}],{duration:400,delay:480,fill:'both'})})()}}
-// المقدمة الكاملة في أول زيارة على هذا الجهاز فقط، وبعدها يفتح الموقع مباشرة.
+// القرار متخذ في رأس الصفحة: introSeen تعني فتح الموقع مباشرة.
 (function(){const sp=$('#splash')
-  if(/^#p\//.test(location.hash)||matchMedia('(prefers-reduced-motion:reduce)').matches){finishIntro(sp);return}
+  if(document.documentElement.classList.contains('introSeen')){finishIntro(sp);return}
   const T=[],at=(ms,f)=>T.push(setTimeout(f,ms))
   let over=false
   const escape=e=>{if(e.key==='Escape')off()}
@@ -5321,9 +5321,6 @@ function liftOff(btn){
   function wakePage(){introBusy=false;if(S.ready&&route().p==='galaxy')RENDER()}
   document.addEventListener('keydown',escape)
   $('.sp-skip',sp).onclick=()=>off();
-  let seen=false
-  try{seen=localStorage.getItem('majrah-intro-seen')==='1'||sessionStorage.getItem('majrah-launch')==='1';localStorage.setItem('majrah-intro-seen','1');sessionStorage.setItem('majrah-launch','1')}catch{}
-  if(seen){over=true;document.removeEventListener('keydown',escape);finishIntro(sp);return}
   const q=s=>$(s,sp),moved=new Set(),
   // الحركة التالية على العنصر نفسه لا تفرض بدايتها قبل موعدها
   mv=(el,kf,duration,delay=0,easing=EIO)=>{el.animate(kf,{duration,delay,easing,fill:moved.has(el)?'forwards':'both'});moved.add(el)}
