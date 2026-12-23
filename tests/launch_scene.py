@@ -14,8 +14,8 @@ with sync_playwright() as p:
  t.wait_for_function("__c.includes('cd')")
  assert E("introBusy&&!$('#gal')"),'المجرة لا تُجهَّز أثناء العرض'
  assert E("!!$('.sp-ship .sp-jet')&&$('.sp-skip').getBoundingClientRect().height>=44")
- t.wait_for_selector('.flyLayer .fs',state='attached')
- assert E("$$('.flyLayer .fs').length===$$('.docks button').length"),'نجمة لكل مكوك'
+ # العدد يُقرأ لحظة ظهور النجوم، لأن الطبقة تزول بعد أقل من ثانيتين
+ n=t.wait_for_function("$$('.flyLayer .fs').length").json_value();assert n==E("$$('.docks button').length"),'نجمة لكل مكوك'
  t.wait_for_function("!$('#splash')&&!$('.flyLayer')")
  order=E("__c.map(x=>x.trim())");want=['cd','cd ign','cd ign go','cd ign go ttl','cd ign go ttl lgshow']
  at=[order.index(x) for x in want];assert at==sorted(at),order

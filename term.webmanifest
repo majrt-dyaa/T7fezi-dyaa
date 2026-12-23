@@ -1,0 +1,17 @@
+{
+  "id": "term.html",
+  "name": "مجرّة ضياء · الترم",
+  "short_name": "مجرّة ضياء",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "term.html",
+  "scope": "term.html",
+  "display": "standalone",
+  "background_color": "#0B1129",
+  "theme_color": "#0B1129",
+  "icons": [
+    {"src": "term-icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "term-icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "term-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

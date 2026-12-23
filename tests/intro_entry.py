@@ -26,11 +26,11 @@ with sync_playwright() as p:
  t.reload();r=look(t);assert hidden(r),('التحديث لا يعيدها',r)
  t.goto('http://localhost/other');t.goto(URL);r=look(t);assert shown(r),('دخول جديد في نفس اللسان',r)
  t.goto('http://localhost/other');t.go_back();r=look(t);assert hidden(r),('الرجوع لا يعيدها',r)
- t2=c.new_page();t2.on('pageerror',lambda e:err.append(str(e)))
+ t.close();t2=c.new_page();t2.on('pageerror',lambda e:err.append(str(e)))
  t2.goto(URL+'#board');r=look(t2);assert shown(r),('لسان جديد على جهاز سبق دخوله',r)
  t2.locator('.sp-skip').click();t2.wait_for_function("!document.querySelector('#splash')")
  t2.evaluate("location.hash='wall'");r=look(t2);assert not r['now'],('التنقل داخل الموقع',r)
- t3=c.new_page();t3.goto(URL+'#p/x');r=look(t3);assert hidden(r),('رابط ولي الأمر',r)
+ t2.close();t3=c.new_page();t3.goto(URL+'#p/x');r=look(t3);assert hidden(r),('رابط ولي الأمر',r)
  c.close()
  c=context(b,'reduce');t=c.new_page();t.goto(URL);r=look(t);assert hidden(r),('تقليل الحركة',r)
  assert not err,err
