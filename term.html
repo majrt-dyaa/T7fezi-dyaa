@@ -1949,8 +1949,8 @@ const tLeft=ms=>{if(ms<=0)return'انتهى';const s=Math.floor(ms/1000),d=Math.
 /* ---------- الكتالوجات الافتراضية (تتعدّل من الإعدادات) ---------- */
 const DEF_CATS=[
  {k:'att',n:'الحضور',items:[
-  {k:'trip',n:'رحلة قائد',opts:[[20,'حضور كامل'],[15,'متأخر / خرج مبكرًا'],[5,'غياب بعذر'],[0,'غياب بدون عذر']]},
-  {k:'diw',n:'مع العتيق (الديوانية)',opts:[[10,'حضور كامل'],[2.5,'غياب بعذر'],[0,'غياب بدون عذر']]},
+  {k:'trip',n:'رحلة ضياء',opts:[[20,'حضور كامل'],[15,'متأخر / خرج مبكرًا'],[5,'غياب بعذر'],[0,'غياب بدون عذر']]},
+  {k:'diw',n:'مع الفاروق (الديوانية)',opts:[[10,'حضور كامل'],[2.5,'غياب بعذر'],[0,'غياب بدون عذر']]},
   {k:'les',n:'الدرس العلمي',opts:[[10,'حضور كامل'],[2.5,'غياب بعذر'],[0,'غياب بدون عذر']]}]},
  {k:'path',n:'المسارات التطويرية',items:[{k:'shar',n:'المسار الشرعي',max:10},{k:'read',n:'مسار القراءة',max:10},{k:'listen',n:'مسار السماع',max:10}]},
  {k:'hal',n:'الحلقة',items:[{k:'hal',n:'الحلقة (٤ أيام)',max:20,src:'excel'},{k:'enj',n:'الإنجاز',max:20,src:'excel'}]}];
@@ -1968,6 +1968,9 @@ const UNIT='كم';
 const BASE_ORBIT=5;
 const COLORS=['#4FB3AE','#E08A5C','#E8C07A','#7FB7D9','#B79CE0','#D6665A','#8BC48A','#E58FB4','#6FA8DC','#F2B36B','#9AD1C8','#C9A0FF'];
 const EMOJI=['🪐','🌙','⭐','☄️','🌍','🚀','🌟','💫','🛰️','🔭','🌌','☀️'];
+/* الاسم الظاهر للنشاطين بعد تغييره. الاسم القديم يبقى كما هو في البيانات (تصنيف السبورات)، والتحويل عند العرض فقط */
+const NEW_NAME={'رحلة قائد':'رحلة ضياء','مع العتيق':'مع الفاروق','مع العتيق (الديوانية)':'مع الفاروق (الديوانية)'};
+const shown=n=>Object.prototype.hasOwnProperty.call(NEW_NAME,n)?NEW_NAME[n]:n;
 const WALL_CATS=['درس علمي','رحلة قائد','مع العتيق (الديوانية)','فائدة عامة'];
 const WC=()=>{const m=S.raw.meta||{};return Array.isArray(m.wallCats)&&m.wallCats.length?m.wallCats:WALL_CATS};
 const shopItem=(t,k)=>(SHOP[t]&&SHOP[t].items.find(i=>i.k===k))||{n:k,e:'✦',v:0};
@@ -2310,7 +2313,7 @@ function demoStore(){
    الحسابات
    ===================================================================== */
 const M=()=>{const src=S.raw.meta;if(MCACHE.src===src&&MCACHE.v)return Object.assign({},MCACHE.v);const m=Object.assign(seed().meta,src||{});
-  if(Array.isArray(m.cats))m.cats=m.cats.map(c=>Object.assign({},c,{items:(c.items||[]).map(i=>Array.isArray(i.opts)?Object.assign({},i,{opts:i.opts.map(o=>Array.isArray(o)?o:[+o.v,String(o.l)])}):i)}));
+  if(Array.isArray(m.cats))m.cats=m.cats.map(c=>Object.assign({},c,{items:(c.items||[]).map(i=>Object.assign({},i,{n:shown(i.n)},Array.isArray(i.opts)?{opts:i.opts.map(o=>Array.isArray(o)?o:[+o.v,String(o.l)])}:{}))}));
   MCACHE={src,v:m};return Object.assign({},m)};
 /* Firestore لا يقبل مصفوفة داخل مصفوفة: نخزّن الخيارات ككائنات {v,l} */
 const catsForStore=cats=>cats.map(c=>Object.assign({},c,{items:(c.items||[]).map(i=>Array.isArray(i.opts)?Object.assign({},i,{opts:i.opts.map(o=>({v:+o[0],l:String(o[1])}))}):i)}));
@@ -3621,7 +3624,7 @@ const AN=(n,[one,two,few,many])=>n===1?one:n===2?two:AR(n)+' '+(n%100>=3&&n%100<
 const BEN=['فائدة واحدة','فائدتان','فوائد','فائدة'],PTS=['نقطة واحدة','نقطتان','نقاط','نقطة'],pts=n=>Number.isInteger(n)?AN(n,PTS):fmt(n)+' نقطة'
 const CREW=['رائد واحد','رائدان','روّاد','رائدًا']
 const quoteBy=(b,inside)=>{const g=gOf(b.g),l=!inside&&LES().find(x=>x.id===b.l)
- return `<footer><b>${esc(b.n||'')}</b>${b.s&&journeyVisible()?nameMark(b.s,'wall'):''}${g?`<span>${esc(g.n)}</span>`:''}${l?`<a href="#lesson/${esc(l.id)}">${esc(l.t)}</a>`:''}${inside&&b.feat?'<em>فائدة مميّزة</em>':''}${benCounts(b)?'':'<em>بانتظار اعتماد المشرف</em>'}</footer>`}
+ return `<footer><b>${esc(b.n||'')}</b>${b.s&&journeyVisible()?nameMark(b.s,'wall'):''}${g?`<span>${esc(g.n)}</span>`:''}${l?`<a href="#lesson/${esc(l.id)}">${esc(shown(l.t))}</a>`:''}${inside&&b.feat?'<em>فائدة مميّزة</em>':''}${benCounts(b)?'':'<em>بانتظار اعتماد المشرف</em>'}</footer>`}
 const quote=(b,inside)=>{const n=(b.txt||'').length;return `<blockquote class="wallQuote ${n>260?'xl':n>130?'lg':''}"><p>${esc(b.txt)}</p>${quoteBy(b,inside===true)}</blockquote>`}
 function studentWall(lessons,featured){
  const m=M(),s=sess(),bonus=+m.benBonus||0,limit=+m.benMax||3
@@ -3632,11 +3635,11 @@ function studentWall(lessons,featured){
  <section class="bookPage">${bonus>0?myWeeklyBenefits(s,limit):''}<p>${bonus>0?`لكل فائدة ${pts(bonus)}، والحد الأعلى ${AN(limit,BEN)} في الأسبوع.`:'اقرأ ما كتبه إخوانك، وأضف ما تعلّمته.'} ${+m.featBonus?`وللفائدة المميّزة ${pts(+m.featBonus)} إضافية.`:''}</p></section></div>
  <h3>سبورات الدروس والرحلات</h3>
  <div class="pageTabs"><button data-wc="" aria-current="${!wallCat}">الكل</button>
- ${categories.map(c=>`<button data-wc="${esc(c)}" aria-current="${wallCat===c}">${esc(c)}</button>`).join('')}</div>
+ ${categories.map(c=>`<button data-wc="${esc(c)}" aria-current="${wallCat===c}">${esc(shown(c))}</button>`).join('')}</div>
  <div class="wallBooks">${lessons.map(l=>{
   const posts=S.ben.filter(b=>b.l===l.id&&benCounts(b)).sort((a,b)=>b.at-a.at),did=s?.sid&&posts.some(b=>b.s===s.sid),show=posts.find(b=>b!==top)
-  return `<a class="wallBook" href="#lesson/${esc(l.id)}"><small>${esc(l.cat&&l.cat!==l.t?l.cat:'سبورة')}</small>
-  <h4>${esc(l.t)}</h4>${show?`<p>${esc(show.txt)}</p>`:''}<div><span>${posts.length?AN(posts.length,BEN):'تنتظر أول فائدة'}</span><strong>${did?'كتبت هنا':'افتح السبورة'} ←</strong></div></a>`
+  return `<a class="wallBook" href="#lesson/${esc(l.id)}"><small>${esc(l.cat&&l.cat!==l.t?shown(l.cat):'سبورة')}</small>
+  <h4>${esc(shown(l.t))}</h4>${show?`<p>${esc(show.txt)}</p>`:''}<div><span>${posts.length?AN(posts.length,BEN):'تنتظر أول فائدة'}</span><strong>${did?'كتبت هنا':'افتح السبورة'} ←</strong></div></a>`
  }).join('')||'<p>لا توجد سبورات في هذا القسم حاليًا.</p>'}</div>
  ${tracksWallHTML()}
  ${rest.length?`<h3>فوائد مميّزة أخرى</h3><div class="wallQuotes">${rest.map(quote).join('')}</div>`:''}</section>`
@@ -3809,17 +3812,17 @@ function vTrack(r){const t=trOf(r.a);if(!t)return'<div class="empty"><b>?</b>ا�
 /* ---------- الجدارية ---------- */
 let wallCat='';
 function vWall(){
-  const L=LES().filter(l=>!l.tr&&(!l.hide||!studentView())&&(!wallCat||l.cat===wallCat)).sort((a,b)=>b.at-a.at);
+  const L=LES().filter(l=>!l.tr&&(!l.hide||!studentView())&&(!wallCat||shown(l.cat)===shown(wallCat))).sort((a,b)=>b.at-a.at);
   const feat=S.ben.filter(b=>b.feat&&!b.hide).sort((a,b)=>b.at-a.at);
   if(studentView())return previewBar()+studentWall(L,feat)
   return `<div class="vh"><div><div class="k">الجدارية</div><h2>📌 الجدارية</h2><div class="mu">اقرأ فوائد إخوانك وشارك بفائدتك. في سبورات الدروس والرحلات: لك ${AR(M().benBonus||1)} نقطة عن كل فائدة (حتى ${AR(M().benMax||3)} في الأسبوع)، و${AR(M().featBonus||3)} إذا اختيرت من المميزة ⭐</div></div></div>
   ${tracksWallHTML()}
   <h3 style="margin:26px 0 10px">📌 سبورات الدروس والرحلات</h3>
-  <div class="tabs"><button data-wc="" aria-current="${!wallCat}">الكل</button>${WC().map(c=>`<button data-wc="${esc(c)}" aria-current="${wallCat===c}">${esc(c)}</button>`).join('')}</div>
-  ${L.length?`<div class="boards stag">${L.map(l=>{const n=S.ben.filter(b=>b.l===l.id&&benCounts(b)).length;return`<article class="board ${l.hide?'dim':''}" data-go="lesson/${l.id}" tabindex="0"><h4>${esc(l.t)}</h4><div class="row" style="justify-content:center"><span class="chip">${esc(l.cat||'')}</span><span class="chip">💬 ${AR(n)} فائدة</span>${l.hide?'<span class="chip">مخفية</span>':''}</div></article>`}).join('')}</div>`:'<div class="empty"><b>📌</b>ما فيه سبورات بعد</div>'}
+  <div class="tabs"><button data-wc="" aria-current="${!wallCat}">الكل</button>${WC().map(c=>`<button data-wc="${esc(c)}" aria-current="${wallCat===c}">${esc(shown(c))}</button>`).join('')}</div>
+  ${L.length?`<div class="boards stag">${L.map(l=>{const n=S.ben.filter(b=>b.l===l.id&&benCounts(b)).length;return`<article class="board ${l.hide?'dim':''}" data-go="lesson/${l.id}" tabindex="0"><h4>${esc(shown(l.t))}</h4><div class="row" style="justify-content:center"><span class="chip">${esc(shown(l.cat||''))}</span><span class="chip">💬 ${AR(n)} فائدة</span>${l.hide?'<span class="chip">مخفية</span>':''}</div></article>`}).join('')}</div>`:'<div class="empty"><b>📌</b>ما فيه سبورات بعد</div>'}
   ${feat.length?`<h3 style="margin:26px 0 10px">⭐ الفوائد المميزة</h3><div class="grid2">${feat.slice(0,8).map(b=>benCard(b,1)).join('')}</div>`:''}`}
 function benCard(b,showL,student=false){const l=showL&&LES().find(x=>x.id===b.l),g=gOf(b.g);
-  return `<div class="ben ${b.feat?'ft':''} ${b.hide?'hd':''}"><p>${esc(b.txt)}</p><div class="row mu" style="font-size:12px"><span>✍️ ${esc(b.n||'')}${b.s&&(!student||journeyVisible())?nameMark(b.s,'wall'):''}</span>${g?`<span style="color:${g.c}">${esc(g.n)}</span>`:''}${l?`<span>· ${esc(l.t)}</span>`:''}${b.feat?'<span style="color:var(--gold)">⭐ مميزة +'+AR(M().featBonus||3)+'</span>':''}${M().benApprove&&!b.ok&&!b.feat&&!b.hide?'<span style="color:var(--orange)">⏳ بانتظار اعتماد المشرف</span>':''}
+  return `<div class="ben ${b.feat?'ft':''} ${b.hide?'hd':''}"><p>${esc(b.txt)}</p><div class="row mu" style="font-size:12px"><span>✍️ ${esc(b.n||'')}${b.s&&(!student||journeyVisible())?nameMark(b.s,'wall'):''}</span>${g?`<span style="color:${g.c}">${esc(g.n)}</span>`:''}${l?`<span>· ${esc(shown(l.t))}</span>`:''}${b.feat?'<span style="color:var(--gold)">⭐ مميزة +'+AR(M().featBonus||3)+'</span>':''}${M().benApprove&&!b.ok&&!b.feat&&!b.hide?'<span style="color:var(--orange)">⏳ بانتظار اعتماد المشرف</span>':''}
   ${!student&&isStaff()?`<span class="sp" style="flex:1"></span>${M().benApprove&&!b.ok&&!b.feat?`<button class="sm teal" data-bok="${b.id}">✔ اعتماد</button>`:''}<button class="sm" data-feat="${b.id}">${b.feat?'إلغاء التمييز':'☆ تمييز'}</button><button class="sm" data-bhide="${b.id}">${b.hide?'إظهار':'إخفاء'}</button>`:''}</div></div>`}
 function vLesson(r){
  const l=LES().find(x=>x.id===r.a);if(!l)return'<div class="empty"><b>?</b>السبورة غير موجودة</div>'
@@ -3831,7 +3834,7 @@ function vLesson(r){
   <div class="lessonSign"><span>بقلم <b>${esc(st.n)}</b></span><small id="benN" aria-live="off"></small><button class="primary" data-benadd="${esc(l.id)}">انشر الفائدة${gain?' +'+fmt(gain):''}</button></div></div>`
  :`<div class="bookPage lessonNote"><p>${s?'اختر اسمك من صفحة «رحلتي» لتكتب فائدة.':'ادخل برمز مكوكك واختر اسمك لتكتب فائدة.'}</p><button data-act="${s?'pickname':'login'}">${s?'اختيار الاسم':'دخول'}</button></div>`
  return `<section class="diyaPage honorPage studentWall lesson"><button class="ghost shuttleBack" data-go="wall">→ كل السبورات</button>
- <header class="skyTitle"><div><p>${esc(tr?tr.n:l.cat||'سبورة')}</p><h2>${esc(l.t)}</h2></div></header>
+ <header class="skyTitle"><div><p>${esc(tr?tr.n:shown(l.cat)||'سبورة')}</p><h2>${esc(shown(l.t))}</h2></div></header>
  <div class="openBook">${page}</div>
  ${B.length?`<h3>${n?AN(n,BEN):'الفوائد'}</h3>${isStaff()&&!studentView()?`<div class="lessonStaff">${B.map(b=>benCard(b)).join('')}</div>`:`<div class="wallQuotes">${B.map(b=>quote(b,true)).join('')}</div>`}`
  :'<p class="lessonFirst">الصفحة بيضاء، وأول سطر فيها لك.</p>'}</section>`
@@ -4783,22 +4786,22 @@ async function autoResolve(){if(!isAdmin()||autoBusy)return;const due=AUC().filt
 
 /* --- الجدارية (إدارة) --- */
 function aWall(){
-  const cats=WC(),opts=c=>cats.concat(cats.includes(c)?[]:[c]).map(x=>`<option ${x===c?'selected':''}>${esc(x)}</option>`).join('');
+  const cats=WC(),opts=c=>cats.concat(cats.includes(c)?[]:[c]).map(x=>`<option value="${esc(x)}" ${x===c?'selected':''}>${esc(shown(x))}</option>`).join('');
   return `<div class="card"><b>🏷 تصنيفات الجدارية</b><p class="note">كل تصنيف في سطر. تظهر للطلاب كأزرار فلترة فوق السبورات. إذا غيّرت اسم تصنيف، السبورات اللي عليه تنتقل للاسم الجديد تلقائيًا (نفس الترتيب).</p>
-  <textarea id="wCats" style="min-height:110px">${esc(cats.join('\n'))}</textarea><div class="row" style="margin-top:8px"><button class="teal" id="wCatsS">حفظ التصنيفات</button><button class="sm ghost" id="wCatsR">رجوع للتصنيفات الأصلية</button></div></div>
+  <textarea id="wCats" style="min-height:110px">${esc(cats.map(shown).join('\n'))}</textarea><div class="row" style="margin-top:8px"><button class="teal" id="wCatsS">حفظ التصنيفات</button><button class="sm ghost" id="wCatsR">رجوع للتصنيفات الأصلية</button></div></div>
   <div class="card" style="margin-top:12px"><b>🧭 لقاء جديد لمسار</b><p class="note">يظهر في قسم المسارات بالجدارية. يكتب فيه رواد المسار فقط، والباقي يقرؤون. كتابة الطالب في اللقاء = ${AR(trBonus())} بونص مرة وحدة (تُعدّل من الإعدادات).</p><div class="frm"><label>المسار<select id="wTr">${TRACKS().map(t=>`<option value="${t.k}">${t.e} ${esc(t.n)}</option>`).join('')}</select></label><label class="wide">عنوان اللقاء<input id="wTT" maxlength="80" placeholder="مثال: اللقاء الثالث · كتاب رياض الصالحين"></label></div><button class="primary" id="wTAdd">إضافة اللقاء</button></div>
   <div class="card" style="margin-top:12px"><b>سبورة جديدة</b><div class="frm"><label class="wide">اسم السبورة (عنوان الدرس)<input id="wT" maxlength="80"></label><label>التصنيف<select id="wC">${opts(cats[0])}</select></label></div><button class="primary" id="wAdd">إضافة السبورة</button></div>
   <h3 style="margin:18px 0 8px">السبورات</h3><div class="tw"><table><thead><tr><th>اسم السبورة</th><th>التصنيف</th><th>الفوائد</th><th></th></tr></thead><tbody>
-  ${LES().slice().sort((a,b)=>b.at-a.at).map(l=>`<tr class="${l.hide?'dim':''}"><td><input data-lt="${l.id}" value="${esc(l.t)}" maxlength="80"></td><td>${l.tr?`<span class="chip">${(trOf(l.tr)||{e:'🧭'}).e} ${esc((trOf(l.tr)||{n:'مسار'}).n)}</span>`:`<select data-lc="${l.id}" style="width:auto">${opts(l.cat)}</select>`}</td><td><a href="#lesson/${l.id}" style="color:#9ff1e6">${AR(S.ben.filter(b=>b.l===l.id).length)} ←</a></td><td class="row" style="flex-wrap:nowrap"><button class="sm teal" data-lsave="${l.id}">حفظ</button><button class="sm" data-lhide="${l.id}">${l.hide?'إظهار':'إخفاء'}</button><button class="sm danger" data-ldel="${l.id}">حذف</button></td></tr>`).join('')||'<tr><td colspan="4" class="mu">ما فيه سبورات</td></tr>'}</tbody></table></div>
+  ${LES().slice().sort((a,b)=>b.at-a.at).map(l=>`<tr class="${l.hide?'dim':''}"><td><input data-lt="${l.id}" value="${esc(shown(l.t))}" maxlength="80"></td><td>${l.tr?`<span class="chip">${(trOf(l.tr)||{e:'🧭'}).e} ${esc((trOf(l.tr)||{n:'مسار'}).n)}</span>`:`<select data-lc="${l.id}" style="width:auto">${opts(l.cat)}</select>`}</td><td><a href="#lesson/${l.id}" style="color:#9ff1e6">${AR(S.ben.filter(b=>b.l===l.id).length)} ←</a></td><td class="row" style="flex-wrap:nowrap"><button class="sm teal" data-lsave="${l.id}">حفظ</button><button class="sm" data-lhide="${l.id}">${l.hide?'إظهار':'إخفاء'}</button><button class="sm danger" data-ldel="${l.id}">حذف</button></td></tr>`).join('')||'<tr><td colspan="4" class="mu">ما فيه سبورات</td></tr>'}</tbody></table></div>
   <p class="note">تمييز الفوائد وإخفاؤها يكون من داخل كل سبورة. الإخفاء يلغي بونص الفائدة، والتمييز يضيف ${AR(M().featBonus||3)} نقاط لصاحبها تلقائيًا.</p>`}
 window.after_wall=()=>{const a=$('#wAdd');if(!a)return;const save=L=>Store.put('wall',{list:L});
-  $('#wCatsS').onclick=async()=>{const old=WC(),nw=[...new Set($('#wCats').value.split('\n').map(x=>x.trim()).filter(Boolean))].slice(0,12);if(!nw.length)return toast('اكتب تصنيفًا واحدًا على الأقل',1);
+  $('#wCatsS').onclick=async()=>{const old=WC(),nw=[...new Set($('#wCats').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>old.find(c=>shown(c)===x)||x))].slice(0,12);if(!nw.length)return toast('اكتب تصنيفًا واحدًا على الأقل',1);
     const map={};old.forEach((c,i)=>{if(nw[i]&&!nw.includes(c)&&!old.includes(nw[i]))map[c]=nw[i]});
     await Store.merge('meta',{wallCats:null});await Store.merge('meta',{wallCats:nw});
     if(Object.keys(map).length)await save(LES().map(l=>map[l.cat]?Object.assign({},l,{cat:map[l.cat]}):l));
     if(map[wallCat])wallCat=map[wallCat];document.activeElement.blur();toast('✔ حُفظت التصنيفات')};
   $('#wCatsR').onclick=async()=>{await Store.merge('meta',{wallCats:null});toast('↺ رجعت التصنيفات الأصلية')};
-  $$('[data-lsave]').forEach(b=>b.onclick=async()=>{const id=b.dataset.lsave,t=$(`[data-lt="${id}"]`).value.trim();if(!t)return toast('اكتب اسم السبورة',1);const lc=$(`[data-lc="${id}"]`);await save(LES().map(l=>l.id===id?Object.assign({},l,lc?{t,cat:lc.value}:{t}):l));document.activeElement.blur();toast('✔ حُفظت السبورة')});
+  $$('[data-lsave]').forEach(b=>b.onclick=async()=>{const id=b.dataset.lsave,t=$(`[data-lt="${id}"]`).value.trim();if(!t)return toast('اكتب اسم السبورة',1);const lc=$(`[data-lc="${id}"]`);await save(LES().map(l=>l.id===id?Object.assign({},l,t===shown(l.t)?{}:{t},lc?{cat:lc.value}:{}):l));document.activeElement.blur();toast('✔ حُفظت السبورة')});
   $('#wTAdd').onclick=async()=>{const t=$('#wTT').value.trim();if(!t)return toast('اكتب عنوان اللقاء',1);await save(LES().concat([{id:'l'+uid(),t,tr:$('#wTr').value,cat:'',at:Date.now()}]));$('#wTT').value='';toast('✔ أُضيف اللقاء')};
   a.onclick=async()=>{const t=$('#wT').value.trim();if(!t)return toast('اكتب اسم السبورة',1);await save(LES().concat([{id:'l'+uid(),t,cat:$('#wC').value,at:Date.now()}]));$('#wT').value='';toast('✔ أُضيفت السبورة')};
   $$('[data-lhide]').forEach(b=>b.onclick=()=>save(LES().map(l=>l.id===b.dataset.lhide?Object.assign({},l,{hide:!l.hide}):l)));
@@ -5039,7 +5042,7 @@ function vParent(t){
    <div><small>حضور الحلقة</small><b>${d.hd[0]==null?'—':fmt(d.hd[0])}</b><i>من ${AR(d.hd[1])} يوم</i></div><div><small>الإنجاز في الحلقة</small><b>${d.pct==null?'—':AR(d.pct)+'٪'}</b><i>${d.pct==null?'':d.pct>=90?'متقدم 🌟':d.pct>=60?'منجز 👍':'يحتاج إلى تشجيع 💪'}</i></div></div>
   ${d.next?`<div class="card" style="margin-top:12px"><div class="mu" style="font-size:13px">باقٍ ${fmt(d.next[2])} نقطة للوصول لرتبة «${esc(d.next[0])}» ${d.next[1]}</div><div class="bar" style="margin-top:6px;--c:${c}"><i style="width:${Math.max(4,100-d.next[2]/(d.next[2]+d.tot)*100)}%"></i></div></div>`:''}
   <h3>📈 النقاط أسبوعًا بأسبوع</h3><div class="card"><div class="wbars">${ws.map(w=>`<div title="${'الأسبوع '+AR(w.w)}"><span class="tn">${w.has?fmt(w.p):''}</span><i style="height:${w.has?w.p/mx*100:0}%;background:linear-gradient(${c},color-mix(in srgb,${c} 45%,#1a2f52))"></i>${AR(w.w)}</div>`).join('')}</div></div>
-  <h3>📋 الحضور والحلقة</h3><div class="tw"><table><thead><tr><th>الأسبوع</th>${(d.att||[]).map(a=>`<th>${esc(a.n)}</th>`).join('')}<th>أيام الحلقة</th><th>الإنجاز</th></tr></thead><tbody>
+  <h3>📋 الحضور والحلقة</h3><div class="tw"><table><thead><tr><th>الأسبوع</th>${(d.att||[]).map(a=>`<th>${esc(shown(a.n))}</th>`).join('')}<th>أيام الحلقة</th><th>الإنجاز</th></tr></thead><tbody>
   ${ws.slice().reverse().map(w=>`<tr><td>${AR(w.w)}</td>${(d.att||[]).map(a=>{const s=(w.a||{})[a.k]||'none';return`<td><span class="stt ${s}" title="${SN[s]}">${SI[s]}</span></td>`}).join('')}<td class="tn">${w.hd==null?'—':fmt(w.hd)+' / '+AR(HAL_DAYS)}</td><td class="tn">${w.pct==null?'—':AR(w.pct)+'٪'}</td></tr>`).join('')||`<tr><td colspan="9" class="mu">ما فيه أسابيع مرصودة بعد</td></tr>`}</tbody></table></div>
   <div class="mu" style="font-size:12px;margin-top:6px">✅ حضور كامل · ⏰ متأخر · 📝 غياب بعذر · ❌ غياب بدون عذر</div>
   ${tr.length?`<h3>🧭 المسارات التطويرية</h3><div class="card">${tr.map(t=>`<div class="trk"><span>${esc(t.n)}</span><div class="bar" style="--c:${c}"><i style="width:${t.c?t.s/t.mx*100:0}%"></i></div><b class="tn">${t.c?AR(Math.round(t.s/t.mx*100))+'٪':'—'}</b></div>`).join('')}</div>`:''}
