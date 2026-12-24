@@ -3960,8 +3960,9 @@ vLesson.after=()=>{
 /* ---------- سجل المجرة ---------- */
 const HALL=()=>(S.raw.hall&&S.raw.hall.list)||[];
 // مشهد الأسبوع: موضع كل مركبة بنهايته، بمقياس واحد لكل الأسابيع حتى يظهر التقدّم بينها. القمر يكتمل مع الترم
+const rankedTo=w=>{const ws=released().filter(x=>x<=w),k='rt'+ws.join();return MEMO[k]||(MEMO[k]=ranked(ws))}
 function weekScene(w,max){
- const R=ranked(released().filter(x=>x<=w)),me=sess(),L=G().map(g=>R.find(x=>x.id===g.id)).filter(Boolean),n=L.length
+ const R=rankedTo(w),me=sess(),L=G().map(g=>R.find(x=>x.id===g.id)).filter(Boolean),n=L.length
  const f=Math.min(1,w/Math.max(1,+M().weeks||16)),k=(10*(2*f-1)).toFixed(1)
  return `<div class="weekScene" style="--n:${n}" role="img" aria-label="مواقع المركبات بنهاية ${esc(wLabel(w).split(' (')[0])}: ${L.map(x=>esc(x.g.n)+' '+fmt(x.win)+' '+UNIT).join('، ')}">
   <svg class="wsSky" aria-hidden="true" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice"><path fill="url(#csSky)" d="M0 0H400V130H0Z"/>${Array.from({length:26},(_,i)=>`<circle cx="${(i*151+w*37)%400}" cy="${(i*59+w*13)%84}" r="${i%5?.7:1.2}" fill="var(--ink)" opacity="${i%3?.35:.7}"/>`).join('')}
@@ -3972,7 +3973,7 @@ function weekScene(w,max){
 function vLog(){
  const visible=journeyVisible()
  const cw=curWeek(),ws=visible?released().filter(w=>w<=cw).reverse():[]
- const far=Math.max(1,...(visible?ranked(released().filter(x=>x<=cw)):[]).map(x=>x.win))*1.04
+ const far=Math.max(1,...(visible?rankedTo(cw):[]).map(x=>x.win))*1.04
  const entries=ws.flatMap(w=>{
   const leaders=ST().map(st=>({st,points:sWeek(w,st.id)})).filter(row=>row.points>0).sort((a,b)=>b.points-a.points)
   if(!leaders.length)return []

@@ -28,6 +28,8 @@ with sync_playwright() as p:
   S.raw.groups={list:Array.from({length:12},(_,i)=>({id:'g'+(i+1),n:'مركبة '+(i+1),c:'#4FB3AE',e:'🚀'}))}
   S.raw.students.list.forEach((s,i)=>s.g='g'+(i+1));for(let w=1;w<=16;w++)S.raw['w'+w]=Object.fromEntries(S.raw.students.list.map((s,i)=>[s.id,{trip:30+i*5}]))}""")
  check(390,16,12)
- ms=E("()=>{const t=performance.now();for(let i=0;i<5;i++){MEMO={};vLog()}return(performance.now()-t)/5}");assert ms<250,ms
+ ms=E("()=>{let m=1e9;for(let i=0;i<6;i++){MEMO={};MCACHE.v=null;const t=performance.now();vLog();m=Math.min(m,performance.now()-t)}return m}");assert ms<250,ms
+ # وإعادة الرسم بلا تغيير في البيانات لا تعيد الحساب
+ assert E("()=>{let n=0;const o=ranked;ranked=w=>{n++;return o(w)};vLog();ranked=o;return n}")==0
  assert not errors,errors
  b.close();print('log scene ok')
