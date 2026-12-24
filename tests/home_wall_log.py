@@ -27,7 +27,7 @@ with sync_playwright() as p:
  # ولو كثر المتعادلون تظهر أسماؤهم كلها
  E("()=>{for(let i=0;i<5;i++)S.raw.w4['s'+i]={trip:105};upd('log')}");assert E("$$('.archiveTimeline li:first-child .starNames span').length")==5
  E("upd('galaxy')");assert 'أنت و٤ روّاد' in E("$('.weekBrief').innerText") and 'نجوم الأسبوع' in E("$('.tick').textContent")
- E("upd('log')");assert E("$('.hallStage').textContent.includes('مكوك الاختبار')&&$$('.archiveHall article').length===2")
+ E("upd('log')");assert E("$('.hallStage').textContent.includes('مركبة الاختبار')&&$$('.archiveHall article').length===2")
  # عند الإخفاء لا اسم نجم ولا نقاط
  E("()=>{S.raw.meta.hide=true;upd('galaxy')}");txt=E("$('.weekBrief').outerHTML");assert 'سالم' not in txt and 'محمد' not in txt and '١٠٥' not in txt and 'بعد الإعلان' in txt
  E("()=>{S.raw.meta.hide=false;S.staff={role:'owner',uid:'demo',n:'مدير'};delete sess().va;upd('galaxy')}");assert E("!$('.raceFold')&&$('.tele').offsetHeight>40&&$('.sbar').offsetHeight>20")
