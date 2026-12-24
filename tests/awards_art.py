@@ -5,6 +5,8 @@ with sync_playwright() as p:
  b=launch(p);t=setup(b);E=t.evaluate
  assert E("Medal.names")==OLD
  assert E("Medal.names.concat('وسام أسطوري').every(n=>Medal.svg(n,1).includes('viewBox'))") and E("Medal.svg('اسم غير معروف',1)")==''
+ # الرسم ثابت بين مرة وأخرى حتى لا تُعاد الصفحة بلا تغيير، ومراجعه موجودة مرة واحدة
+ assert E("Medal.names.every(n=>Medal.svg(n,1)===Medal.svg(n,1))") and E("['mdC','mdL','mdCu','mdAu'].every(i=>document.querySelectorAll('#'+i).length===1)")
  # كل رسم مختلف عن غيره
  assert E("new Set(Medal.names.map(n=>Medal.svg(n,1).replace(/md\\d+/g,''))).size")==19
  names=E("badges('s0').map(b=>b[1])");assert len(names)==19 and names[:16]==OLD[:16]
@@ -16,8 +18,8 @@ with sync_playwright() as p:
    on:d.every((x,i)=>x.classList.contains('on')===!!B[i][3]&&x.querySelector('.md').classList.contains('on')===!!B[i][3]),
    text:d.every((x,i)=>x.querySelector('strong').textContent===B[i][1]&&x.querySelector('small').textContent===B[i][2]),
    box:d.every(x=>{const m=x.querySelector('.md').getBoundingClientRect(),o=x.getBoundingClientRect();return m.width===72&&m.left>=o.left&&m.right<=o.right}),
-   ids:new Set($$('#jAwards clipPath').map(x=>x.id)).size===d.length,hidden:$$('#jAwards svg.md').every(x=>x.getAttribute('aria-hidden')==='true'),wide:document.documentElement.scrollWidth>innerWidth}}""")
-  assert r=={'n':19,'art':True,'on':True,'text':True,'box':True,'ids':True,'hidden':True,'wide':False},(w,r)
+   hidden:$$('#jAwards svg.md').every(x=>x.getAttribute('aria-hidden')==='true'),wide:document.documentElement.scrollWidth>innerWidth}}""")
+  assert r=={'n':19,'art':True,'on':True,'text':True,'box':True,'hidden':True,'wide':False},(w,r)
  # الأسطوري غير المكتسب بلا اسم ولا رسم يكشفه
  sec=E("$$('#jAwards .badges>.lg:not(.on)').map(x=>x.innerHTML.replace(/md\\d+/g,''))");assert sec and len(set(sec))==1 and not any(n in sec[0] for n in OLD[16:])
  # تقرير ولي الأمر: اللقطة لا تتغيّر صيغتها، ولقطة قديمة برمز مجهول تبقى تعمل
