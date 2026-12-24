@@ -15,7 +15,8 @@ with sync_playwright() as p:
   assert E("document.documentElement.scrollWidth<=innerWidth"),w
   return r
  assert E("!!$('.smap')")
- for w in (320,390,430):check(w,6)
+ # والإطار لا يعتمد على آخر وضع للخريطة
+ for w in (320,390,430,320,390,320):check(w,6)
  # تعادل تام: تتجاور المركبات ويبقى اسم الطالب، ولا تتراكب الأسماء
  E("()=>{for(let j=1;j<=4;j++)for(const s in S.raw['w'+j])S.raw['w'+j][s]={trip:70}}");check(390,3)
  # أسماء طويلة
