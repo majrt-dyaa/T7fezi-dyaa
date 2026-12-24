@@ -1186,6 +1186,8 @@ body:not(.big) .mc .sbar .ttl small{font-size:14px}
 .flScene{position:relative;isolation:isolate}.flScene svg{display:block;width:100%;height:auto}.flScene h2{font-size:21px}
 .flGoal,.flOld,.flWait,.flCap{position:absolute;text-align:center;font-size:14px;line-height:1.4;text-shadow:1px 1px 1px var(--fl-night),-1px -1px 1px var(--fl-night),-1px 1px 1px var(--fl-night),1px -1px 1px var(--fl-night)}
 .flGoal b,.flOld b{display:block;font-size:16px;color:var(--fl-label)}
+.flGoal,.flOld,.flLead{transition:opacity .3s}.flScene.moving :is(.flGoal,.flOld,.flLead){opacity:0;transition:none}
+.flRow .flNote .flGain{display:inline-block;font-size:16px;color:var(--gold);animation:castIn .3s var(--ease,ease-out)}@media(prefers-reduced-motion:reduce){.flGain{animation:none}}
 .flCap{text-align:start;top:4%;right:4%;width:42%}.flCap h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.flGoal{left:20%;width:32%;top:4%}.flOld{right:2%;width:32%;top:28%}
 .flWait{top:16%;inset-inline:3%}.flWait p{margin:3px 0}.flWait small{font-size:14px;color:var(--fl-accent);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .flRow button,.flRow a,.studentFlight summary{display:inline-flex;align-items:center;flex-shrink:0;min-height:44px;min-width:44px;font:700 14px thmanyahsans,Marks,sans-serif;text-decoration:none;color:var(--fl-accent);padding:0;border:none;background:none;cursor:pointer}
@@ -3086,6 +3088,37 @@ function mark(i,x,y,goal){
  return a+shape(x,y,[0,15,18,27,43,49,34,29][i],c)
 }
 
+ const stage=win=>{const pos=Math.max(0,GFX.sOf(win)),idx=Math.min(7,Math.floor(pos));return {idx,t:pos-idx}}
+ const leg=idx=>mark(idx,404,239,false)+mark(idx+1,82,94,true)
+ const place=(x,y,a)=>`translate(${x} ${y}) rotate(${a}) scale(.89)`
+ // يتبع الأنف منحنى المحطتين، وتبدأ النقاط من طرفه باتجاه محور المكوك.
+ function pose(t){
+  const arch=34,nose=55*.89,x=404-322*t,y=239-145*t+arch*Math.sin(Math.PI*t)
+  const r=Math.atan2(-322,145-arch*Math.PI*Math.cos(Math.PI*t)),angle=r*180/Math.PI
+  const dx=Math.sin(r),dy=-Math.cos(r),bias=nose*Math.pow(t,7),sx=x-bias*dx,sy=y-bias*dy
+  const nx=sx+nose*dx,ny=sy+nose*dy,reach=Math.hypot(82-nx,94-ny)/3,tx=sx-41*Math.sin(r),ty=sy+41*Math.cos(r)
+  return {sx,sy,angle,at:place(sx,sy,angle),route:`M${nx} ${ny} C${nx+reach*dx} ${ny+reach*dy} ${82+reach*.79} ${94+reach*.61} 82 94`,
+   trail:t<.14?'':`M404 239 C${404-t*90} ${239+t*15} ${tx-58*t*Math.sin(r)} ${ty+58*t*Math.cos(r)} ${tx} ${ty}`}
+ }
+ // رحلة المكوك من مسافة سابقة إلى الحالية. عند محطة جديدة يبلغ نجمتها، ثم تنتقل الكاميرا وتصير هي المنطلق.
+ function travel(sc,from,to){
+  const ship=$('.flShip',sc),trail=$('.flTrail',sc),route=$('.flRoute',sc),here=$('.flLeg',sc),km=$('.flCap b',sc);if(!ship)return null
+  const B=stage(to);let A=stage(from);const cross=A.idx<B.idx&&B.idx>0;if(A.idx<B.idx-1)A={idx:B.idx-1,t:0}
+  const io=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k,P1=pose(1),P0=pose(0),T=cross?[1100,1350,2050,3250]:[1400],total=T[T.length-1]
+  let past=null
+  if(cross){past=here.cloneNode();past.innerHTML=leg(A.idx);here.before(past)}
+  const lines=(o,a)=>{trail.setAttribute('d',o.trail);route.setAttribute('d',o.route);trail.style.opacity=route.style.opacity=a}
+  sc.classList.add('moving')
+  return {total,paint(ms){
+   const pan=cross?io((ms-T[1])/(T[2]-T[1])):1
+   km.textContent=fmt(Math.round(mix(from,to,io(ms/total))))+' كم'
+   if(cross){past.setAttribute('transform',`translate(${322*pan} ${145*pan})`);here.setAttribute('transform',`translate(${-322*(1-pan)} ${-145*(1-pan)})`);here.style.opacity=pan>0?1:0}
+   if(cross&&ms>=T[1]&&ms<T[2]){ship.setAttribute('transform',place(mix(P1.sx,P0.sx,pan),mix(P1.sy,P0.sy,pan),mix(P1.angle,P0.angle,pan)));lines(P0,0);return}
+   const o=!cross?pose(mix(A.t,B.t,io(ms/total))):ms<T[1]?pose(mix(A.t,1,io(ms/T[0]))):pose(B.t*io((ms-T[2])/(total-T[2])))
+   ship.setAttribute('transform',o.at);lines(o,cross&&ms>=T[2]?io((ms-T[2])/300):1)
+  },end(){const o=pose(B.t);past?.remove();here.removeAttribute('transform');here.style.opacity='';ship.setAttribute('transform',o.at);lines(o,'');km.textContent=fmt(to)+' كم';sc.classList.remove('moving')}}
+ }
+
  function scene(g,win){
   const hidden=win===null,park=hidden||win<=0,D=DEST(),end=!park&&!nextStage(win)
   const label=esc(g.n)
@@ -3093,23 +3126,12 @@ function mark(i,x,y,goal){
   if(park){
     labels=`<div class="flWait"><small>${label}</small><h2>${hidden?'مكوككم جاهز':'على الكثيب'}</h2><p>${hidden?'تظهر مواقع المكوكات مع إعلان النتائج.':'هنا تبدأ الرحلة نحو السُّها.'}</p></div>`
   }else{
-    const pos=Math.max(0,GFX.sOf(win)),idx=Math.min(7,Math.floor(pos)),t=pos-idx
+    const {idx,t}=stage(win),o=pose(t)
     // تُزاح التسمية فوق المكوك أو تحته ضمن حدود المشهد.
- // يتبع الأنف منحنى المحطتين، وتبدأ النقاط من طرفه باتجاه محور المكوك.
- const arch=34,scale=.89,nose=55*scale
- const x=404-322*t,y=239-145*t+arch*Math.sin(Math.PI*t)
- const r=Math.atan2(-322,145-arch*Math.PI*Math.cos(Math.PI*t)),angle=r*180/Math.PI
- const dx=Math.sin(r),dy=-Math.cos(r),bias=nose*Math.pow(t,7)
- const sx=x-bias*dx,sy=y-bias*dy
- const nx=sx+nose*dx,ny=sy+nose*dy
- const reach=Math.hypot(82-nx,94-ny)/3
- const route=`M${nx} ${ny} C${nx+reach*dx} ${ny+reach*dy} ${82+reach*.79} ${94+reach*.61} 82 94`
- const tx=sx-41*Math.sin(r),ty=sy+41*Math.cos(r)
- const trail=t<.14?'':`<path d="M404 239 C${404-t*90} ${239+t*15} ${tx-58*t*Math.sin(r)} ${ty+58*t*Math.cos(r)} ${tx} ${ty}" stroke="var(--fl-trail)" stroke-width="2.2" fill="none"/>`
- const flight=`${trail}<path class="flRoute" d="${route}" fill="none" stroke="var(--fl-route)" stroke-width="2.8" stroke-dasharray="1 9" stroke-linecap="round"/>
- ${mark(idx,404,239,false)}${mark(idx+1,82,94,true)}
- <use class="flShip" href="#fl-shuttle" transform="translate(${sx} ${sy}) rotate(${angle}) scale(${scale})"/>
- <path d="M102 85L126 66H146M403 220V195L419 179" fill="none" stroke="var(--fl-leader)" stroke-width="1.35"/>`
+    const flight=`<path class="flTrail" d="${o.trail}" stroke="var(--fl-trail)" stroke-width="2.2" fill="none"/><path class="flRoute" d="${o.route}" fill="none" stroke="var(--fl-route)" stroke-width="2.8" stroke-dasharray="1 9" stroke-linecap="round"/>
+<g class="flLeg">${leg(idx)}</g>
+<use class="flShip" href="#fl-shuttle" transform="${o.at}"/>
+<path class="flLead" d="M102 85L126 66H146M403 220V195L419 179" fill="none" stroke="var(--fl-leader)" stroke-width="1.35"/>`
 
     art=flight
     labels=`<div class="flCap"><h2 title="${label}">${label}</h2>قطعتم <b>${fmt(win)} كم</b></div>
@@ -3150,7 +3172,7 @@ function mark(i,x,y,goal){
   return `<section class="studentFlight" ${see?'data-shown':''} aria-label="رحلة الطالب">
    <div class="flBio"><div class="flRow"><h2>حيّاك، ${esc(st.n.split(' ')[0])}</h2>${points}</div>${level}
     <div class="flRow">${hint}<a href="#me">رحلتي ←</a></div></div>
-   <div class="flMap">${scene(g,win)}<div class="flRow">${see?'مسافة المكوك من نسبة الحضور والإنجاز في فريقكم.':'تظهر النتائج بعد إعلان المشرف.'}<button data-act="allstops">كل المحطات ←</button></div></div>
+   <div class="flMap">${scene(g,win)}<div class="flRow"><span class="flNote" role="status">${see?'مسافة المكوك من نسبة الحضور والإنجاز في فريقكم.':'تظهر النتائج بعد إعلان المشرف.'}</span><button data-act="allstops">كل المحطات ←</button></div></div>
    <div class="flTeam">${see?nextStepHTML(st):'<p>يرصد مشرفك درجاتك كل أسبوع. نقاطك ترفع رتبتك وتساهم في تقدّم مكوككم.</p>'+pointsGuide()}<div class="flRow"><b>${g.n.length>14?esc(g.n):"فريقنا"}</b><a href="#groups">كل المكوكات ←</a></div>
     <div class="flRow"><span>عدد الروّاد<b>${AR(members(g.id).length)}</b></span>${rank>=0?`${flightGap(R,rank)?`<span class="flGap">${flightGap(R,rank)}</span>`:`<span>ترتيب المكوك<b>${AR(rank+1)} من ${AR(R.length)}</b></span>`}<span>المحطة الحالية<b>${stageOf(win)}</b></span>`:''}</div>
     ${extra}</div></section>`
@@ -3182,7 +3204,7 @@ function mark(i,x,y,goal){
  window.addEventListener('resize',fit)
  document.fonts?.ready.then(fit)
  document.fonts?.addEventListener?.('loadingdone',fit)
- return {panel,badge,fit,hull,mark}
+ return {panel,badge,fit,hull,mark,travel,stage}
 })();
 
 function meStrip(){const s=sess();if(!s)return'';const g=gOf(s.g);if(!g)return'';const R=ranked(),gr=R.findIndex(x=>x.id===g.id)+1,see=canSee();
@@ -3379,16 +3401,38 @@ function vGalaxy(){
      ${x.g.sup?`<div class="mu">${esc(x.g.sup)}</div>`:''}
    </article>`}).join('')}</div>${student?'</div>':''}
    ${!s&&!isStaff()?`<div class="card" style="margin-top:18px;text-align:center"><b>ادخل برمز مكوكك</b> عشان تشوف رحلتك${AUCON()?' وتزايد في محطة الفضاء':''} وتكتب فوائدك في الجدارية <div style="margin-top:10px"><button class="primary" data-act="login">دخول المكوك</button></div></div>`:''}`}
+/* تقدّم المكوك منذ آخر زيارة. يحفظ الجهاز مسافة المكوك فقط، ولا يُعرض النقص أبدًا. */
+let trip=null,tripTimer=0
+function shipTrip(){
+ clearTimeout(tripTimer)
+ const s=sess(),st=s&&!s.va&&!isStaff()&&s.sid&&sOf(s.sid),sc=$('.studentFlight .flScene');if(!st||!sc||!canSee()||M().hide)return null
+ const x=ranked().find(r=>r.id===s.g);if(!x)return null
+ const key=JSON.stringify(['majarra-ship',M().name,M().start,st.id]),to=r1(x.win),weeks=released().filter(w=>ST().some(y=>Object.keys(wScore(w,y.id)).length)).length
+ const old=LS.get(key),save=()=>LS.set(key,{g:s.g,km:to,w:weeks}),same=trip&&trip.key===key&&trip.g===s.g
+ // البداية والنقص يُحفظان بعد أن تستقر البيانات، فلا يُحسب التحميل الناقص تقدّمًا.
+ if(!same&&(!old||old.g!==s.g||to<old.km)){if(!old||old.g!==s.g||weeks>=old.w)tripTimer=setTimeout(()=>{if($('.studentFlight')&&canSee())save()},6000);return null}
+ if(!same&&to-old.km<1)return null
+ if(!same)trip={key,g:s.g,from:old.km,t0:0,done:false}
+ if(to-trip.from<1)return null
+ const T=trip,a=Flight.stage(T.from).idx,b=Flight.stage(to).idx,run=!T.done&&!RED()&&Flight.travel(sc,T.from,to)
+ // الرسالة تحل محل شرح المسافة في هذه الزيارة، فلا تزاحم أسماء المحطات.
+ const say=()=>{const n=$('.studentFlight .flNote');if(n)n.innerHTML=`<b class="flGain">${b>a?`وصلتم ${stageOf(to)}، `:''}<bdi>+${AR(Math.round(to-T.from))}</bdi> كم منذ آخر زيارة</b>`}
+ if(!run){T.done=true;save();say();return null}
+ run.paint(T.t0?performance.now()-T.t0:0)
+ return ()=>{save();requestAnimationFrame(function f(t){if(!sc.isConnected||T!==trip)return
+  T.t0=T.t0||t+450;const ms=Math.max(0,t-T.t0);if(ms<run.total){run.paint(ms);requestAnimationFrame(f)}else{T.done=true;run.end();Flight.fit();say()}})}
+}
 vGalaxy.after=()=>{Flight.fit();(()=>{const T=$('.mc .tele'),D=$$('.tdots i');if(!T||!D.length)return;const up=()=>{const m=T.scrollWidth-T.clientWidth,f=m>0?Math.abs(T.scrollLeft)/m:1,i=Math.min(D.length-1,Math.round(f*(D.length-1)));D.forEach((x,j)=>x.classList.toggle('on',j===i));T.classList.toggle('end',f>.97)};T.addEventListener('scroll',up,{passive:true});up()})();
   if(introBusy)return
-  const slot=$('#smapSlot');if(!slot){paintStation(false);orbitStart();return}
-  const m=GFX.map();if(!m){slot.outerHTML=orbitHTML(ranked());paintStation(false);orbitStart();return}
+  const fly=shipTrip(),slot=$('#smapSlot');if(!slot){paintStation(false);orbitStart();if(fly)afterIntro(fly);return}
+  const m=GFX.map();if(!m){slot.outerHTML=orbitHTML(ranked());paintStation(false);orbitStart();if(fly)afterIntro(fly);return}
   slot.replaceWith(m.el);paintStation(true);m.start()
   const update=()=>{m.update(ranked(),{instantCam:!m.el.dataset.seen,keepCam:!!m.el.dataset.seen});m.el.dataset.seen=1}
   const waiting=!!$('#splash')
   if(waiting)update()
   afterIntro(()=>{
     if(!m.el.isConnected||route().p!=='galaxy'||!S.ready||(S.locked&&!isStaff()))return
+    fly?.()
     const lw=lastW()
     if(canSee()&&!M().hide&&anyScores()&&LS.get('majrah-term-rev')!==lw){
       const pw=released().filter(w=>w<=curWeek()&&w!==lw)
