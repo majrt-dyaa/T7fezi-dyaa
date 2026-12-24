@@ -1105,8 +1105,8 @@ function aMsg(){
   if(MSGS===null){msgLoad().then(()=>{if(view&&view.tab==='msg')drawV()});return '<p class="mu">جارٍ تحميل الرسائل…</p>'}
   const P=people(),q=MQ.trim(),PL=q?P.filter(p=>p.n.includes(q)):P;
   const log=[];Object.entries(MSGS).forEach(([vid,L])=>L.forEach(m=>log.push({vid,...m})));log.sort((a,b)=>b.at-a.at);
-  const reps=m=>{const r=RECS[m.vid]||{},L=(r.r&&r.r['t_'+m.id])||[];return L.map(x=>`<div class="mrep">↩️ <b>${esc(vName(m.vid))}:</b> ${esc(x.t)} <small class="mu">${new Date(x.at).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'short',timeStyle:'short'})}</small></div>`).join('')};
-  const st=m=>{const r=RECS[m.vid]||{},s=r.s&&r.s[m.id],re=r.r&&r.r[m.id];return (m.due&&m.due>Date.now()?'⏰ مجدولة':s?'✓✓ قُرئت':'✓ أُرسلت')+(re?' · '+re:'')};
+  const reps=m=>{const r=RECS[m.vid]||{},L=(r.r&&r.r['t_'+m.id])||[];return (Array.isArray(L)?L:[]).map(x=>`<div class="mrep">↩️ <b>${esc(vName(m.vid))}:</b> ${esc(x.t)} <small class="mu">${new Date(x.at).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'short',timeStyle:'short'})}</small></div>`).join('')};
+  const st=m=>{const r=RECS[m.vid]||{},s=r.s&&r.s[m.id],re=r.r&&r.r[m.id];return (m.due&&m.due>Date.now()?'⏰ مجدولة':s?'✓✓ قُرئت':'✓ أُرسلت')+(['👍','❤️','🤲'].includes(re)?' · '+re:'')};
   return `<h3>✉️ رسالة خاصة</h3>
   <p class="mu">الطالب يقدر يرد بتفاعل أو بكلام، وكل الرسائل والردود تنحفظ في السجل تحت ويشوفها كل مشرف.</p>
   <form class="frm msgf">
@@ -1156,8 +1156,10 @@ function inbUI(){const b=document.getElementById('envb');if(!b)return;const V=vi
   let pp=[];try{pp=JSON.parse(localStorage.getItem('diya-popped'))||[]}catch(e){}
   const top=unread().find(m=>!pp.includes(m.id));if(top&&lastSeenPop!==top.id&&!busy&&!document.querySelector('#ov.on')&&!document.querySelector('#reg:not([hidden])')){lastSeenPop=top.id;try{localStorage.setItem('diya-popped',JSON.stringify([...pp,top.id].slice(-100)))}catch(e){}envPop(top)}}
 (function inbWatch(){const v=MYV();if(!ro||!v||!v.id||!DB){setTimeout(inbWatch,1500);return}
-  try{DB.doc('inbox/'+v.id).onSnapshot(s=>{INB=(s&&s.exists&&s.data().m)||[];inbUI();if(view&&view.t==='inbox')drawV()},()=>{});
-    DB.doc('rec/'+v.id).onSnapshot(s=>{const d=(s&&s.exists&&s.data())||{};REC={s:d.s||{},r:d.r||{}};inbUI();if(view&&view.t==='inbox')drawV()},()=>{})}catch(e){}})();
+  /* الرسائل لصاحبها فقط: إن رُفضت القراءة قبل اكتمال ربط الجهاز نعيد المحاولة بمهلة تتزايد */
+  const live=(p,cb,ms=3000)=>{try{DB.doc(p).onSnapshot(cb,()=>setTimeout(()=>live(p,cb,Math.min(ms*2,60000)),ms))}catch(e){}};
+  live('inbox/'+v.id,s=>{INB=(s&&s.exists&&s.data().m)||[];inbUI();if(view&&view.t==='inbox')drawV()});
+  live('rec/'+v.id,s=>{const d=(s&&s.exists&&s.data())||{};REC={s:d.s||{},r:d.r||{}};inbUI();if(view&&view.t==='inbox')drawV()})})();
 setInterval(()=>{if(ro)inbUI()},20000);
 async function recSave(){const v=MYV();if(!v||!DB)return;try{await FB.putPub('rec/'+v.id,{s:REC.s,r:REC.r})}catch(e){}}
 const myReps=id=>(REC.r&&REC.r['t_'+id])||[];
@@ -1222,7 +1224,7 @@ function pollCard(p){const my=MYFB&&MYFB.v?MYFB.v[p.id]:undefined,adm=!ro;
   return `<div class="pol${p.open?'':' cl'}"><b class="pq">${esc(p.q)}</b>${p.open?'':'<small class="mu">🔒 التصويت مغلق</small>'}<div class="pos">${p.o.map((o,i)=>{const c=cnt?cnt[i]||0:0,pc=tot?Math.round(c/tot*100):0;
     return `<button class="po${my===i?' on':''}${cnt&&c===mx&&mx>0?' top':''}" data-pv="${esc(p.id)}" data-po="${i}" ${p.open&&ro?'':'disabled'}><i style="width:${cnt?pc:0}%"></i><span>${my===i?'✔ ':''}${esc(o)}</span>${cnt?`<em>${pc}%</em>`:''}</button>`}).join('')}</div>
   ${my!=null?`<small class="mu">✔ وصل صوتك${p.open?' · تقدر تغيّره قبل الإغلاق':''}</small>`:''}${cnt?`<small class="mu">${tot} ${tot===1?'صوت':'صوت'}</small>`:''}</div>`}
-function stars(n,cls=''){return `<span class="stx ${cls}">${'★'.repeat(n)}<s>${'★'.repeat(5-n)}</s></span>`}
+function stars(n,cls=''){n=Math.max(0,Math.min(5,Math.round(+n)||0));return `<span class="stx ${cls}">${'★'.repeat(n)}<s>${'★'.repeat(5-n)}</s></span>`}
 function rateCard(r){const my=MYFB&&MYFB.r?MYFB.r[r.id]:null,s=my?my.s:0;
   return `<form class="rtf pol" data-id="${esc(r.id)}"><b class="pq">⭐ ${esc(r.t)}</b><input type="hidden" name="s" value="${s}"><div class="strs" role="radiogroup" aria-label="التقييم">${[1,2,3,4,5].map(k=>`<button type="button" class="st${s>=k?' on':''}" data-st="${k}" aria-label="${k} من 5">★</button>`).join('')}</div>
   <textarea name="c" rows="2" maxlength="300" placeholder="رأيك أو ملاحظتك (اختياري)">${esc(my&&my.c||'')}</textarea><button class="primary">${my?'تحديث تقييمي':'إرسال التقييم'}</button>${my?'<small class="mu">✔ وصل تقييمك، شكرًا لك 🌟</small>':''}</form>`}
