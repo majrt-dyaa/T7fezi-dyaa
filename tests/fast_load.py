@@ -1,4 +1,5 @@
-"""قياس زمن الظهور على Firebase بديل بتأخير ٤٠٠ms لكل طلب. لا يتصل بالشبكة."""
+"""قياس زمن الظهور على Firebase بديل بتأخير ٤٠٠ms لكل طلب. لا يتصل بالشبكة.
+مع تقليل الحركة، لأن الانطلاقة تظهر مع كل دخول وتغطي لحظة ظهور البيانات."""
 from real import launch,sync_playwright,Path
 import json,time
 ROOT=Path(__file__).resolve().parents[1]
@@ -10,13 +11,13 @@ term={'meta':{'name':'الترم الثاني','start':time.strftime('%Y-%m-%d',
 for w in (1,2,3):term['w%d'%w]={s['id']:{'trip':20+i} for i,s in enumerate(students)}
 SERVER={'term/'+k:v for k,v in term.items()};SERVER['term_secret/g1']={'k':'x'}
 INIT="""(([sc,S])=>{if(sessionStorage.i)return;sessionStorage.i=1;localStorage.clear();localStorage.setItem('fake-lat','400');localStorage.setItem('majrah-gfx-q','0')
- const db=JSON.parse(JSON.stringify(S));localStorage.setItem('fake-user',JSON.stringify({uid:'dev1',isAnonymous:true}));localStorage.setItem('majrah-intro-seen','1')
+ const db=JSON.parse(JSON.stringify(S));localStorage.setItem('fake-user',JSON.stringify({uid:'dev1',isAnonymous:true}))
  if(sc==='visitor'){localStorage.setItem('fake-cache',JSON.stringify({'term/meta':db['term/meta'],'term/groups':db['term/groups']}));localStorage.setItem('majrah-pub-snap',JSON.stringify({meta:db['term/meta'],groups:db['term/groups']}))}
  else{localStorage.setItem('fake-cache',JSON.stringify(Object.fromEntries(Object.entries(db).filter(([k])=>k.startsWith('term/')))));localStorage.setItem('majrah-term-sess',JSON.stringify({g:'g1',sid:'s0'}))
   db['term_sess/dev1']=sc==='migrate'?{g:'g1',k:'x',at:1}:{g:'g1',k:'x',at:1,sid:'s0'};if(sc==='student')db['term_claim/s0']={uid:'dev1',g:'g1',at:1}}
  localStorage.setItem('fake-db',JSON.stringify(db))})(%s)"""
 def run(b,sc):
- c=b.new_context(viewport={'width':390,'height':844})
+ c=b.new_context(viewport={'width':390,'height':844},reduced_motion='reduce')
  def route(r):
   u=r.request.url
   if r.request.is_navigation_request():return r.fulfill(content_type='text/html',body=DOC)
