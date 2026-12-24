@@ -2890,9 +2890,10 @@ const GFX=(()=>{
       go(Object.assign({tgt:c,dist:Math.max(7,Math.min(46,d))}),instant?0:1400)}
     // على الشاشة الطولية: زاوية ومسافة تملآن الإطار بالمركبات ومحطتها القادمة، مع هامش للأسماء والأزرار
     function fitPort(pts){
-      const pit=1.02,P=M4.persp(.95,W/Math.max(1,H),.1,300),L=62,T0=44,B=96,aw=Math.max(80,W-2*L),ah=Math.max(80,H-T0-B),mid=V3.sc(pts.reduce((a,p)=>V3.add(a,p),[0,0,0]),1/pts.length);let best=null
+      for(const n of shipsEl.children)n.spot=undefined
+      const base=-.9+Math.round((cam.yaw+.9)/(2*Math.PI))*2*Math.PI,pit=1.02,P=M4.persp(.95,W/Math.max(1,H),.1,300),L=62,T0=44,B=96,aw=Math.max(80,W-2*L),ah=Math.max(80,H-T0-B),mid=V3.sc(pts.reduce((a,p)=>V3.add(a,p),[0,0,0]),1/pts.length);let best=null
       for(let i=0;i<24;i++){
-        const yaw=cam.yaw+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/12,dir=[Math.sin(yaw)*Math.cos(pit),Math.sin(pit),Math.cos(yaw)*Math.cos(pit)];let tgt=mid,dist=20
+        const yaw=base+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/12,dir=[Math.sin(yaw)*Math.cos(pit),Math.sin(pit),Math.cos(yaw)*Math.cos(pit)];let tgt=mid,dist=20
         for(let k=0;k<7;k++){
           const V=M4.look(V3.add(tgt,V3.sc(dir,dist)),tgt,[0,1,0]),VP=M4.mul(P,V);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9
           for(const p of pts){const q=project(VP,p);if(!q){x0=-1e4;x1=1e4;continue}x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
