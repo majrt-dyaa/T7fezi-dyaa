@@ -1302,9 +1302,10 @@ body:not(.big) .mc.stu .pn.scr>.ph{font:700 27px/1.5 thmanyahserifdisplay,sans-s
 .weekBrief div>span{display:block;padding-top:9px;line-height:1.6}
 body.big .weekBrief{display:none}
 @media(max-width:760px){
- .weekBrief{grid-template-columns:minmax(0,1fr);margin:4px 0 14px}
- .weekBrief>div,.weekBrief>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:10px 4px;border:0;border-top:1px solid var(--line)}.weekBrief>div:first-child{border-top:0}
- .weekBrief small,.weekBrief b{grid-column:1}.weekBrief b{font-size:25px}.weekBrief :is(a,div>span){grid-area:1/2/3/3;max-width:150px;padding:0;text-align:end}
+ .race .track{margin-bottom:22px}.race .lname{bottom:-20px;inset-inline:-3px}.race .lname b{display:grid;margin:0 auto 1px}
+ .weekBrief{margin:4px 0 14px}
+ .weekBrief>div,.weekBrief>div:first-child{display:flex;flex-direction:column;align-items:flex-start;padding:8px 10px}.weekBrief>div:first-child{padding-inline-start:2px}.weekBrief>div:last-child{padding-inline-end:0}
+ .weekBrief small{font-size:14px;line-height:1.5}.weekBrief b{font-size:20px;line-height:1.45;overflow-wrap:anywhere}.weekBrief :is(a,div>span){margin-top:auto;font-size:14px;line-height:1.5}
  body:not(.big) .mc.stu .tick.paused .tw2{max-height:156px}
  .starStop{gap:5px;flex-wrap:wrap}
 }
@@ -2885,7 +2886,25 @@ const GFX=(()=>{
     function fitView(sTop,instant){if(!W)size();const pts=[];const lo=Math.max(0,Math.min(...R.map(x=>S[x.id]||0),sTop)-.8);for(let s=lo;s<=sTop;s+=.25)pts.push(curve(s));if(lo<.5)pts.push(planetPos(0));const ci=Math.min(8,Math.ceil(sTop));if(PLAN[ci])pts.push(planetPos(ci));
       let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];pts.forEach(p=>{for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],p[k]);mx[k]=Math.max(mx[k],p[k])}});
       const c=V3.sc(V3.add(mn,mx),.5),rad=V3.len(V3.sub(mx,mn))/2+1.2,asp=Math.max(.5,W/Math.max(1,H)),d=rad/Math.tan(.5)/(asp<1?asp*1.1:1)*.86;
-      const port=asp<1;go(Object.assign({tgt:c,dist:Math.max(7,Math.min(46,d*(port?1.45:1)))},port?{pit:1.02}:{}),instant?0:1400)}
+      const port=asp<1;if(port){go(fitPort(R.map(x=>shipPos(x.id,S[x.id]||0)).concat(pts.slice(-1),[curve(sTop)])),instant?0:1400);return}
+      go(Object.assign({tgt:c,dist:Math.max(7,Math.min(46,d))}),instant?0:1400)}
+    // على الشاشة الطولية: زاوية ومسافة تملآن الإطار بالمركبات ومحطتها القادمة، مع هامش للأسماء والأزرار
+    function fitPort(pts){
+      for(const n of shipsEl.children)n.spot=undefined
+      const base=-.9+Math.round((cam.yaw+.9)/(2*Math.PI))*2*Math.PI,pit=1.02,P=M4.persp(.95,W/Math.max(1,H),.1,300),L=62,T0=44,B=96,aw=Math.max(80,W-2*L),ah=Math.max(80,H-T0-B),mid=V3.sc(pts.reduce((a,p)=>V3.add(a,p),[0,0,0]),1/pts.length);let best=null
+      for(let i=0;i<24;i++){
+        const yaw=base+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/12,dir=[Math.sin(yaw)*Math.cos(pit),Math.sin(pit),Math.cos(yaw)*Math.cos(pit)];let tgt=mid,dist=20
+        for(let k=0;k<7;k++){
+          const V=M4.look(V3.add(tgt,V3.sc(dir,dist)),tgt,[0,1,0]),VP=M4.mul(P,V);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9
+          for(const p of pts){const q=project(VP,p);if(!q){x0=-1e4;x1=1e4;continue}x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
+          const u=2*dist*Math.tan(.475)/H,dx=((x0+x1)/2-W/2)*u,dy=-((y0+y1)/2-(T0+ah/2))*u
+          tgt=V3.add(tgt,V3.add(V3.sc([V[0],V[4],V[8]],dx),V3.sc([V[1],V[5],V[9]],dy)))
+          dist=Math.max(6,Math.min(46,dist*Math.max(.4,Math.min(2.5,Math.max((x1-x0)/aw,(y1-y0)/ah)))))
+        }
+        if(!best||dist<best.dist-.25)best={yaw,dist,tgt}
+      }
+      return Object.assign(best,{pit})
+    }
     function go(o,ms){start();if(!ms||RM()){Object.assign(cam,o);camTo=null;return}camTo={from:{tgt:cam.tgt.slice(),dist:cam.dist,yaw:cam.yaw,pit:cam.pit},to:Object.assign({tgt:cam.tgt,dist:cam.dist,yaw:cam.yaw,pit:cam.pit},o),t0:performance.now(),ms}}
     function topS(){const lead=Math.max(0,...R.map(x=>S[x.id]||0));return Math.min(8,Math.max(lead>.01?2.6:1.3,lead+.9))}
     // التفاعل
@@ -3003,20 +3022,36 @@ const GFX=(()=>{
       R.forEach(x=>{const s1=Sv[x.id]||0;if(s1<.02)return;const col=hex(x.g.c);let pv=null;for(let s=Math.max(0,s1-2.2);s<=s1;s+=.04){const p=project(VP,shipPos(x.id,s));if(p&&pv){const a=.06+.6*(1-(s1-s)/2.2);x2.strokeStyle=`rgba(${col.map(v=>v*255|0).join(',')},${a})`;x2.lineWidth=Math.max(1,Math.min(5,46/p.w));x2.beginPath();x2.moveTo(pv.x,pv.y);x2.lineTo(p.x,p.y);x2.stroke()}pv=p}});
       // أسماء المحطات
       x2.textAlign='center';x2.direction='rtl';
-      D.forEach((d,i)=>{const p=project(VP,PATH[i]);if(!p)return;const k=Math.max(.6,Math.min(1.25,16/p.w)),reached=lead>=i-.001;
+      const names=[];D.forEach((d,i)=>{const p=project(VP,PATH[i]);if(!p)return;const k=Math.max(.6,Math.min(1.25,16/p.w)),reached=lead>=i-.001;
         x2.save();x2.translate(p.x,p.y);x2.rotate(Math.PI/4);x2.fillStyle=reached?'#ffd27d':'rgba(255,255,255,.45)';x2.fillRect(-3*k,-3*k,6*k,6*k);x2.restore();
         if(visiting!==null&&visiting!==i)return
         const pl=PLAN[i];const lp=pl?project(VP,V3.add(planetPos(i),[0,-pl.r-.35,0])):{x:p.x,y:p.y+16*k};if(!lp)return;
         if(lp.x<0||lp.x>W||lp.y<0||lp.y>H-20)return
         x2.font=`${reached?700:400} ${Math.max(14,Math.round(14*k))}px thmanyahsans,Marks, sans-serif`
         const edge=x2.measureText(d[1]).width/2+6,lx=Math.max(edge,Math.min(W-edge,lp.x))
-        x2.fillStyle=reached?'rgba(242,196,109,1)':'rgba(220,226,250,.78)';x2.strokeStyle='rgba(7,20,48,.75)';x2.lineWidth=3;x2.strokeText(d[1],lx,lp.y+(pl?14*k:0));x2.fillText(d[1],lx,lp.y+(pl?14*k:0))});
+        names.push({t:d[1],x:lx,y:lp.y+(pl?14*k:0),up:p.y-16*k,w:edge-6,f:x2.font,c:reached?'rgba(242,196,109,1)':'rgba(220,226,250,.78)'})});
       // المكوكات (عناصر HTML)
-      const nodes=shipsEl.children;for(const n of nodes){const id=n.dataset.g,s=Sv[id]||0,p=project(VP,shipPos(id)),q2=project(VP,shipPos(id,Math.min(8,s+.06)));
+      const nodes=shipsEl.children,tags=[],hulls=[];for(const n of nodes){const id=n.dataset.g,s=Sv[id]||0,p=project(VP,shipPos(id)),q2=project(VP,shipPos(id,Math.min(8,s+.06)));
         if(!p){n.style.display='none';continue}n.style.display='';const k=Math.max(.5,Math.min(1.7,9/p.w)),ang=q2?Math.atan2(q2.y-p.y,q2.x-p.x)*180/Math.PI+90:0;
         n.style.transform=`translate(${p.x}px,${p.y}px)`;n.style.zIndex=1000-Math.round(p.w*10);n.firstChild.style.transform=`translate(-50%,-50%) rotate(${s<.02?0:ang}deg) scale(${k})`;const label=n.lastChild,own=!!label.querySelector('i')
-        label.style.transform=`translate(-50%,${n.dataset.al&&!own?-22*k-30:22*k}px)`
-        label.style.opacity=visiting!==null?0:(focusG?id===focusG:(n.dataset.al||k>1.15))?1:0}
+        if(!n.lw){n.lw=label.offsetWidth;n.lh=label.offsetHeight}
+        hulls.push([p.x-13*k,p.y-13*k,p.x+13*k,p.y+13*k]);tags.push({n,id,label,own,x:p.x,y:p.y,k,z:own?2:n.dataset.al?1:0})}
+      // الأولوية: مركبة الطالب ثم المتصدّرة ثم البقية. كل اسم يأخذ أول موضع خالٍ، ويثبت فيه ما دام خاليًا
+      const used=[],hit=(q,l)=>l.some(o=>q[0]<o[2]+2&&q[2]>o[0]-2&&q[1]<o[3]+2&&q[3]>o[1]-2),hint=!card.hidden||visiting!==null
+      tags.sort((a,b)=>b.z-a.z).forEach(g=>{
+        const {n,label,k}=g,w=n.lw/2,h=n.lh,near=17*k
+        const spot=[[0,near],[0,-near-h],[w+near,-h/2],[-w-near,-h/2],[w*.8,near+h*.6],[-w*.8,near+h*.6],[w*.8,-near-h*1.6],[-w*.8,-near-h*1.6],[0,near+h*1.3],[0,-near-h*2.3],[w+near,h],[-w-near,h],[w+near,-h*2],[-w-near,-h*2]]
+        const box=o=>[g.x+o[0]-w,g.y+o[1],g.x+o[0]+w,g.y+o[1]+h],fits=o=>{const q=box(o);return q[0]>=2&&q[2]<=W-2&&q[1]>=2&&q[3]<=H-(W<690?64:4)&&!hit(q,used)},free=o=>fits(o)&&!hit(box(o),hulls)
+        let i=n.spot!==undefined&&free(spot[n.spot])?n.spot:spot.findIndex(free);if(i<0&&g.z)i=spot.findIndex(fits);const ok=i>=0;if(!ok)i=0;else n.spot=i
+        const show=visiting!==null?0:focusG?g.id===focusG:ok||g.z===2
+        label.style.transform=`translate(calc(-50% + ${spot[i][0]}px),${spot[i][1]}px)`;label.style.opacity=show?1:0
+        if(show)used.push(box(spot[i]))
+      })
+      // ثم أسماء المحطات فيما بقي من فراغ
+      x2.strokeStyle='rgba(7,20,48,.75)';x2.lineWidth=3
+      for(const m of names){const y=[m.y,m.up,m.y+18].find(y=>y<H-(W<690?72:6)&&y>14&&!hit([m.x-m.w,y-13,m.x+m.w,y+5],used)&&!hit([m.x-m.w,y-13,m.x+m.w,y+5],hulls))
+        if(y===undefined&&!hint)continue
+        const v=y??m.y;x2.font=m.f;x2.fillStyle=m.c;x2.strokeText(m.t,m.x,v);x2.fillText(m.t,m.x,v);used.push([m.x-m.w,v-13,m.x+m.w,v+5])}
       if(RM()&&!camTo&&!Object.keys(tweens).length){cancelAnimationFrame(raf);raf=0}}
     function start(){if(!raf){t0=t0||performance.now();raf=requestAnimationFrame(frame)}}
     // كشف نتائج الأسبوع
@@ -3026,7 +3061,7 @@ const GFX=(()=>{
     function reveal(prevR,curR,week){if(!canSee())return;const from={};prevR.forEach(x=>{from[x.id]=canSee()?sOf(x.win):0});
       Sv={};tweens={};closeCard();rev=true;update(curR,{from,delay:1500,ms:3600,keepCam:true});
       fitView(Math.min(8,Math.max(2.5,Math.min(...Object.values(from))+1)),true);cam.yaw-=.5;go({},0);
-      later(()=>{if(!canSee()||visiting!==null)return;fitView(topS());camTo&&(camTo.ms=4200);camTo&&(camTo.to.yaw=cam.yaw+.5)},1300);
+      later(()=>{if(!canSee()||visiting!==null)return;fitView(topS());camTo&&(camTo.ms=4200);camTo&&W>=H&&(camTo.to.yaw=cam.yaw+.5)},1300);
       const P0=prevR.map(x=>x.id),P1=curR.map(x=>x.id),ov=[];P1.forEach((id,i)=>{const j=P0.indexOf(id);if(j>i){const o=gOf(P0[i]);ov.push(`🚀 ${esc(gOf(id).n)} تجاوزت ${o?esc(o.n):''}`)}});
       const say=(h,ms)=>{if(!canSee()){stopReveal();return}cap.innerHTML=h;cap.classList.remove('on');void cap.offsetWidth;cap.classList.add('on');later(()=>cap.classList.remove('on'),ms)};
       say(`<small>📡 بث مباشر من مركز القيادة</small><b>نتائج ${wLabel(week).split(' (')[0]}</b>`,2600);
