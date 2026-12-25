@@ -20,7 +20,7 @@ with sync_playwright() as p:
   w=E("g=>[1,2,3,4].map(n=>gStats(g,[1,2,3,4].slice(0,n)).win)",f'g{g}');assert w==sorted(w),(g,w)
  assert E("(R=>R.every((x,i)=>!i||R[i-1].pct>=x.pct-1e-9))(ranked())")
  # الواجهات تعرض النسبة
- E("()=>{setSess({g:'g1',sid:'s0'});upd('board')}");E("()=>{const x=$$('button').find(b=>/المجموعات|المكوكات/.test(b.textContent)&&b.closest('.honorTools'));x.click()}")
+ E("()=>{setSess({g:'g1',sid:'s0'});upd('board')}");E("()=>{const x=$$('button').find(b=>/المجموعات|المركبات/.test(b.textContent)&&b.closest('.honorTools'));x.click()}")
  t.wait_for_timeout(200);txt=E("$('#view').innerText");assert 'النسبة' in txt and '٪' in txt and 'المتوسط' not in txt,txt[:400]
  E("upd('group/g1')");assert 'نسبة الفريق' in E("$('.shuttleReadout').innerText")
  # لا نسبة في الصفحة عند الإخفاء

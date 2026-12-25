@@ -8,7 +8,7 @@ with sync_playwright() as p:
  t.route('**/*',lambda r:r.fulfill(content_type='text/html',body=doc) if r.request.is_navigation_request() else r.abort())
  t.goto('http://localhost/term.html?demo&guest#join')
  t.wait_for_timeout(350);E=t.evaluate;E("$('.sp-skip')?.click()")
- t.get_by_role('button',name='مكوك العطاء').press('Enter')
+ t.get_by_role('button',name='مركبة العطاء').press('Enter')
  pin=t.get_by_role('textbox',name='اكتب الرمز الذي أعطاك إياه مشرفك')
  expect(pin).to_be_focused()
  t.keyboard.type('123456')
