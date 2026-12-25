@@ -109,9 +109,9 @@ service cloud.firestore {
     function termWeekOpen(d) {
       let m = termMeta();
       return !m.get('hide', false)
-        && (m.get('upTo', 0) == 0 || int(d.replace('w', '')) <= m.get('upTo', 0));
+        && (m.get('upTo', 0) == 0 || int(d.replace('[a-z]+', '')) <= m.get('upTo', 0));
     }
-    // المشرف يعدّل درجات طلاب مكوكه فقط
+    // المشرف يعدّل درجات طلاب مكوكه وبونصهم فقط
     function termSupKeysOk() {
       let allowed = get(termScopeDoc()).data.s;
       return resource == null
@@ -136,6 +136,20 @@ service cloud.firestore {
     }
     function termSessG() {
       return get(/databases/$(database)/documents/term_sess/$(request.auth.uid)).data.g;
+    }
+    // الطالب المربوط بهذا الجهاز
+    function termSessSid() {
+      return get(/databases/$(database)/documents/term_sess/$(request.auth.uid)).data.get('sid', '');
+    }
+    // المستند يزيد فقط: لا يُحذف منه بند ولا يتغيّر بند سابق
+    function termAddOnly() {
+      let c = request.resource.data.diff(resource.data);
+      return c.removedKeys().size() == 0 && c.changedKeys().size() == 0;
+    }
+    // تعديل بنود موجودة فقط: لا إضافة ولا حذف
+    function termSameKeys() {
+      let c = request.resource.data.diff(resource.data);
+      return c.removedKeys().size() == 0 && c.addedKeys().size() == 0;
     }
     // الوقت المرسل لازم يكون قريب من وقت السيرفر (خمس دقائق)
     function termNow(t) {
@@ -196,12 +210,15 @@ service cloud.firestore {
 
     match /term/{d} {
       // اسم الترم والمكوكات للكل (لصفحة الدخول)
-      // الطالب: كل شيء ما عدا سجل الإدارة، والأسابيع غير المعتمدة
+      // الطالب: كل شيء ما عدا سجل الإدارة وقائمة البونص القديمة، والأسابيع غير المعتمدة
+      // w = الدرجات، bo = البونص، bw = أرشيف الفوائد
       allow read: if d == 'meta' || d == 'groups' || termStaff()
-        || (termSess() && d != 'log' && (!d.matches('w[0-9]+') || termWeekOpen(d)));
-      allow write: if isAdmin()
-        || (termSup() && (d == 'bonus' || d == 'log' || d.matches('bw[0-9]+')));
-      allow create, update: if termSup() && d.matches('w[0-9]+') && termSupKeysOk();
+        || (termSess() && !(d in ['log', 'bonus']) && (!d.matches('(w|bo)[0-9]+') || termWeekOpen(d)));
+      allow write: if isAdmin();
+      allow create, update: if termSup() && d.matches('(w|bo)[0-9]+') && termSupKeysOk();
+      // المشرف يضيف للسجل ولا يعدّله ولا يمسحه
+      allow create: if termSup() && d == 'log';
+      allow update: if termSup() && ((d == 'log' && termAddOnly()) || (d.matches('bw[0-9]+') && termSameKeys()));
     }
     match /term_scope/{u} {
       allow read: if isAdmin() || (signed() && request.auth.uid == u);
@@ -261,8 +278,12 @@ service cloud.firestore {
         && termNow(request.resource.data.at)
         && request.resource.data.by == request.auth.uid
         && (termStaff() || (termSess() && termSessG() == request.resource.data.g
+              && termSessSid() == request.resource.data.s
               && termInGroup(request.resource.data.g, request.resource.data.s)));
-      allow update, delete: if termStaff();
+      // المشرف يعتمد ويميّز ويخفي، ولا يغيّر كلام الطالب
+      allow update: if isAdmin() || (termSup()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok', 'feat', 'hide']));
+      allow delete: if isAdmin();
     }
   }
 }
