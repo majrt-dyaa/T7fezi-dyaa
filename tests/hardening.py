@@ -46,7 +46,11 @@ with sync_playwright() as p:
  E("revokeParent('s0')");t.wait_for_timeout(200);d=db();assert len(d['parent'])==1 and list(d['parent'].values())[0]['tot']==7 and 'T'*24 not in d['parent']
  # الصلاحيات: مشرف بلا اعتماد لا يدخل، ولائحة السبورات والمزادات مطابقة
  load("d.term.meta.hide=false;d.term.groups={list:[{id:'g1',n:'مركبة أ',sups:['demo-sup','fired']}]};d.scope={'term_scope/fired':{s:['s0']}};d.term.auctions={list:[{id:'a1',st:'open',ends:9e12,type:'moon'},{id:'a2',st:'done',ends:5}]};d.term.students.list[0].tr='x9'",admin)
- t.wait_for_function("S.scope");E("()=>{okAt=0;return syncScope()}");t.wait_for_timeout(200);s=db()['scope']
+ t.wait_for_function("S.scope");E("()=>{okAt=0;scBusy=false;return syncScope()}")
+ for _ in range(20):
+  s=db()['scope']
+  if 'term_scope/demo-sup' in s and 'term_scope/fired' not in s:break
+  t.wait_for_timeout(100);E("syncScope()")
  assert 'term_scope/demo-sup' in s and 'term_scope/fired' not in s,s.keys()
  assert s['term_gm/_gate']=={'s':[],'w':{'l3':'x9'},'h':['l2'],'a':{'a1':9e12}} and s['term_gm/g1']['t']=={'s0':'x9'},s
  assert E("()=>{window.n=0;const f=Store.setScope;Store.setScope=(k,v)=>{n++;return f(k,v)};return syncScope().then(()=>n)}")==0,'لا كتابة بلا تغيير'
@@ -63,4 +67,11 @@ with sync_playwright() as p:
  got=q.evaluate("""async src=>{const DB={'c/s_1_1':1},fs={collection:c=>({doc:i=>({set:async v=>{if(DB[c+'/'+i])throw{code:'permission-denied'};DB[c+'/'+i]=v}})})};const add=new Function('fs',src+';return slotAdd')(fs)
   await add('c','s_1',10,new Set(['s_1_0']),2);const all=new Set([...Array(10)].map((_,i)=>'s_1_'+i));let e;try{await add('c','s_1',10,all,3)}catch(x){e=x.code};return[Object.keys(DB),e]}""",fn)
  assert got==[['c/s_1_1','c/s_1_2'],'limit'],got
+ # المدير ونسخة جهازه مطابقة للخادم: يعرف أنها حديثة، فتعمل مزامنة الصلاحيات
+ q=b.new_page();fake=(ROOT/'tests/fake_firebase.js').read_text(encoding='utf-8');own=re.search(r"const OWNER='(\w+)'",src).group(1)
+ q.route('**/*',lambda r:r.fulfill(content_type='text/html',body=src) if r.request.is_navigation_request() else r.fulfill(content_type='application/javascript',body=fake if 'firebase-app-compat' in r.request.url else ''))
+ q.add_init_script("""(o=>{localStorage.clear();const D={'term/meta':{name:'ت',start:'2026-01-01',weeks:16,rkMax:100},'term/groups':{list:[{id:'g1',n:'أ',c:'#5FB9B2'}]},'term/students':{list:[{id:'s1',g:'g1',n:'س'}]}};
+  localStorage.setItem('fake-lat','100');localStorage.setItem('fake-same','1');localStorage.setItem('fake-user',JSON.stringify({uid:o}));localStorage.setItem('fake-db',JSON.stringify(D))})(%s)"""%json.dumps(own))
+ q.goto('http://site.test/term.html#admin',wait_until='commit');q.wait_for_function("typeof S!=='undefined'&&S.fresh&&S.bidsOk&&S.benLiveOk",timeout=15000)
+ q.wait_for_function("(JSON.parse(localStorage.getItem('fake-db')))['term_gm/_gate']",timeout=25000)
  b.close();print('hardening ok')
