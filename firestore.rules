@@ -259,13 +259,22 @@ service cloud.firestore {
       // اسم الترم والمكوكات للكل (لصفحة الدخول)
       // الطالب: كل شيء ما عدا سجل الإدارة وقائمة البونص القديمة، والأسابيع غير المعتمدة
       // w = الدرجات، bo = البونص، bw = أرشيف الفوائد
+      // pw = مجاميع الأسبوع لكل طالب، ps = بصمة المنشور (للمشرفين). بعد تفعيل الخصوصية (pvt) لا يقرأ الطالب w وbo
       allow read: if d == 'meta' || d == 'groups' || termStaff()
-        || (termSess() && !(d in ['log', 'bonus']) && (!d.matches('(w|bo)[0-9]+') || termWeekOpen(d)));
+        || (termSess() && !(d in ['log', 'bonus']) && !d.matches('ps[0-9]+')
+          && (!d.matches('(w|bo|pw)[0-9]+') || termWeekOpen(d))
+          && (!d.matches('(w|bo)[0-9]+') || termMeta().get('pvt', 0) != 1));
       allow write: if isAdmin();
-      allow create, update: if termSup() && d.matches('(w|bo)[0-9]+') && termSupKeysOk();
+      allow create, update: if termSup() && d.matches('(w|bo|pw|ps)[0-9]+') && termSupKeysOk();
       // المشرف يضيف للسجل ولا يعدّله ولا يمسحه
       allow create: if termSup() && d == 'log';
       allow update: if termSup() && ((d == 'log' && termAddOnly()) || (d.matches('bw[0-9]+') && termBwOk()));
+    }
+    // تفاصيل درجات طالب واحد في أسبوع: يقرؤها هو فقط
+    match /term_my/{sid}/w/{d} {
+      allow get: if termSess() && termSessSid() == sid && d.matches('w[0-9]+') && termWeekOpen(d);
+      allow list: if false;
+      allow write: if signed() && d.matches('w[0-9]+') && seatManager(sid);
     }
     match /term_scope/{u} {
       allow read: if isAdmin() || (signed() && request.auth.uid == u);
