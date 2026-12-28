@@ -1901,6 +1901,7 @@ body.joining{--sky-star:var(--fl-star-sand)}
 
 <script>
 'use strict';
+if(self!==top){document.documentElement.hidden=true;throw Error('framed')}
 /* =====================================================================
    مجرّة ضياء · الترم
    صفحة مستقلة تشارك موقع المجرة نفس مشروع Firebase وحسابات الإدارة.
@@ -2061,7 +2062,7 @@ function fbStore(){
   const unsub=()=>{subs.forEach(f=>{try{f()}catch(e){}});subs=[]};
   const docIn=d=>{S.raw[d.id]=d.data()};
   function pub(){ /* زائر بدون رمز: يشوف اسم الترم والمكوكات فقط */
-    unsub();S.locked=true;S.bids=[];S.benLive=[];S.benLiveOk=false;
+    unsub();S.locked=true;S.bids=[];S.benLive=[];S.benLiveOk=S.bidsOk=S.fresh=false;
     for(const k of Object.keys(S.raw))if(k!=='meta'&&k!=='groups')delete S.raw[k];
     ['meta','groups'].forEach(id=>subs.push(fs.doc('term/'+id).onSnapshot(d=>{if(d.exists)docIn(d);else delete S.raw[id];S.ready=true;if(!d.metadata.fromCache)saveSnap();setSync(true,'🔒 ادخل برمز مركبتك');emit()},e=>{S.ready=true;setSync(false,'⚠️ '+(e.code==='permission-denied'?'حدّث قواعد Firebase':'تعذّر الاتصال'));emit()})));
   }
@@ -2084,7 +2085,7 @@ function fbStore(){
     }
     const onMeta=()=>{const c=+((S.raw.meta||{}).benCut)||0;if(c!==benCutOn)benSub(c);if(!S.staff)docSync()};
     if(S.staff){ /* المشرف والمدير: الترم كامل */
-      subs.push(fs.collection('term').onSnapshot(q=>{q.docChanges().forEach(c=>{if(c.type==='removed')delete S.raw[c.doc.id];else S.raw[c.doc.id]=c.doc.data()});S.ready=true;setSync(true,q.metadata.fromCache?'📴 آخر نسخة محفوظة':'☁️ المزامنة شغّالة');onMeta();emit()},
+      subs.push(fs.collection('term').onSnapshot(q=>{q.docChanges().forEach(c=>{if(c.type==='removed')delete S.raw[c.doc.id];else S.raw[c.doc.id]=c.doc.data()});S.ready=true;S.fresh=!q.metadata.fromCache;setSync(true,q.metadata.fromCache?'📴 آخر نسخة محفوظة':'☁️ المزامنة شغّالة');onMeta();emit()},
         e=>{S.ready=true;if(e.code==='permission-denied')denied();else setSync(false,'⚠️ تعذّر الاتصال');emit()}));
     }else{ /* الطالب: كل مستند لحاله، والأسابيع غير المعتمدة لا تُقرأ أصلًا (تمنعها القواعد) */
       docSubs={};
@@ -2098,13 +2099,13 @@ function fbStore(){
       docSync();
       subs.push(()=>{for(const id in docSubs){try{docSubs[id]()}catch(e){}}docSubs={}});
     }
-    subs.push(fs.collection('term_bids').orderBy('at','desc').limit(500).onSnapshot(q=>{S.bids=q.docs.map(d=>Object.assign({id:d.id},d.data()));emit()},()=>{}));
+    subs.push(fs.collection('term_bids').orderBy('at','desc').limit(500).onSnapshot(q=>{S.bids=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));S.bidsOk=!q.metadata.fromCache;emit()},()=>{}));
     benSub(+((S.raw.meta||{}).benCut)||0);
     subs.push(()=>{if(benUnsub){try{benUnsub()}catch(e){}benUnsub=null}benCutOn=-1});
   }
   let docSubs={},docSync=()=>{},benUnsub=null,benCutOn=-1;
   function benSub(cut){if(benUnsub){try{benUnsub()}catch(e){}}benCutOn=cut;S.benLiveOk=false;
-    benUnsub=fs.collection('term_ben').where('at','>',cut).orderBy('at','desc').onSnapshot(q=>{S.benLive=q.docs.map(d=>Object.assign({id:d.id},d.data()));S.benLiveOk=!q.metadata.fromCache;emit()},()=>{})}
+    benUnsub=fs.collection('term_ben').where('at','>',cut).orderBy('at','desc').onSnapshot(q=>{S.benLive=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));S.benLiveOk=!q.metadata.fromCache;emit()},()=>{})}
   // الحجز وتعديل الجلسة معًا. تمنع القواعد تحديث حجز موجود.
   async function seat(op,{g,sid,code,at}){
     await need()
@@ -2195,6 +2196,12 @@ function fbStore(){
     }
     if(au.currentUser===x){subscribe();emit()}
   }
+  // معرّف مرقّم: الخانة المستعملة لا تُكتب مرتين، والقواعد لا تقبل رقمًا خارج الحد.
+  async function slotAdd(col,base,max,used,v){let err=null
+    for(let n=0,tries=0;n<max&&tries<4;n++){const id=base+'_'+n;if(used.has(id))continue
+      tries++
+      try{return await fs.collection(col).doc(id).set(v)}catch(e){if(e.code!=='permission-denied')throw e;err=e}}
+    throw err||Object.assign(Error('limit'),{code:'limit'})}
   RESUB=subscribe;
   au.onAuthStateChanged(async x=>{
     S.staff=null;S.seatRetry=false;
@@ -2219,9 +2226,9 @@ function fbStore(){
       for(const w of Object.keys(bonGap(list,()=>null))){const d=await tx.get(at(w));now[w]=d.exists?d.data():null}
       const gap=bonGap(list,w=>now[w]);for(const w in gap)tx.set(at(w),clean(gap[w]),{merge:true});
       tx.set(at('meta'),{boMoved:1},{merge:true})}),
-    addBid:async b=>{await need();return fs.collection('term_bids').add(clean(Object.assign({by:au.currentUser.uid},b)))},
+    addBid:async b=>{await need();const by=au.currentUser.uid,v=clean(Object.assign({by},b));return isStaff()?fs.collection('term_bids').add(v):slotAdd('term_bids',rawSess()?.sid+'_'+b.a,20,new Set(S.bids.map(x=>x.id)),v)},
     delBid:id=>fs.collection('term_bids').doc(id).delete(),
-    addBen:async b=>{await need();return fs.collection('term_ben').add(clean(Object.assign({by:au.currentUser.uid},b)))},
+    addBen:async b=>{await need();const v=clean(Object.assign({by:au.currentUser.uid},b));return isStaff()?fs.collection('term_ben').add(v):slotAdd('term_ben',b.s+'_'+Math.floor(b.at/864e5),10,new Set(S.ben.map(x=>x.id)),v)},
     updBen:(id,p)=>fs.collection('term_ben').doc(id).set(clean(p),{merge:true}),
     delBen:id=>fs.collection('term_ben').doc(id).delete(),
     setSecret:(g,k)=>fs.doc('term_secret/'+g).set({k,at:Date.now()}),
@@ -2238,7 +2245,15 @@ function fbStore(){
     seat,
     resub:()=>subscribe(),
     login:(e,p)=>au.signInWithEmailAndPassword(e,p),
-    logout:()=>au.signOut(),
+    /* خروج الإدارة يمسح ما خُزّن على الجهاز (الرموز وروابط الأهالي والأسابيع غير المعتمدة) */
+    logout:async()=>{unsub();S.codes=null;S.ptok=null;await au.signOut();
+      try{localStorage.removeItem('majrah-staff-dev');await fs.terminate();await fs.clearPersistence()}catch(e){console.warn('logout',e)}
+      location.reload()},
+    // يتحقق من الخادم أن المركبة محذوفة فعلًا أو الطالب مؤرشف قبل أن يلغي.
+    dropSecret:g=>fs.runTransaction(async tx=>{const d=(await tx.get(fs.doc('term/groups'))).data();
+      if(!Array.isArray(d?.list)||d.list.some(x=>x.id===g))return;tx.delete(fs.doc('term_secret/'+g));tx.set(fs.doc('term_admin/codes'),{[g]:DEL()},{merge:true})}),
+    dropPar:(sid,t)=>fs.runTransaction(async tx=>{const d=(await tx.get(fs.doc('term/students'))).data();
+      if(!Array.isArray(d?.list)||d.list.some(x=>x.id===sid&&!x.x))return;tx.delete(fs.doc('term_parent/'+t));tx.set(fs.doc('term_admin/parents'),{[sid]:DEL()},{merge:true})}),
     loadAdmins:async()=>{try{const q=await fs.collection('admins').get();return q.docs.map(d=>Object.assign({uid:d.id},d.data()))}catch(e){return null}},
     myUid:()=>au.currentUser&&au.currentUser.uid
   };
@@ -2287,7 +2302,7 @@ function demoStore(){
     S.locked=guest&&!S.staff&&!rawSess()
     S.raw=JSON.parse(JSON.stringify(S.locked?{meta:db.term.meta,groups:db.term.groups}:db.term));
     if(S.locked){S.bids=[];S.benLive=[];S.ready=true;emit();return}
-    S.bids=db.bids.slice();const c=+((db.term.meta||{}).benCut)||0;S.benLive=db.ben.filter(b=>+b.at>c);S.benLiveOk=true;S.ready=true;emit()};
+    S.bids=db.bids.slice();const c=+((db.term.meta||{}).benCut)||0;S.benLive=db.ben.filter(b=>+b.at>c);S.benLiveOk=S.bidsOk=S.fresh=true;S.ready=true;emit()};
   if(ch)ch.onmessage=()=>{try{db=JSON.parse(localStorage.getItem(K))}catch(e){}load()};
   setTimeout(async()=>{setSync(true,'🧪 وضع تجريبي · البيانات على هذا الجهاز فقط');
     try{S.staff=JSON.parse(sessionStorage.getItem(K+'-staff'))}catch(e){}
@@ -2320,6 +2335,8 @@ function demoStore(){
     resub:load,
     login:async()=>{S.staff={uid:'demo',role:'owner',n:'مدير تجريبي'};try{sessionStorage.setItem(K+'-staff',JSON.stringify(S.staff))}catch(e){}load()},
     logout:async()=>{S.staff=null;try{sessionStorage.removeItem(K+'-staff')}catch(e){}load()},
+    dropSecret:async g=>{delete db.secret[g];save();S.codes=Object.assign({},db.secret)},
+    dropPar:async(sid,t)=>{if(db.parent)delete db.parent[t];if(db.ptok)delete db.ptok[sid];save();S.ptok=Object.assign({},db.ptok)},
     loadAdmins:async()=>[{uid:'demo-sup',n:'مشرف تجريبي',role:'admin'}],
     myUid:()=>'demo-device',
     reset:()=>{try{localStorage.removeItem(K)}catch(e){}location.reload()}
@@ -2372,11 +2389,11 @@ function weeks(){const m=M(),s=new Date(m.start+'T00:00:00'),o=[];for(let n=1;n<
 function curWeek(){const m=M(),s=new Date(m.start+'T00:00:00');const n=Math.floor((Date.now()-s)/6048e5)+1;return Math.min(Math.max(n,1),+m.weeks||16)}
 const wLabel=n=>{const w=weeks()[n-1];return 'الأسبوع '+AR(n)+(w?' ('+dShow(w.d)+')':'')};
 /* الفوائد = الأرشيف (مستندات bwN داخل الترم) + الفوائد الحية بعد benCut. هكذا لا يضيع شيء مهما كثرت */
-function benMerge(){const m={};for(const k in S.raw)if(/^bw\d+$/.test(k)){const d=S.raw[k]||{};for(const id in d)if(d[id]&&typeof d[id]==='object')m[id]=Object.assign({id},d[id])}
+function benMerge(){const m={};for(const k in S.raw)if(/^bw\d+$/.test(k)){const d=S.raw[k]||{};for(const id in d)if(d[id]&&typeof d[id]==='object')m[id]=Object.assign({},d[id],{id})}
   for(const b of S.benLive||[])m[b.id]=b;return Object.values(m).sort((a,b)=>b.at-a.at)}
 const benArcOf=id=>{for(const k in S.raw)if(/^bw\d+$/.test(k)&&S.raw[k]&&S.raw[k][id])return k;return null};
 const benName=b=>(b.s&&sOf(b.s)||{}).n||b.n||'';
-async function benPatch(id,p){await Store.updBen(id,p).catch(e=>{if(!benArcOf(id))throw e});const k=benArcOf(id);if(k)await Store.merge(k,{[id]:p})}
+async function benPatch(id,p){await Store.updBen(id,p).catch(e=>{if(!benArcOf(id))throw e});const k=benArcOf(id);if(k)await Store.merge(k,{_k:id,[id]:p}).catch(e=>{if(e.code!=='permission-denied')throw e;return Store.merge(k,{[id]:p})})}
 async function benDel(id){await Store.delBen(id).catch(()=>{});const k=benArcOf(id);if(k)await Store.merge(k,{[id]:null})}
 const BEN_KEEP=['l','s','g','n','txt','at','ok','feat','hide','by'];
 let arcBusy=false;
@@ -2418,7 +2435,7 @@ function rescueGroupsAt(w){const r=RSW()['w'+w];return r?r.g||[]:rescueGroups(w)
 const rescueV=(gid,ws)=>ws.reduce((a,w)=>{if(w>curWeek())return a;const r=RSW()['w'+w];if(r)return a+((r.ok||[]).includes(gid)?Math.max(0,+r.km||0):0);
   return a+(rescueGroups(w).includes(gid)&&rescueOk(gid,w)?Math.max(0,+(M().rescueKm??10)):0)},0);
 /* المدير يثبّت نتيجة كل أسبوع انتهى: مين كان في المهمة، مين نجح، وكم الجائزة */
-function rescueFreeze(){const rec=RSW(),add={};const n=+M().weeks||16,over=termOver();for(const w of released())if((w<curWeek()||(w===n&&over))&&!rec['w'+w]){const g=rescueGroups(w);add['w'+w]={g,ok:g.filter(id=>rescueOk(id,w)),km:Math.max(0,+(M().rescueKm??10))}}
+function rescueFreeze(){if(M().hide||!S.fresh)return;/* term/meta مقروء للكل */const rec=RSW(),add={};const n=+M().weeks||16,over=termOver();for(const w of released())if((w<curWeek()||(w===n&&over))&&!rec['w'+w]){const g=rescueGroups(w);add['w'+w]={g,ok:g.filter(id=>rescueOk(id,w)),km:Math.max(0,+(M().rescueKm??10))}}
   if(Object.keys(add).length)Store.merge('meta',{rsw:add}).catch(()=>{})}
 function rescueHTML(){if(!RESCUE_ON()||!canSee())return'';const w=curWeek(),s=sess(),all=rescueGroups(w),gs=isStaff()?all:all.filter(id=>s&&s.g===id);if(!gs.length)return'';
   return`<section class="rescue" aria-label="مهمة خاصة للمركبة"><b>🛟 ${isStaff()?'مهمة الإنقاذ (تظهر لكل مركبة لأعضائها فقط)':'مهمة خاصة لمركبتكم'} · ${wLabel(w).split(' (')[0]}</b><small>إذا حضرتم كلكم الحلقة كاملة هذا الأسبوع، تكسب مركبتكم +${AR(+(M().rescueKm??10))} كم دفعة إضافية</small>
@@ -2442,7 +2459,7 @@ const gAt=(s,w)=>{for(const e of (s&&s.h)||[])if(+w<=+e.to)return e.g;return s&&
 const membersAt=(gid,w)=>ST().filter(s=>gAt(s,w)===gid);
 /* نسبة المكوك كما في ملف التحضير: نقاط الطالب دون الإضافية ÷ الدرجة الممكنة له، ثم متوسط نِسَب الأعضاء.
    الخانة الفارغة لا تُحسب على الطالب. ‎_mx (إن وُجدت) هي الدرجة الممكنة للأسبوع كما جاءت من الملف. */
-function possible(w,sid){const x=wX(w,sid);if(x._mx!==undefined)return Math.max(0,+x._mx||0)
+function possible(w,sid){const x=wX(w,sid);if(x._mx!==undefined)return Math.min(weekMax(),Math.max(itemsSum(w,sid),+x._mx||0))
   return items().reduce((a,i)=>a+(x[i.k]!==undefined&&x[i.k]!==''?itemMax(i):0),0)}
 function gRate(gid,ws){const S1={}
   for(const w of ws)for(const s of membersAt(gid,w)){const m=possible(w,s.id);if(m){const o=S1[s.id]||(S1[s.id]=[0,0]);o[0]+=itemsSum(w,s.id);o[1]+=m}}
@@ -2461,7 +2478,8 @@ function baseFuel(gid){if(gid in (MEMO.bf||(MEMO.bf={})))return MEMO.bf[gid];con
   const m=M(),mem=members(gid),pts=gPts(gid,released()).pts,avgSize=(ST().length/Math.max(1,G().length))||1;
   const earn=m.fuelMode==='avg'?(mem.length?pts/mem.length*avgSize:0):pts;let spent=0;for(const a of AUC())if(a.st==='done'&&a.win===gid)spent+=+a.price||0;
   return MEMO.bf[gid]=Math.floor(earn*(+m.rate||1)+(+g.fb||0)-spent)}
-function resolveWinner(a,extra){const st=auctionState(a);for(const b of st.valid){if(baseFuel(b.g)-(extra[b.g]||0)>=+b.amt){extra[b.g]=(extra[b.g]||0)+(+b.amt);return b}}return null}
+function resolveWinner(a,extra){const st=auctionState(a);for(const b of st.valid){if(a.type==='moon'){const x=gStats(b.g);if(x.moons.length+(extra['m:'+b.g]||0)>=x.cap)continue}
+  if(baseFuel(b.g)-(extra[b.g]||0)>=+b.amt){extra[b.g]=(extra[b.g]||0)+(+b.amt);if(a.type==='moon')extra['m:'+b.g]=(extra['m:'+b.g]||0)+1;return b}}return null}
 function gStats(gid,ws){
   const g=gOf(gid)||{},m=M(),mem=members(gid);ws=ws||released();
   const gp=gPts(gid,ws),pts=gp.pts;
@@ -3864,13 +3882,14 @@ function rocket(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)retur
 async function placeBid(aid){
   const a=AUC().find(x=>x.id===aid);if(!a)return;const s=sess();
   const gid=isStaff()?($('#bg-'+aid)||{}).value||(s&&s.g):(s&&s.g);if(!gid)return toast('اختر المجموعة',1);
+  if(!isStaff()&&!s.sid)return toast('اختر اسمك أولًا من «رحلتي»',1);
   const amt=Math.floor(+$('#bid-'+aid).value||0),st=auctionState(a),need=st.top?st.top.amt+(+a.mult||5):(+a.start||0);
   if(Date.now()>=+a.ends)return toast('انتهى المزاد',1);
   if(amt<need)return toast('الحد الأدنى '+AR(need)+' ⛽',1);
   const x=gStats(gid),mine=st.top&&st.top.g===gid?st.top.amt:0;
   if(amt>x.avail+mine)return toast('وقود المجموعة ما يكفي (المتاح '+AR(x.avail+mine)+')',1);
   if(a.type==='moon'&&x.moons.length+AUC().filter(q=>q.st==='open'&&q.type==='moon'&&q.id!==a.id&&(auctionState(q).top||{}).g===gid).length>=x.cap)return toast('حجرات المركبة ممتلئة، اشتروا حجرة أولًا',1);
-  try{await Store.addBid({a:aid,g:gid,amt,at:Date.now()});toast('🚀 تمت المزايدة!');rocket();buzz(25)}catch(e){toast('تعذّرت المزايدة: '+(e.code==='permission-denied'?'سجّل دخول مجموعتك من جديد':e.message||e),1)}}
+  try{await Store.addBid({a:aid,g:gid,amt,at:Date.now()});toast('🚀 تمت المزايدة!');rocket();buzz(25)}catch(e){toast('تعذّرت المزايدة: '+(e.code==='limit'?'وصلت حد المزايدات في هذا المزاد':e.code==='permission-denied'?'سجّل دخول مجموعتك من جديد':e.message||e),1)}}
 
 /* ---------- لوحة الشرف ---------- */
 let lbMode='s',lbWeek=0;
@@ -3936,9 +3955,9 @@ function vWall(){
   ${feat.length?`<h3 style="margin:26px 0 10px">⭐ الفوائد المميزة</h3><div class="grid2">${feat.slice(0,8).map(b=>benCard(b,1)).join('')}</div>`:''}`}
 function benCard(b,showL,student=false){const l=showL&&LES().find(x=>x.id===b.l),g=gOf(b.g);
   return `<div class="ben ${b.feat?'ft':''} ${b.hide?'hd':''}"><p>${esc(b.txt)}</p><div class="row mu" style="font-size:12px"><span>✍️ ${esc(benName(b))}${b.s&&(!student||journeyVisible())?nameMark(b.s,'wall'):''}</span>${g?`<span style="color:${g.c}">${esc(g.n)}</span>`:''}${l?`<span>· ${esc(shown(l.t))}</span>`:''}${b.feat?'<span style="color:var(--gold)">⭐ مميزة +'+AR(M().featBonus||3)+'</span>':''}${M().benApprove&&!b.ok&&!b.feat&&!b.hide?'<span style="color:var(--orange)">⏳ بانتظار اعتماد المشرف</span>':''}
-  ${!student&&isStaff()?`<span class="sp" style="flex:1"></span>${M().benApprove&&!b.ok&&!b.feat?`<button class="sm teal" data-bok="${b.id}">✔ اعتماد</button>`:''}<button class="sm" data-feat="${b.id}">${b.feat?'إلغاء التمييز':'☆ تمييز'}</button><button class="sm" data-bhide="${b.id}">${b.hide?'إظهار':'إخفاء'}</button>`:''}</div></div>`}
+  ${!student&&isStaff()?`<span class="sp" style="flex:1"></span>${M().benApprove&&!b.ok&&!b.feat?`<button class="sm teal" data-bok="${esc(b.id)}">✔ اعتماد</button>`:''}<button class="sm" data-feat="${esc(b.id)}">${b.feat?'إلغاء التمييز':'☆ تمييز'}</button><button class="sm" data-bhide="${esc(b.id)}">${b.hide?'إظهار':'إخفاء'}</button>`:''}</div></div>`}
 function vLesson(r){
- const l=LES().find(x=>x.id===r.a);if(!l)return'<div class="empty"><b>?</b>السبورة غير موجودة</div>'
+ const l=LES().find(x=>x.id===r.a);if(!l||l.hide&&studentView())return'<div class="empty"><b>?</b>السبورة غير موجودة</div>'
  const B=S.ben.filter(b=>b.l===l.id&&benVisible(b)).sort((a,b)=>(b.feat||0)-(a.feat||0)||b.at-a.at),s=sess(),st=s&&s.sid&&sOf(s.sid)
  const tr=l.tr&&trOf(l.tr),mine=st&&st.tr&&trOf(st.tr),n=B.filter(benCounts).length
  const gain=l.tr?(trBonus()&&!S.ben.some(b=>b.l===l.id&&b.s===st?.id)?trBonus():0):+M().benBonus||0
@@ -4785,7 +4804,7 @@ function aScores(){
   <div class="tabs">${cats.map(c=>`<button data-sc="${c.k}" aria-current="${c.k===scC}">${esc(c.n)}</button>`).join('')}</div>
   ${cat.items.some(i=>i.src==='excel')?'<p class="note">📗 بنود هذا القسم ستُعبّأ من ملف Excel لاحقًا، وتقدر تكتبها يدويًا الآن.</p>':''}
   <div class="tw sc"><table><thead><tr><th>الطالب</th>${cat.items.map(i=>`<th>${esc(i.n)} <span class="mu">/${AR(itemMax(i))}</span><br><button class="sm ghost" data-fill="${i.k}" type="button">تعبئة الكل ↓</button></th>`).join('')}<th>مجموع الأسبوع</th></tr></thead><tbody>
-  ${mem.map(s=>{const x=wScore(scW,s.id);return`<tr><td><div class="nm"><span class="av" style="--c:${(gOf(s.g)||{}).c}">${esc(ini(s.n))}</span>${esc(s.n)}</div></td>${cat.items.map(i=>`<td>${i.opts?`<select data-s="${s.id}" data-k="${i.k}"><option value="">لم يُسجَّل</option>${i.opts.map(o=>`<option value="${o[0]}" ${x[i.k]!==undefined&&+x[i.k]===+o[0]?'selected':''}>${esc(o[1])} (${AR(o[0])})</option>`).join('')}</select>`:`<input type="text" inputmode="decimal" dir="ltr" inputmode="decimal" min="0" max="${i.max}" step="0.5" data-s="${s.id}" data-k="${i.k}" value="${x[i.k]??''}" placeholder="—">`}</td>`).join('')}<td class="t" data-tot="${s.id}">${fmt(sWeek(scW,s.id))}</td></tr>`}).join('')||`<tr><td colspan="9" class="mu">ما فيه طلاب في المجموعة</td></tr>`}</tbody></table></div>
+  ${mem.map(s=>{const x=wScore(scW,s.id);return`<tr><td><div class="nm"><span class="av" style="--c:${(gOf(s.g)||{}).c}">${esc(ini(s.n))}</span>${esc(s.n)}</div></td>${cat.items.map(i=>`<td>${i.opts?`<select data-s="${s.id}" data-k="${i.k}"><option value="">لم يُسجَّل</option>${i.opts.map(o=>`<option value="${o[0]}" ${x[i.k]!==undefined&&+x[i.k]===+o[0]?'selected':''}>${esc(o[1])} (${AR(o[0])})</option>`).join('')}</select>`:`<input type="text" inputmode="decimal" dir="ltr" inputmode="decimal" min="0" max="${i.max}" step="0.5" data-s="${s.id}" data-k="${i.k}" value="${esc(x[i.k]??'')}" placeholder="—">`}</td>`).join('')}<td class="t" data-tot="${s.id}">${fmt(sWeek(scW,s.id))}</td></tr>`}).join('')||`<tr><td colspan="9" class="mu">ما فيه طلاب في المجموعة</td></tr>`}</tbody></table></div>
   <div class="row" style="margin-top:12px"><button class="primary" id="scSave">💾 حفظ ${wLabel(scW).split(' (')[0]}</button><span class="mu" id="scDirty" style="font-size:13px"></span></div>`}
 window.after_scores=()=>{
   const g=$('#scG'),w=$('#scW');if(!g)return;g.onchange=()=>{scG=g.value;RENDER()};w.onchange=()=>{scW=+w.value;RENDER()};
@@ -4809,7 +4828,7 @@ function aBonus(){
   <button class="primary" id="bAdd">تسجيل</button></div>
   <h3 style="margin:18px 0 8px">السجل (${AR(B.length)})</h3><p class="note">الإلغاء لا يحذف شيئًا: يبقى مؤرشفًا ويمكن استرجاعه.</p>
   <div class="tw"><table><thead><tr><th>الطالب</th><th>البند</th><th>النقاط</th><th>الأسبوع</th><th>بواسطة</th><th></th></tr></thead><tbody>
-  ${B.map(b=>{const t=T.find(x=>x.k===b.k)||{n:b.k};return`<tr class="${b.void?'dim':''}"><td>${esc((sOf(b.s)||{}).n)}</td><td>${esc(t.n)}${b.note?'<br><span class="mu" style="font-size:12px">'+esc(b.note)+'</span>':''}</td><td class="tn ${b.v<0?'miss':'got'}">${b.v>0?'+':''}${fmt(b.v)}</td><td>${AR(b.w)}</td><td class="mu" style="font-size:12px">${esc(b.by||'')}</td><td><button class="sm" data-bvoid="${b.id}">${b.void?'استرجاع':'إلغاء'}</button></td></tr>`}).join('')||'<tr><td colspan="6" class="mu">ما فيه تسجيلات</td></tr>'}</tbody></table></div>`}
+  ${B.map(b=>{const t=T.find(x=>x.k===b.k)||{n:b.k};return`<tr class="${b.void?'dim':''}"><td>${esc((sOf(b.s)||{}).n)}</td><td>${esc(t.n)}${b.note?'<br><span class="mu" style="font-size:12px">'+esc(b.note)+'</span>':''}</td><td class="tn ${b.v<0?'miss':'got'}">${b.v>0?'+':''}${fmt(b.v)}</td><td>${AR(+b.w||0)}</td><td class="mu" style="font-size:12px">${esc(b.by||'')}</td><td><button class="sm" data-bvoid="${esc(b.id)}">${b.void?'استرجاع':'إلغاء'}</button></td></tr>`}).join('')||'<tr><td colspan="6" class="mu">ما فيه تسجيلات</td></tr>'}</tbody></table></div>`}
 window.after_bonus=()=>{const k=$('#bK');if(!k)return;const T=M().bonus||[];k.onchange=()=>{const t=T.find(x=>x.k===k.value);$('#bV').value=t?t.max:5};
   $('#bAdd').onclick=async()=>{const t=T.find(x=>x.k===k.value);let v=Math.abs(+$('#bV').value||0);if(!v)return toast('اكتب عدد النقاط',1);if(t&&v>t.max)return toast('الحد الأعلى لهذا البند '+AR(t.max),1);if(t&&t.neg)v=-v;
     const b={id:uid(),s:$('#bS').value,k:k.value,v,w:+$('#bW').value,note:$('#bN').value.trim(),at:Date.now(),by:S.staff.n};
@@ -4835,8 +4854,8 @@ window.after_groups=()=>{
     const sel=$(`[data-sups="${id}"]`);if(sel&&S.admins)g.sups=[...sel.selectedOptions].map(o=>o.value);
     const c=$(`[data-code="${id}"]`).value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
     if(c&&!/^\d{8}$/.test(c))return toast('الرمز لازم يكون ٨ أرقام',1);
-    try{if(c){await Store.setSecret(id,DEMO?c:await codeHash(id,c));await Store.saveCode(id,c);g.code=CODE_N}await Store.put('groups',{list:L});document.activeElement.blur();toast('✔ حُفظت '+g.n+(c?' والرمز الجديد':''))}catch(e){toast('تعذّر الحفظ: '+(e.code||e.message),1)}});
-  $$('[data-gdel]').forEach(b=>b.onclick=async()=>{const g=gOf(b.dataset.gdel);if(members(g.id).length)return toast('انقل طلاب المجموعة أو احذفهم أولًا',1);if(!confirm('حذف «'+g.n+'»؟'))return;await Store.put('groups',{list:G().filter(x=>x.id!==g.id)});toast('حُذفت المجموعة')});
+    try{if(c){await Store.setSecret(id,DEMO?c:await codeHash(id,c));await Store.saveCode(id,c);g.code=CODE_N}await Store.put('groups',{list:L});okAt=0;setTimeout(syncScope,300);document.activeElement.blur();toast('✔ حُفظت '+g.n+(c?' والرمز الجديد':''))}catch(e){toast('تعذّر الحفظ: '+(e.code||e.message),1)}});
+  $$('[data-gdel]').forEach(b=>b.onclick=async()=>{const g=gOf(b.dataset.gdel);if(members(g.id).length)return toast('انقل طلاب المجموعة أو احذفهم أولًا',1);if(!confirm('حذف «'+g.n+'»؟'))return;await Store.put('groups',{list:G().filter(x=>x.id!==g.id)});await Store.dropSecret(g.id).catch(()=>{});toast('حُذفت المجموعة')});
   const rnd=()=>{let c;do{const a=new Uint32Array(1);crypto.getRandomValues(a);c=String(1e7+a[0]%9e7)}while(Object.values(S.codes||{}).includes(c));return c};
   $$('[data-rnd]').forEach(b=>b.onclick=()=>{$(`[data-code="${b.dataset.rnd}"]`).value=rnd()});
   $('#rndAll').onclick=async()=>{const L=G().map(g=>Object.assign({},g));let n=0;const need=L.filter(g=>!g.code||S.codes&&S.codes[g.id]&&String(S.codes[g.id]).length<CODE_N),old=need.filter(g=>g.code).length;
@@ -4966,7 +4985,7 @@ function aAuc(){
    <div class="row">${a.st==='open'?`<button class="sm teal" data-aend="${a.id}">✔ إنهاء واعتماد الفائزة</button><button class="sm" data-aext="${a.id}">+ ساعة</button><button class="sm danger" data-avoid="${a.id}">إلغاء بلا فائز</button>`:`<button class="sm" data-areopen="${a.id}">إعادة فتح ساعة</button>`}<button class="sm danger" data-adel="${a.id}">حذف</button></div></div>`}).join('')||'<div class="empty"><b>🛰️</b>ما فيه مزادات</div>'}</div>`}
 window.after_auc=()=>{
   const t=$('#aT');if(!t)return;const fill=()=>{$('#aI').innerHTML=SHOP[t.value].items.map(i=>`<option value="${i.k}">${i.e} ${esc(i.n)} (${t.value==='boost'?'+'+i.v+' '+UNIT:t.value==='orbit'?'سعة '+i.v:'+'+i.v+' '+UNIT})</option>`).join('')};fill();t.onchange=fill;
-  const save=L=>Store.put('auctions',{list:L});
+  const save=async L=>{await Store.put('auctions',{list:L});setTimeout(syncScope,300)};
   $('#aAdd').onclick=async()=>{const e=new Date($('#aE').value).getTime();if(!e||e<Date.now())return toast('وقت الانتهاء لازم يكون بعد الآن',1);
     await save(AUC().concat([{id:'a'+uid(),type:t.value,item:$('#aI').value,start:+$('#aS').value||0,mult:Math.max(1,+$('#aM').value||5),ends:e,st:'open',at:Date.now()}]));toast('✔ أُضيف المزاد')};
   const upd=(id,f)=>save(AUC().map(a=>a.id===id?Object.assign({},a,f(a)):a));
@@ -4978,7 +4997,7 @@ window.after_auc=()=>{
 };
 /* اعتماد تلقائي للمزادات المنتهية من جهاز أي مدير */
 let autoBusy=false;
-async function autoResolve(){if(!isAdmin()||autoBusy)return;const due=AUC().filter(a=>a.st==='open'&&Date.now()>=+a.ends);if(!due.length)return;autoBusy=true;
+async function autoResolve(){if(!isAdmin()||autoBusy||!S.fresh||!S.bidsOk)return;const due=AUC().filter(a=>a.st==='open'&&Date.now()>=+a.ends);if(!due.length)return;autoBusy=true;
   const extra={};try{await Store.put('auctions',{list:AUC().map(a=>{if(!due.includes(a))return a;const w=resolveWinner(a,extra);return Object.assign({},a,w?{st:'done',win:w.g,price:+w.amt}:{st:'void'})})})}catch(e){}autoBusy=false}
 
 /* --- الجدارية (إدارة) --- */
@@ -4991,7 +5010,7 @@ function aWall(){
   <h3 style="margin:18px 0 8px">السبورات</h3><div class="tw"><table><thead><tr><th>اسم السبورة</th><th>التصنيف</th><th>الفوائد</th><th></th></tr></thead><tbody>
   ${LES().slice().sort((a,b)=>b.at-a.at).map(l=>`<tr class="${l.hide?'dim':''}"><td><input data-lt="${l.id}" value="${esc(shown(l.t))}" maxlength="80"></td><td>${l.tr?`<span class="chip">${(trOf(l.tr)||{e:'🧭'}).e} ${esc((trOf(l.tr)||{n:'مسار'}).n)}</span>`:`<select data-lc="${l.id}" style="width:auto">${opts(l.cat)}</select>`}</td><td><a href="#lesson/${l.id}" style="color:#9ff1e6">${AR(S.ben.filter(b=>b.l===l.id).length)} ←</a></td><td class="row" style="flex-wrap:nowrap"><button class="sm teal" data-lsave="${l.id}">حفظ</button><button class="sm" data-lhide="${l.id}">${l.hide?'إظهار':'إخفاء'}</button><button class="sm danger" data-ldel="${l.id}">حذف</button></td></tr>`).join('')||'<tr><td colspan="4" class="mu">ما فيه سبورات</td></tr>'}</tbody></table></div>
   <p class="note">تمييز الفوائد وإخفاؤها يكون من داخل كل سبورة. الإخفاء يلغي بونص الفائدة، والتمييز يضيف ${AR(M().featBonus||3)} نقاط لصاحبها تلقائيًا.</p>`}
-window.after_wall=()=>{const a=$('#wAdd');if(!a)return;const save=L=>Store.put('wall',{list:L});
+window.after_wall=()=>{const a=$('#wAdd');if(!a)return;const save=async L=>{await Store.put('wall',{list:L});setTimeout(syncScope,300)};
   $('#wCatsS').onclick=async()=>{const old=WC(),nw=[...new Set($('#wCats').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>old.find(c=>shown(c)===x)||x))].slice(0,12);if(!nw.length)return toast('اكتب تصنيفًا واحدًا على الأقل',1);
     const map={};old.forEach((c,i)=>{if(nw[i]&&!nw.includes(c)&&!old.includes(nw[i]))map[c]=nw[i]});
     await Store.merge('meta',{wallCats:null});await Store.merge('meta',{wallCats:nw});
@@ -5072,7 +5091,7 @@ function aVis(){const m=M();
   <div class="card" style="margin-top:12px"><b>وضع التشويق</b><p class="note">يخفي كل النقاط والترتيب والوقود عن الطلاب حتى تعلنه أنت. الكواكب تبقى ظاهرة.</p>
   <button class="${m.hide?'primary':''}" id="vHide">${m.hide?'🙈 النقاط مخفية الآن · اضغط للإعلان':'👁 النقاط ظاهرة · اضغط للإخفاء'}</button></div>`}
 window.after_vis=()=>{const s=$('#vSave');if(!s)return;const rr=$('#rkRe');if(rr)rr.onclick=async()=>{if(!confirm('بتتغير رتب الطلاب ومحطات المركبات حسب الحد الجديد. متأكد؟'))return;await Store.merge('meta',{rkMax:termMax()});toast('✔ اعتُمد الحد الجديد')};s.onclick=()=>setApproval(+$('#vU').value);
-  $('#vHide').onclick=async()=>{await Store.merge('meta',{hide:!M().hide});toast(M().hide?'👁 النقاط ظاهرة الآن':'🙈 النقاط مخفية')}};
+  $('#vHide').onclick=async()=>{if(M().hide&&!confirm('إعلان النتائج للطلاب الآن؟'))return;await Store.merge('meta',{hide:!M().hide});toast(M().hide?'👁 النقاط ظاهرة الآن':'🙈 النقاط مخفية')}};
 
 /* --- الإعدادات --- */
 function hallBlocked(){const m=M();return !!m.hide||(+m.upTo>0&&+m.upTo<(+m.weeks||16))}
@@ -5179,15 +5198,25 @@ async function qrAll(){const it=items().find(i=>i.k===qrK);if(!it)return;const v
 let tickAt=0;
 function adminTick(){if(!isAdmin()||!S.ready||!S.raw.meta||Date.now()-tickAt<15000)return;tickAt=Date.now();
   if(!+S.raw.meta.rkMax)Store.merge('meta',{rkMax:termMax()}).catch(()=>{});
-  benArchive();moveBonus();syncScope();rescueFreeze()}
+  benArchive();moveBonus();syncScope();rescueFreeze();dropStale()}
+/* يلغي ما بقي بعد الحذف: رمز مركبة محذوفة، ورابط ولي أمر طالب مؤرشف */
+let staleBusy=false;
+async function dropStale(){if(staleBusy||!S.fresh||!Array.isArray(S.raw.groups?.list)||!Array.isArray(S.raw.students?.list))return;staleBusy=true;
+  try{const live=new Set(G().map(g=>g.id));for(const g of Object.keys(S.codes||{}))if(!live.has(g))await Store.dropSecret(g);
+    const on=new Set(ST().map(s=>s.id));for(const [sid,t] of Object.entries(S.ptok||{}))if(sid!=='_at'&&!on.has(sid)&&!parBusy){await Store.dropPar(sid,t)}}catch(e){console.warn('stale',e)}staleBusy=false}
 let scOn=false;function scopeWatch(){if(scOn||!isAdmin())return;scOn=true;Store.watchScope(m=>{S.scope=m;})}
-let scBusy=false;
-async function syncScope(){if(scBusy||!S.scope)return;const want={};
-  for(const g of G()){const ids=members(g.id).map(x=>x.id).sort();want['term_gm/'+g.id]={s:ids};
-    for(const u of g.sups||[]){const k='term_scope/'+u;(want[k]=want[k]||{s:[]}).s.push(...ids)}}
+let scBusy=false,okSups=null,okAt=0;
+// ما تحتاجه القواعد عن السبورات والمزادات: مسار كل لقاء، والسبورات المخفية، ونهاية كل مزاد مفتوح.
+const gateDoc=()=>({s:[],w:Object.fromEntries(LES().filter(l=>l.tr).map(l=>[l.id,l.tr])),h:LES().filter(l=>l.hide).map(l=>l.id).sort(),a:Object.fromEntries(AUC().filter(a=>a.st==='open').map(a=>[a.id,+a.ends]))});
+const flat=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
+async function syncScope(){if(scBusy||!S.scope||!S.fresh||!isAdmin())return;
+  if(Date.now()-okAt>6e5){okAt=Date.now();const L=await Store.loadAdmins?.().catch(()=>null);okSups=L?new Set(L.map(a=>a.uid)):null}
+  const want={'term_gm/_gate':gateDoc()};
+  for(const g of G()){const ids=members(g.id).map(x=>x.id).sort();want['term_gm/'+g.id]={s:ids,t:Object.fromEntries(members(g.id).filter(x=>x.tr).map(x=>[x.id,x.tr]))};
+    for(const u of g.sups||[]){if(okSups&&!okSups.has(u))continue;const k='term_scope/'+u;(want[k]=want[k]||{s:[]}).s.push(...ids)}}
   for(const k in want)want[k].s=[...new Set(want[k].s)].sort();
   const cur=S.scope,ops=[];
-  for(const k in want)if(JSON.stringify((cur[k]||{}).s||null)!==JSON.stringify(want[k].s))ops.push(Store.setScope(k,want[k]));
+  for(const k in want)if(flat(cur[k]||null)!==flat(want[k]))ops.push(Store.setScope(k,want[k]));
   for(const k in cur)if(!want[k])ops.push(Store.setScope(k,null));
   if(!ops.length)return;scBusy=true;try{await Promise.all(ops)}catch(e){console.warn('scope',e)}scBusy=false}
 let parOn=false;function parWatch(){if(parOn||!isAdmin())return;parOn=true;Store.watchTok(c=>{S.ptok=c||{};emit()})}
@@ -5208,8 +5237,9 @@ async function publishParents(gid){if(!isAdmin()||parBusy)return;if(M().hide)ret
   const list=ST().filter(s=>!gid||s.g===gid);if(!list.length)return toast('ما فيه طلاب',1);parBusy=true;const tok=Object.assign({},S.ptok||{}),add={};let n=0;
   try{for(const s of list){let t=tok[s.id];if(!t){t=newTok();tok[s.id]=t;add[s.id]=t}await Store.parentPut(t,parentSnap(s));n++;if(n%5===0)toast('⏳ '+AR(n)+'/'+AR(list.length))}
     add._at=Date.now();await Store.saveTok(add);toast('✔ تحدّثت تقارير '+AR(n)+' طالب')}catch(e){toast('تعذّر النشر: '+(e.code==='permission-denied'?'حدّث قواعد Firebase (term_parent)':e.message||e),1)}finally{parBusy=false;RENDER()}}
-async function revokeParent(sid){const old=(S.ptok||{})[sid];const s=sOf(sid);if(!s)return;const t=newTok();
-  try{if(old)await Store.parentDel(old);await Store.parentPut(t,parentSnap(s));await Store.saveTok({[sid]:t});toast('🔁 أُلغي الرابط القديم وصار للطالب رابط جديد')}catch(e){toast('تعذّر: '+(e.code||e.message),1)}}
+async function revokeParent(sid){if(parBusy)return toast('النشر جارٍ، حاول بعد لحظات',1);const old=(S.ptok||{})[sid];const s=sOf(sid);if(!s)return;const t=newTok();
+  // أثناء الإخفاء ينتقل آخر تقرير منشور كما هو إلى الرابط الجديد.
+  try{const snap=M().hide?old&&await Store.parentGet(old):parentSnap(s);if(old)await Store.parentDel(old);if(snap)await Store.parentPut(t,snap);await Store.saveTok({[sid]:t});toast('🔁 أُلغي الرابط القديم وصار للطالب رابط جديد')}catch(e){toast('تعذّر: '+(e.code||e.message),1)}}
 let parG='';
 function aPar(){if(!isAdmin())return'<div class="empty"><b>🔒</b>للمدير فقط</div>';
   const T=S.ptok||{},list=ST().filter(s=>!parG||s.g===parG),at=T._at;
@@ -5244,7 +5274,7 @@ function vParent(t){
   <div class="mu" style="font-size:12px;margin-top:6px">✅ حضور كامل · ⏰ متأخر · 📝 غياب بعذر · ❌ غياب بدون عذر</div>
   ${tr.length?`<h3>🧭 المسارات التطويرية</h3><div class="card">${tr.map(t=>`<div class="trk"><span>${esc(t.n)}</span><div class="bar" style="--c:${c}"><i style="width:${t.c?t.s/t.mx*100:0}%"></i></div><b class="tn">${t.c?AR(Math.round(t.s/t.mx*100))+'٪':'—'}</b></div>`).join('')}</div>`:''}
   <h3>🎖 الأوسمة</h3><div class="badges">${(d.badges||[]).map(b=>{const e=Array.isArray(b)?b[0]:b.e,n=Array.isArray(b)?b[1]:b.n,on=Array.isArray(b)?b[2]:b.on;return`<div class="${on?'on':''}"><b>${Medal.svg(n,on)||esc(e)}</b><strong>${esc(n)}</strong></div>`}).join('')}</div>
-  ${(d.bonus||[]).length?`<h3>⭐ البونص والملاحظات</h3><div class="card">${d.bonus.map(b=>`<div class="row" style="justify-content:space-between;font-size:14px;padding:4px 0"><span>${esc(b.n)}${b.note?' · <span class="mu">'+esc(b.note)+'</span>':''} <span class="mu" style="font-size:12px">(الأسبوع ${AR(b.w)})</span></span><b class="tn ${b.v<0?'miss':'got'}">${b.v>0?'+':''}${fmt(b.v)}</b></div>`).join('')}</div>`:''}
+  ${(d.bonus||[]).length?`<h3>⭐ البونص والملاحظات</h3><div class="card">${d.bonus.map(b=>`<div class="row" style="justify-content:space-between;font-size:14px;padding:4px 0"><span>${esc(b.n)}${b.note?' · <span class="mu">'+esc(b.note)+'</span>':''} <span class="mu" style="font-size:12px">(الأسبوع ${AR(+b.w||0)})</span></span><b class="tn ${b.v<0?'miss':'got'}">${b.v>0?'+':''}${fmt(b.v)}</b></div>`).join('')}</div>`:''}
   <div class="par-note">🤝 نشكر لكم متابعتكم ودعمكم لابنكم، ونسأل الله أن يجعله من حملة كتابه.<br><span class="mu" style="font-size:13px">لجنة التحفيز والمتابعة · فريق ضياء</span></div>
   <div class="row noprint" style="justify-content:center;margin-top:14px"><button onclick="window.print()">🖨 طباعة / حفظ PDF</button></div></div>`}
 vParent.after=()=>{};
@@ -5355,9 +5385,10 @@ function leadScene(ws){
 const titleScene=sub=>({html:`<img class="castLogo" src="${LOGO_L}" alt="ضياء"><h2>مجرّة ضياء</h2><div class="sub">${sub}</div>`,hold:7000})
 const featured=ok=>S.ben.filter(b=>b.feat&&benCounts(b)&&ok(b)).sort((a,b)=>b.at-a.at)
 function startShow(){
-  const ws=[];for(let w=showOpt.from;w<=showOpt.to;w++)ws.push(w);
+  const ok=released(),ws=[];for(let w=showOpt.from;w<=showOpt.to;w++)if(ok.includes(w))ws.push(w);
+  if(!ws.length)return toast('اعتمد أسبوعًا من هذه الفترة أولًا، ثم اعرضه',1);
   const upTo=released().filter(w=>w<=showOpt.to),one=showOpt.from===showOpt.to
-  const EVS=curEv(),DS=DUELS().filter(d=>+d.w>=showOpt.from&&+d.w<=showOpt.to),FL=flameList(),Q=featured(b=>ws.includes(weekOfDate(b.at)))[0],stars=starScenes(ws)
+  const EVS=curEv(),DS=DUELS().filter(d=>ws.includes(+d.w)),FL=flameList(),Q=featured(b=>ws.includes(weekOfDate(b.at)))[0],stars=starScenes(ws)
   SL=[titleScene(one?wLabel(showOpt.from):'من '+wLabel(showOpt.from)+' إلى '+wLabel(showOpt.to))]
   if(EVS)SL.push(eventScene(EVS))
   if(upTo.length)SL.push(raceScene(showOpt.to))
@@ -5414,8 +5445,9 @@ function startOpening(){
  castAuto=false;castNext=()=>{endShow(true);document.body.classList.add('big');go('galaxy');RENDER()};openCast()
 }
 // الشاشة الكبيرة: بثّ يدور وحده، ولا يعرض إلا المعتمد والمعلن.
+const castOk=()=>canSee()&&!M().hide;
 function castLoop(){
- castSee=canSee();const ws=released(),lw=lastW(),EV=curEv(),Q=featured(()=>true).slice(0,3),FL=castSee?flameList():[],DS=castSee?DUELS().filter(d=>+d.w>=curWeek()-1&&+d.w<=curWeek()):[]
+ castSee=castOk();const ws=released(),lw=lastW(),EV=curEv(),Q=featured(()=>true).slice(0,3),FL=castSee?flameList():[],DS=castSee?DUELS().filter(d=>+d.w>=curWeek()-1&&+d.w<=curWeek()&&ws.includes(+d.w)):[]
  const go=castSee&&anyScores()
  SL=[titleScene(wName(curWeek())+' من '+AR(+M().weeks||16)),...(go?[raceScene(Math.max(...ws)),...starScenes([lw],true)]:[{html:`<h2>في السماء آلاف النجوم</h2><div class="sub">${castSee?'والسباق يبدأ مع أول رصد':'والنتائج تنتظر الإعلان'}</div>`,hold:10000}]),
   ...(Q[0]?[quoteScene(Q[Math.floor(Date.now()/9e4)%Q.length])]:[]),...(EV?[eventScene(EV)]:[]),...(DS.length?[duelScene(DS)]:[]),...(FL.length?[flameScene(FL)]:[])]
@@ -5435,7 +5467,7 @@ function drawSlide(){const el=$('#slide'),x=SL[si];clearTimeout(castTimer);castE
   if(!RED())$$('[data-count]',el).forEach(c=>{const to=+c.dataset.count,t0=performance.now();(function f(t){if(!c.isConnected)return;const p=Math.max(0,Math.min(1,(t-t0)/1400)),e=1-Math.pow(1-p,3);c.textContent=fmt(p<1?Math.round(to*e):to);if(p<1)requestAnimationFrame(f)})(t0)})}
 // ضغطة أثناء السباق تكمله، والضغطة التالية تنقل للمشهد الذي بعده.
 function nextSlide(){if(castEnd)return castEnd();if(si<SL.length-1)si++;else if(castAuto){castLoop();si=0}else return castNext?castNext():endShow();drawSlide()}
-function castGuard(){if(castAuto&&$('#show').classList.contains('on')&&castSee!==canSee()){castLoop();si=0;drawSlide()}}
+function castGuard(){if(castAuto&&$('#show').classList.contains('on')&&castSee!==castOk()){castLoop();si=0;drawSlide()}}
 function endShow(keep){clearTimeout(castTimer);castAuto=false;castEnd=castNext=null;castWake?.release?.().catch(()=>{});castWake=null;$('#show').classList.remove('on','auto');$('#slide').innerHTML='';if(keep===true)return;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('#show').classList.contains('on'))endShow()});
 document.addEventListener('keydown',e=>{if(!$('#show').classList.contains('on'))return;
@@ -5524,7 +5556,7 @@ document.addEventListener('click',async e=>{
   if(d.sc){scC=d.sc;RENDER()}
   if(d.stg){stG=d.stg;RENDER()}
   if(d.benadd){const s=sess(),st=s&&s.sid&&sOf(s.sid),txt=($('#benT')||{}).value.trim();if(!st)return;if(txt.length<5)return toast('اكتب فائدة أوضح',1);
-    {const L0=LES().find(x=>x.id===d.benadd);if(L0&&L0.tr&&st.tr!==L0.tr)return toast('الكتابة هنا لرواد هذا المسار',1)}
+    {const L0=LES().find(x=>x.id===d.benadd);if(!L0||L0.hide)return toast('السبورة مغلقة',1);if(L0.tr&&st.tr!==L0.tr)return toast('الكتابة هنا لرواد هذا المسار',1)}
     const today=S.ben.filter(b=>b.s===st.id&&Date.now()-b.at<864e5).length;if(today>=10)return toast('وصلت حد الفوائد اليوم، شكرًا لحماسك 🌟',1);
     try{await Store.addBen({l:d.benadd,s:st.id,g:st.g,n:String(st.n).slice(0,60),txt:txt.slice(0,400),at:Date.now()});$('#benT').value='';toast(M().benApprove?'✍️ وصلت فائدتك، وتنحسب بعد اعتماد المشرف':'✍️ نُشرت فائدتك +'+AR(M().benBonus||1))}catch(err){toast('تعذّر النشر: سجّل دخول مجموعتك من جديد',1)}}
   if(d.feat&&isStaff()){const b=S.ben.find(x=>x.id===d.feat);await benPatch(b.id,{feat:b.feat?0:1});toast(b.feat?'أُلغي التمييز':'⭐ صارت فائدة مميزة +'+AR(M().featBonus||3))}

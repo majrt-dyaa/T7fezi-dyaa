@@ -16,6 +16,9 @@ service cloud.firestore {
       return isApproved() && adm().get('role', '') == 'cat' && (k in adm().get('cats', []));
     }
     function isCatRole() { return isApproved() && adm().get('role', '') == 'cat'; }
+    // حقل نصي قصير، ووقت رقمي لا يسبق وقت السيرفر
+    function str(d, k, n) { return d.get(k, '') is string && d.get(k, '').size() <= n; }
+    function past(d) { return d.at is number && d.at > 0 && d.at < request.time.toMillis() + 300000; }
 
     match /admins/{u} {
       allow get: if signed() && request.auth.uid == u;
@@ -25,7 +28,8 @@ service cloud.firestore {
     match /reqs/{u} {
       allow create, update: if signed() && request.auth.uid == u
         && request.resource.data.keys().hasOnly(['n', 'at', 'ua'])
-        && request.resource.data.n is string && request.resource.data.n.size() <= 40;
+        && request.resource.data.n is string && request.resource.data.n.size() <= 40
+        && str(request.resource.data, 'ua', 200) && past(request.resource.data);
       allow get: if signed() && request.auth.uid == u;
       allow delete: if isOwner() || (signed() && request.auth.uid == u);
       allow list: if isAdmin();
@@ -35,7 +39,11 @@ service cloud.firestore {
       allow write: if isAdmin();
       match /g/{k} {
         allow read: if true;
-        allow write: if isAdmin() || isCatHead(k);
+        allow write: if isAdmin();
+        allow create, update: if isCatHead(k)
+          && request.resource.data.keys().hasOnly(['items', 'gr'])
+          && request.resource.data.get('items', []) is list && request.resource.data.get('items', []).size() <= 200
+          && request.resource.data.get('gr', {}) is map;
       }
     }
     match /state/{d} { allow read: if true; allow write: if isAdmin(); }
@@ -46,11 +54,22 @@ service cloud.firestore {
       return signed() && exists(/databases/$(database)/documents/visitors/$(id))
         && get(/databases/$(database)/documents/visitors/$(id)).data.get('uid', '') == request.auth.uid;
     }
+    function visFree(id) {
+      return !exists(/databases/$(database)/documents/inbox/$(id))
+        && !exists(/databases/$(database)/documents/rec/$(id))
+        && !exists(/databases/$(database)/documents/fb/$(id))
+        && !(exists(/databases/$(database)/documents/state/kick)
+          && id in get(/databases/$(database)/documents/state/kick).data.get('ids', []));
+    }
     match /inbox/{d} {
       allow get: if isAdmin() || visOwner(d);
       allow list, write: if isAdmin();
     }
-    match /log/{d} { allow read, write: if isAdmin() || isCatRole(); }
+    // السجل العام للمدير. مسؤول اللجنة يكتب في سجله هو فقط، والمدير يراجعه.
+    match /log/{d} {
+      allow read, write: if isAdmin();
+      allow get, create, update: if isCatRole() && d == request.auth.uid;
+    }
     match /rec/{d} {
       allow get: if isAdmin() || visOwner(d);
       allow list, delete: if isAdmin();
@@ -59,7 +78,7 @@ service cloud.firestore {
         && request.resource.data.r is map && request.resource.data.r.size() <= 500;
     }
     match /fb/{d} {
-      allow get: if true;
+      allow get: if isAdmin() || visOwner(d);
       allow list, delete: if isAdmin();
       allow create, update: if visOwner(d) && request.resource.data.keys().hasOnly(['n', 'v', 'r', 't'])
         && request.resource.data.n is string && request.resource.data.n.size() <= 40
@@ -70,18 +89,22 @@ service cloud.firestore {
     match /sg/{d} {
       allow create: if signed() && request.resource.data.keys().hasOnly(['t', 'n', 'at'])
         && request.resource.data.t is string
-        && request.resource.data.t.size() <= 500;
+        && request.resource.data.t.size() <= 500
+        && str(request.resource.data, 'n', 60) && past(request.resource.data);
       allow read, delete: if isAdmin();
     }
     match /visitors/{d} {
-      allow get: if true;
-      allow create: if signed() && request.resource.data.keys().hasOnly(['n', 't', 'uid'])
+      // الجهاز يقرأ تسجيله هو، أو تسجيلًا غير مربوط، أو يعرف أن تسجيله حُذف
+      allow get: if isAdmin() || resource == null || (signed()
+        && resource.data.get('uid', request.auth.uid) == request.auth.uid);
+      // التسجيل مربوط بجهازه من البداية، ولا يُعاد استعمال معرّف بقيت له رسائل أو ردود
+      allow create: if signed() && request.resource.data.keys().hasOnly(['n', 't', 'uid']) && visFree(d)
         && request.resource.data.n is string
         && request.resource.data.n.size() > 0
         && request.resource.data.n.size() <= 40
         && request.resource.data.t is number
-        && request.resource.data.get('uid', request.auth.uid) == request.auth.uid;
-      allow update: if isAdmin() || (signed() && !('uid' in resource.data)
+        && request.resource.data.uid == request.auth.uid;
+      allow update: if isAdmin() || (signed() && !('uid' in resource.data) && visFree(d)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid)
         || (signed() && resource.data.get('uid', '') == request.auth.uid
@@ -91,7 +114,10 @@ service cloud.firestore {
     }
     match /errs/{d} {
       allow create: if signed() && request.resource.data.keys().hasOnly(['m', 's', 'l', 'b', 'r', 'ua', 'at'])
-        && request.resource.data.m is string && request.resource.data.m.size() <= 300;
+        && request.resource.data.m is string && request.resource.data.m.size() <= 300
+        && str(request.resource.data, 's', 80) && str(request.resource.data, 'b', 60)
+        && str(request.resource.data, 'r', 60) && str(request.resource.data, 'ua', 200)
+        && request.resource.data.get('l', 0) is number && past(request.resource.data);
       allow read, delete: if isAdmin();
     }
     match /envs/beta/{rest=**} {
@@ -102,7 +128,8 @@ service cloud.firestore {
     // المشرفون المعتمدون: يرصدون الدرجات والبونص. المدير: كل شيء.
     // المشرف في الترم = المدير، أو مشرف له صلاحية مكوك (term_scope يكتبها المدير تلقائيًا من الموقع)
     function termScopeDoc() { return /databases/$(database)/documents/term_scope/$(request.auth.uid); }
-    function termSup() { return signed() && exists(termScopeDoc()); }
+    // الصلاحية وحدها لا تكفي: لازم يكون اعتماد المشرف قائمًا، فإلغاؤه يوقفه فورًا
+    function termSup() { return isApproved() && exists(termScopeDoc()); }
     function termStaff() { return isAdmin() || termSup(); }
     function termMeta() { return get(/databases/$(database)/documents/term/meta).data; }
     // الأسبوع يُقرأ للطلاب فقط إذا كان معتمدًا والتشويق مطفأ
@@ -122,6 +149,24 @@ service cloud.firestore {
     function termInGroup(g, s) {
       return exists(/databases/$(database)/documents/term_gm/$(g))
         && s in get(/databases/$(database)/documents/term_gm/$(g)).data.s;
+    }
+    // المشرف مسؤول عن طالب أو أكثر في هذا المكوك
+    function termSupG(g) {
+      return termSup() && exists(/databases/$(database)/documents/term_gm/$(g))
+        && get(/databases/$(database)/documents/term_gm/$(g)).data.s.hasAny(get(termScopeDoc()).data.s);
+    }
+    // لائحة السبورات والمزادات (تكتبها صفحة المدير): w مسار اللقاء، h المخفية، a نهاية كل مزاد مفتوح
+    function gatePath() { return /databases/$(database)/documents/term_gm/_gate; }
+    function lessonOpen(l, g, s) {
+      return !exists(gatePath()) || (!(l in get(gatePath()).data.h) && (!(l in get(gatePath()).data.w)
+        || get(/databases/$(database)/documents/term_gm/$(g)).data.get('t', {}).get(s, '') == get(gatePath()).data.w[l]));
+    }
+    function auctionOpen(a, at) {
+      return !exists(gatePath()) || (a in get(gatePath()).data.a && at <= get(gatePath()).data.a[a] && request.time.toMillis() <= get(gatePath()).data.a[a]);
+    }
+    // معرّف مرقّم من 0 إلى أقل من الحد، فلا يتجاوز الطالب عدده
+    function slot(id, base, re) {
+      return id.size() > base.size() && id[0:base.size()] == base && id[base.size():id.size()].matches(re);
     }
     // جلسة المكوك صالحة فقط إذا كان رمزها يطابق رمز المكوك الحالي (تغيير الرمز يطرد الكل)
     function termSessOk(sd) {
@@ -146,10 +191,12 @@ service cloud.firestore {
       let c = request.resource.data.diff(resource.data);
       return c.removedKeys().size() == 0 && c.changedKeys().size() == 0;
     }
-    // تعديل بنود موجودة فقط: لا إضافة ولا حذف
-    function termSameKeys() {
-      let c = request.resource.data.diff(resource.data);
-      return c.removedKeys().size() == 0 && c.addedKeys().size() == 0;
+    // أرشيف الفوائد: _k اسم الفائدة المعدّلة، ولا يتغيّر منها إلا الاعتماد والتمييز والإخفاء
+    function termBwOk() {
+      let k = request.resource.data.get('_k', '');
+      return k is string && k != '_k' && k in resource.data
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['_k', k])
+        && request.resource.data[k].diff(resource.data[k]).affectedKeys().hasOnly(['ok', 'feat', 'hide']);
     }
     // الوقت المرسل لازم يكون قريب من وقت السيرفر (خمس دقائق)
     function termNow(t) {
@@ -218,7 +265,7 @@ service cloud.firestore {
       allow create, update: if termSup() && d.matches('(w|bo)[0-9]+') && termSupKeysOk();
       // المشرف يضيف للسجل ولا يعدّله ولا يمسحه
       allow create: if termSup() && d == 'log';
-      allow update: if termSup() && ((d == 'log' && termAddOnly()) || (d.matches('bw[0-9]+') && termSameKeys()));
+      allow update: if termSup() && ((d == 'log' && termAddOnly()) || (d.matches('bw[0-9]+') && termBwOk()));
     }
     match /term_scope/{u} {
       allow read: if isAdmin() || (signed() && request.auth.uid == u);
@@ -261,7 +308,10 @@ service cloud.firestore {
         && request.resource.data.amt > 0 && request.resource.data.amt <= 100000
         && termNow(request.resource.data.at)
         && request.resource.data.by == request.auth.uid
-        && (termStaff() || (termSess() && termSessG() == request.resource.data.g));
+        && (isAdmin() || termSupG(request.resource.data.g)
+          || (termSess() && termSessG() == request.resource.data.g && termSessSid() != ''
+              && slot(b, termSessSid() + '_' + request.resource.data.a + '_', '1?[0-9]')
+              && auctionOpen(request.resource.data.a, request.resource.data.at)));
       allow update: if false;
       allow delete: if isAdmin();
     }
@@ -277,8 +327,10 @@ service cloud.firestore {
         && request.resource.data.g is string && request.resource.data.g.size() <= 40
         && termNow(request.resource.data.at)
         && request.resource.data.by == request.auth.uid
-        && (termStaff() || (termSess() && termSessG() == request.resource.data.g
+        && (seatManager(request.resource.data.s) || (termSess() && termSessG() == request.resource.data.g
               && termSessSid() == request.resource.data.s
+              && slot(b, request.resource.data.s + '_' + string(int(request.resource.data.at / 86400000)) + '_', '[0-9]')
+              && lessonOpen(request.resource.data.l, request.resource.data.g, request.resource.data.s)
               && termInGroup(request.resource.data.g, request.resource.data.s)));
       // المشرف يعتمد ويميّز ويخفي، ولا يغيّر كلام الطالب
       allow update: if isAdmin() || (termSup()

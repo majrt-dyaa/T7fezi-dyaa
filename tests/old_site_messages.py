@@ -45,6 +45,22 @@ with sync_playwright() as p:
  assert t.evaluate("[99,-3,'x',null,2.6].map(n=>{const d=document.createElement('div');d.innerHTML=stars(n);return d.textContent.length})")==[5]*5
  assert t.evaluate("stars(4).startsWith('<span class=\"stx \">★★★★<s>★</s>')")
  assert not t.errors,t.errors
+ # سجل الأخطاء والطلبات والاقتراحات بقيم غير متوقعة لا تعطل الصفحات ولا تُنفَّذ
+ import json
+ t.evaluate("b=>{const D=__cfg.db;D['errs/e1']={m:b,s:b,l:b,b:{},r:[1],ua:5,at:1};D['reqs/u9']={n:b,ua:{x:1},at:'x'};D['sg/g1']={t:'اقتراح',n:7,at:null};D['log/c1']={L:[{id:'z9',k:'g',c:CATS[1].k,it:'i',f:0,a:5,b:6,at:1,p:cur},{id:'z8',k:'fld',h:{id:'h',t:[b]},p:cur,at:1}]};D['admins/c1']={n:'رئيس',role:'cat',cats:[CATS[0].k]}}",BAD)
+ for tab in ('err','areq','sg','log'):
+  t.evaluate("x=>{view={t:'adm',tab:x};drawV()}",tab);t.wait_for_timeout(500);t.evaluate("drawV()");t.wait_for_timeout(200)
+  assert t.locator('#pv img[src=x]').count()==0 and not t.evaluate('window.hit') and not t.errors,(tab,t.errors)
+ assert t.evaluate("(LOG||[]).filter(x=>['z8','z9'].includes(x.id)).length")==0,'مسؤول لجنة لا يضيف لسجل غير لجنته'
+ # التراجع عن سطر مزوّر لا يُدخل وسومًا في سجل الأيام
+ t.evaluate("b=>{fh=[];hs=[];undo({k:'fld',p:cur,id:'q',x:{id:'h',f:0,d:'2026-01-01'},h:{id:'h',d:'2026-01-01',w:0,t:[b,3],c:[]}});undo({k:'fld',p:cur,id:'q2',x:{id:'h2',f:0,d:b}})}",BAD)
+ assert t.evaluate("JSON.stringify([fh.length,hs.length,hs[0].t.slice(0,2)])")=='[1,1,[null,3]]'
+ # بند لجنة يحمل معرّف بند لجنة أخرى لا يغيّر درجاتها
+ r=t.evaluate("()=>{const[a,b]=CATS;items[a.k]=[{id:'same',n:'أ',m:10}];items[b.k]=[];gr={same:{0:9}};delete CDIRTY[cur+b.k];onCat({exists:true,data:()=>({items:[{id:'same',n:'ب',m:5}],gr:{same:{0:1}}})},cur,b.k);return[gr.same[0],items[b.k].length,FAM[0].dc[a.k],FAM[0].dc[b.k]]}");assert r==[9,1,9,1],r
+ # الموافقة على طلب: ضغطة مزدوجة لا تكفي، والدور الافتراضي ليس الأعلى
+ t.evaluate("()=>{window.__w=[];view={t:'adm',tab:'areq'};drawV()}");t.wait_for_selector('.rqok');assert t.locator('.rqbox:has(.rqok) .rsel').input_value()=='cat'
+ t.select_option('.rqbox:has(.rqok) .rsel','admin');t.dblclick('.rqok');t.wait_for_timeout(200);assert not t.evaluate("__w.some(x=>x[0].startsWith('admins/'))")
+ t.wait_for_timeout(1000);t.click('.rqok');t.wait_for_timeout(300);assert t.evaluate("__w.some(x=>x[0]==='admins/u9')")
  # الطالب: التسجيل غير مربوط بعد، فتُرفض القراءة أولًا ثم تصل الرسالة بعد الربط
  db['visitors/v1']={'n':'طالب تجريبي','t':1}
  t=page(b,db,None,{'id':'v1','n':'طالب تجريبي','ok':True},lag=1500)
