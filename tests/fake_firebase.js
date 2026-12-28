@@ -27,7 +27,9 @@ function docRef(path){return{key:path,id:path.split('/').pop(),
     setTimeout(()=>l.fire(),L)
     return()=>{live=false;listeners.splice(listeners.indexOf(l),1)}}}}
 function coll(name){const q={where:()=>q,orderBy:()=>q,limit:()=>q,
-  onSnapshot(next){setTimeout(()=>{const docs=Object.keys(DB).filter(k=>k.startsWith(name+'/')).map(k=>({id:k.split('/')[1],data:()=>DB[k],exists:true}));next({docs,docChanges:()=>docs.map(doc=>({type:'added',doc})),metadata:{fromCache:false}})},L);return()=>{}},
+  onSnapshot(o,n){const next=typeof o==='function'?o:n,meta=o&&o.includeMetadataChanges;setTimeout(()=>{const docs=Object.keys(DB).filter(k=>k.startsWith(name+'/')).map(k=>({id:k.split('/')[1],data:()=>DB[k],exists:true}));const S=(f,ch)=>next({docs,docChanges:()=>ch?docs.map(doc=>({type:'added',doc})):[],metadata:{fromCache:f}})
+    // نسخة الجهاز مطابقة للخادم: مثل Firebase الحقيقي، لا يصل خبر التحديث إلا لمن طلب تغيّر الحالة
+    if(localStorage.getItem('fake-same')){S(true,1);if(meta)setTimeout(()=>S(false,0),L)}else S(false,1)},L);return()=>{}},
   doc:id=>docRef(name+'/'+id),add:async d=>{await wait(L);DB[name+'/'+Math.random()]=d;saveDB()},get:async()=>({docs:[]})};return q}
 const fs={enablePersistence:()=>Promise.resolve(),doc:docRef,collection:coll,
   batch(){const ops=[];return{set:(r,d)=>ops.push(['set',r.key,d]),update:(r,d)=>ops.push(['update',r.key,d]),delete:r=>ops.push(['delete',r.key]),
