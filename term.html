@@ -2089,12 +2089,15 @@ function fbStore(){
         e=>{S.ready=true;if(e.code==='permission-denied')denied();else setSync(false,'⚠️ تعذّر الاتصال');emit()}));
     }else{ /* الطالب: كل مستند لحاله، والأسابيع غير المعتمدة لا تُقرأ أصلًا (تمنعها القواعد) */
       docSubs={};
-      const one=(id,crit)=>{docSubs[id]=fs.doc('term/'+id).onSnapshot(d=>{if(d.exists)S.raw[id]=d.data();else delete S.raw[id];if((id==='meta'||id==='groups')&&!d.metadata.fromCache)saveSnap();if(crit){S.ready=true;setSync(true,d.metadata.fromCache?'📴 آخر نسخة محفوظة':'☁️ المزامنة شغّالة')}if(id==='meta')onMeta();emit()},
+      const drop=id=>{const w=/^my(\d+)$/.exec(id);if(w){delete S.raw['w'+w[1]];delete S.raw['bo'+w[1]]}else delete S.raw[id]};
+      // تفاصيل الطالب نفسه توضع مكان مستندات الأسبوع، فتعمل صفحاته كما هي
+      const mine=(id,sid)=>{const w=id.slice(2);docSubs[id]=myDoc(sid,w).onSnapshot(d=>{const v=d.exists?d.data():{};S.raw['w'+w]={[sid]:v.w||{}};S.raw['bo'+w]={[sid]:v.bo||{}};emit()},()=>{if(seatPending)seatErr=true;drop(id);emit()})};
+      const one=(id,crit)=>{if(/^my\d/.test(id))return mine(id,rawSess().sid);docSubs[id]=fs.doc('term/'+id).onSnapshot(d=>{if(d.exists)S.raw[id]=d.data();else delete S.raw[id];if((id==='meta'||id==='groups')&&!d.metadata.fromCache)saveSnap();if(crit){S.ready=true;setSync(true,d.metadata.fromCache?'📴 آخر نسخة محفوظة':'☁️ المزامنة شغّالة')}if(id==='meta')onMeta();emit()},
         e=>{delete S.raw[id];if(crit&&e.code==='permission-denied'){denied();return}if(crit){S.ready=true;setSync(false,'⚠️ تعذّر الاتصال')}emit()})};
       docSync=()=>{const m=S.raw.meta||{},n=+m.weeks||16,u=+m.upTo||0,want=new Set(['meta','groups','students','wall','duels','hall','auctions']);
         if(S.raw.meta&&!m.hide&&!m.boMoved)want.add('bonus');
-        for(let i=1;i<=n;i++){want.add('bw'+i);if(S.raw.meta&&!m.hide&&(!u||i<=u))want.add('w'+i).add('bo'+i)}
-        for(const id in docSubs)if(!want.has(id)){try{docSubs[id]()}catch(e){}delete docSubs[id];delete S.raw[id]}
+        for(let i=1;i<=n;i++){want.add('bw'+i);if(S.raw.meta&&!m.hide&&(!u||i<=u)){if(m.pvt!==1)want.add('w'+i).add('bo'+i);else{want.add('pw'+i);if(rawSess()?.sid)want.add('my'+i)}}}
+        for(const id in docSubs)if(!want.has(id)){try{docSubs[id]()}catch(e){}delete docSubs[id];drop(id)}
         for(const id of want)if(!docSubs[id])one(id,id==='students')};
       docSync();
       subs.push(()=>{for(const id in docSubs){try{docSubs[id]()}catch(e){}}docSubs={}});
@@ -2204,6 +2207,9 @@ function fbStore(){
       tries++
       try{return await fs.collection(col).doc(id).set(v)}catch(e){if(e.code!=='permission-denied')throw e;err=e}}
     throw err||Object.assign(Error('limit'),{code:'limit'})}
+  const myDoc=(sid,w)=>fs.doc('term_my/'+sid+'/w/w'+w);
+  function pubOps(b,w,set){const row={},sig={};for(const s in set){const x=set[s];row[s]=x&&x.row;sig[s]=x&&x.sig;if(x)b.set(myDoc(s,w),clean(x.my));else b.delete(myDoc(s,w))}
+    b.set(fs.doc('term/pw'+w),delify(clean(row)),{merge:true});b.set(fs.doc('term/ps'+w),delify(sig),{merge:true})}
   RESUB=subscribe;
   au.onAuthStateChanged(async x=>{
     S.staff=null;S.seatRetry=false;
@@ -2221,7 +2227,13 @@ function fbStore(){
   });
   return {
     put:(id,v)=>fs.doc('term/'+id).set(clean(v)),
-    merge:(id,v)=>fs.doc('term/'+id).set(delify(clean(v)),{merge:true}),
+    // درجة أو بونص: تُحفظ معها النسخة العامة ونسخة الطالب في دفعة واحدة
+    merge:(id,v)=>{const ref=fs.doc('term/'+id),d=clean(v),only=()=>ref.set(delify(d),{merge:true}),P=pubPatch(id,d);if(!P)return only();
+      const b=fs.batch();b.set(ref,delify(d),{merge:true});pubOps(b,P.w,P.set);
+      return b.commit().catch(e=>{if(e.code!=='permission-denied')throw e;return only()/* تُكمل المزامنة النسختين لاحقًا */})},
+    pub:(w,set)=>{const b=fs.batch();pubOps(b,w,set);return b.commit()},
+    // العلامة ومستند من المجموعة الجديدة معًا: لا تُوضع قبل نشر القواعد
+    pubOn:()=>{const b=fs.batch();b.set(myDoc('_','0'),{at:Date.now()});b.set(fs.doc('term/meta'),{pvt:1},{merge:true});return b.commit()},
     del:id=>fs.doc('term/'+id).delete(),
     // نقل البونص القديم في معاملة واحدة تقرأ من الخادم. إعادتها لا تكرر تسجيلًا ولا تلغي تعديلًا أحدث.
     moveBonus:()=>fs.runTransaction(async tx=>{const at=id=>fs.doc('term/'+id),old=await tx.get(at('bonus')),list=old.exists?old.data().list:[],now={};
@@ -2411,6 +2423,44 @@ const canSee=()=>isStaff()||!M().hide;
 const weekAllowed=w=>isStaff()||!!S.raw.meta&&(!+S.raw.meta.upTo||+w<=+S.raw.meta.upTo)
 const wScore=(w,sid)=>{const x=wX(w,sid);let c=null;for(const k in x)if(k[0]==='_'){c=c||Object.assign({},x);delete c[k]}return c||x};
 const wX=(w,sid)=>weekAllowed(w)?S.raw['w'+w]?.[sid]||{}:{};
+/* ---------- خصوصية الدرجات ----------
+   المصدر w{n} وbo{n} للمشرفين فقط. يصل للطلاب:
+   term/pw{n} = لكل طالب: i مجموع البنود، p الممكن، b صافي البونص، h حضور الحلقة كاملًا، r مرصود
+   term_my/{الطالب}/w/w{n} = تفاصيله هو. وterm/ps{n} بصمة ما نُشر، للمشرفين فقط.
+   meta.pvt: ‏1 تعمل، و‎-1 موقوفة (رجوع يدوي). */
+let pubView=false;
+const pubRow=(w,sid)=>pubView||(!isStaff()&&S.raw.meta?.pvt===1)?(weekAllowed(w)&&S.raw['pw'+w]?.[sid])||{}:null;
+const rec=(w,sid)=>{const P=pubRow(w,sid);return P?!!P.r:Object.keys(wScore(w,sid)).length>0};
+const weekHas=w=>ST().some(s=>{const P=pubRow(w,s.id);return P?'i' in P:Object.keys(wX(w,s.id)).length>0})||BON().some(b=>!b.void&&+b.w===+w);
+function pubWant(w,sid,B){const x=wX(w,sid),bo=B.filter(b=>b.s===sid);if(!Object.keys(x).length&&!bo.length)return null;
+  const row={i:itemsSum(w,sid),p:possible(w,sid),b:bo.reduce((a,b)=>a+(+b.v||0),0)+extraPts(w,sid),h:halFull(w,sid),r:rec(w,sid)?1:0};if(row.h!==null)row.h=row.h?1:0;
+  const my={w:x,bo:Object.fromEntries(bo.map(b=>[b.id||'x'+b.at,b]))};return{row,my,sig:hash53(flat(my))}}
+function hash53(t){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+  a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
+// الفرق بين المصدر والمنشور لهؤلاء الطلاب
+function pubDiff(w,ids){const pw=S.raw['pw'+w]||{},ps=S.raw['ps'+w]||{},B=BON().filter(b=>!b.void&&+b.w===+w),on=new Set(ST().map(s=>s.id)),out={};
+  for(const s of ids){const x=on.has(s)?pubWant(w,s,B):null;if(!x){if(pw[s]||ps[s])out[s]=null;continue}
+    const r=Object.assign({},x.row);if(r.h===null)delete r.h;if(ps[s]!==x.sig||flat(pw[s]||null)!==flat(r))out[s]=x}
+  return out}
+// حفظ درجة: يحسب النسختين من الأسبوع بعد التعديل
+function pubPatch(id,v){const m=/^(w|bo)(\d+)$/.exec(id);if(!m||S.raw.meta?.pvt!==1||!isStaff())return null;
+  const put=(a,b)=>{const o=Object.assign({},a);for(const k in b)if(b[k]===null)delete o[k];else o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?put(o[k]&&typeof o[k]==='object'?o[k]:{},b[k]):b[k];return o};
+  const raw=S.raw;try{S.raw=Object.assign({},raw,{[id]:put(raw[id]||{},v)});const set=pubDiff(+m[2],Object.keys(v).filter(s=>sOf(s)));return Object.keys(set).length?{w:+m[2],set}:null}finally{S.raw=raw}}
+/* يكمل ما نقص: الأسابيع السابقة أول مرة، وبعد تغيير البنود أو قائمة الطلاب، أو حفظ من صفحة قديمة */
+let pubBusy=false,pubOff=0,pubSeen={};
+async function pubSync(){const pv=S.raw.meta?.pvt;
+  if(pubBusy||!Store.pub||!isStaff()||!S.fresh||Date.now()<pubOff||pv===-1||!Array.isArray(S.raw.students?.list)||(pv!==1&&!(isAdmin()&&M().boMoved)))return;
+  pubBusy=true;let n=0;
+  try{const mg=new Set(myGroups()),adm=isAdmin(),mine=ST().filter(s=>mg.has(s.g)).map(s=>s.id);
+    for(let w=1;w<=(+M().weeks||16);w++){const R=S.raw,k=[R['w'+w],R['bo'+w],R['pw'+w],R['ps'+w],R.meta,R.students,R.bonus,R.groups],o=pubSeen[w];if(o&&k.every((x,i)=>x===o[i]))continue;
+      const D=pubDiff(w,adm?new Set([...ST().map(s=>s.id),...Object.keys(R['pw'+w]||{}),...Object.keys(R['ps'+w]||{})]):mine),L=Object.entries(D);
+      if(!L.length){pubSeen[w]=k;continue}
+      n+=L.length;for(let i=0;i<L.length;i+=15)await Store.pub(w,Object.fromEntries(L.slice(i,i+15)))}
+    if(!n&&pv!==1){if(pubSame())await Store.pubOn();else throw Error('pub mismatch')}
+  }catch(e){pubOff=Date.now()+6e5;console.warn('pubSync',e)}pubBusy=false}
+// قبل التفعيل: النتائج من النسخة العامة تطابق نتائج المصدر في كل الأسابيع
+function pubSame(){const memo=MEMO,lim=previewLimit,calc=v=>{MEMO={};pubView=v;return flat([ranked().map(x=>[x.id,x.win,x.pct,x.pts,x.fuel]),studentsRanked().map(x=>[x.s.id,x.t,x.rk,streakOf(x.s.id)]),DUELS().map(d=>duelState(d))])};
+  try{previewLimit=+M().weeks||16;return calc(false)===calc(true)}finally{pubView=false;previewLimit=lim;MEMO=memo}}
 /* ---------- الإضافات التحفيزية ---------- */
 const MSN=()=>(M().msn||[]).filter(x=>x&&x.t);
 const msnOf=w=>MSN().find(x=>+x.w===+w);
@@ -2443,14 +2493,14 @@ function rescueHTML(){if(!RESCUE_ON()||!canSee())return'';const w=curWeek(),s=se
   return`<section class="rescue" aria-label="مهمة خاصة للمركبة"><b>🛟 ${isStaff()?'مهمة الإنقاذ (تظهر لكل مركبة لأعضائها فقط)':'مهمة خاصة لمركبتكم'} · ${wLabel(w).split(' (')[0]}</b><small>إذا حضرتم كلكم الحلقة كاملة هذا الأسبوع، تكسب مركبتكم +${AR(+(M().rescueKm??10))} كم دفعة إضافية</small>
    ${gs.map(id=>{const g=gOf(id)||{},p=rescueProg(id,w);return`<a href="#group/${id}" style="--c:${g.c}"><span>${esc(g.e||'')} ${esc(g.n||'')}</span><span class="b"><i style="width:${p.n?p.ok/p.n*100:0}%"></i></span><span class="tn">${AR(p.ok)}/${AR(p.n)}</span></a>`}).join('')}</section>`}
 
-function itemsSum(w,sid){const x=wScore(w,sid);let t=0;for(const i of items()){const v=x[i.k];if(v!==undefined&&v!=='')t+=+v||0}return t}
-function bonusSum(w,sid){let t=0;for(const b of BON())if(!b.void&&b.s===sid&&+b.w===+w)t+=+b.v||0;
+function itemsSum(w,sid){const P=pubRow(w,sid);if(P)return P.i||0;const x=wScore(w,sid);let t=0;for(const i of items()){const v=x[i.k];if(v!==undefined&&v!=='')t+=+v||0}return t}
+function bonusSum(w,sid){let t=0;const P=pubRow(w,sid);if(P)t=P.b||0;else for(const b of BON())if(!b.void&&b.s===sid&&+b.w===+w)t+=+b.v||0;
   const m=M(),st=sOf(sid);if(!st)return t;let n=0,f=0;
   const TL={};for(const l of LES())if(l.tr)TL[l.id]=l;const met=new Set();
   for(const b of S.ben){if(!benCounts(b)||b.s!==sid)continue;const tl=TL[b.l];
     if(tl){if(weekOfDate(tl.at)===+w)met.add(tl.id);if(b.feat&&weekOfDate(b.at)===+w)f++;continue}
     if(weekOfDate(b.at)===+w&&b.g===gAt(st,+w)){n++;if(b.feat)f++}}
-  return t+Math.min(n,+m.benMax||3)*(+m.benBonus||0)+f*(+m.featBonus||0)+met.size*trBonus()+extraPts(w,sid)}
+  return t+Math.min(n,+m.benMax||3)*(+m.benBonus||0)+f*(+m.featBonus||0)+met.size*trBonus()+(P?0:extraPts(w,sid))}
 function benCounts(b){if(b.hide)return false;return !M().benApprove||b.ok||b.feat}
 function benVisible(b){if(isStaff())return true;if(b.hide)return false;return benCounts(b)||b.by===Store.myUid()}
 const sWeek=(w,sid)=>r1(itemsSum(w,sid)+bonusSum(w,sid));
@@ -2461,7 +2511,7 @@ const gAt=(s,w)=>{for(const e of (s&&s.h)||[])if(+w<=+e.to)return e.g;return s&&
 const membersAt=(gid,w)=>ST().filter(s=>gAt(s,w)===gid);
 /* نسبة المكوك كما في ملف التحضير: نقاط الطالب دون الإضافية ÷ الدرجة الممكنة له، ثم متوسط نِسَب الأعضاء.
    الخانة الفارغة لا تُحسب على الطالب. ‎_mx (إن وُجدت) هي الدرجة الممكنة للأسبوع كما جاءت من الملف. */
-function possible(w,sid){const x=wX(w,sid);if(x._mx!==undefined)return Math.min(weekMax(),Math.max(itemsSum(w,sid),+x._mx||0))
+function possible(w,sid){const P=pubRow(w,sid);if(P)return P.p||0;const x=wX(w,sid);if(x._mx!==undefined)return Math.min(weekMax(),Math.max(itemsSum(w,sid),+x._mx||0))
   return items().reduce((a,i)=>a+(x[i.k]!==undefined&&x[i.k]!==''?itemMax(i):0),0)}
 function gRate(gid,ws){const S1={}
   for(const w of ws)for(const s of membersAt(gid,w)){const m=possible(w,s.id);if(m){const o=S1[s.id]||(S1[s.id]=[0,0]);o[0]+=itemsSum(w,s.id);o[1]+=m}}
@@ -2663,7 +2713,7 @@ let LASTKEY='';
 const RED=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-function anyScores(){return released().some(w=>ST().some(x=>Object.keys(wScore(w,x.id)).length))}
+function anyScores(){return released().some(w=>ST().some(x=>rec(w,x.id)))}
 function firstRecAt(){const s=new Date(M().start+'T00:00:00');s.setDate(s.getDate()+7);return +s}
 function cdBox(label){const t=firstRecAt();return t>Date.now()?`<div class="cdbox"><small>${label||'الرصد الأول بعد'}</small><b data-cd="${t}">${tLeft(t-Date.now())}</b></div>`:''}
 function teaser(icon,title,sub,extra=''){return `<div class="teaser"><div class="tz-orb"><span>${icon}</span></div><h3>${title}</h3><p>${sub}</p>${extra}</div>`}
@@ -2760,7 +2810,7 @@ function duelsHTML(gid){const cw=curWeek(),L=DUELS().filter(d=>gid?(d.a===gid||d
   return L.length?`<h3 style="margin:4px 0 12px">⚔️ تحدّيات المركبات</h3><div class="duels stag">${L.map(duelCard).join('')}</div>`:''}
 
 /* ===================== سلسلة الشعلة 🔥 (أسابيع متتالية بحضور كامل للحلقة) ===================== */
-function halFull(w,sid){const x=wScore(w,sid),hi=items().find(i=>i.k==='hal');if(x.hd!==undefined&&x.hd!=='')return +x.hd>=HAL_DAYS;if(hi&&x[hi.k]!==undefined&&x[hi.k]!=='')return +x[hi.k]>=itemMax(hi);return null}
+function halFull(w,sid){const P=pubRow(w,sid);if(P)return P.h==null?null:!!P.h;const x=wScore(w,sid),hi=items().find(i=>i.k==='hal');if(x.hd!==undefined&&x.hd!=='')return +x.hd>=HAL_DAYS;if(hi&&x[hi.k]!==undefined&&x[hi.k]!=='')return +x[hi.k]>=itemMax(hi);return null}
 function streakOf(sid){const k='st'+sid;if(MEMO[k]!==undefined)return MEMO[k];const ws=released().filter(w=>w<=curWeek()).reverse();let n=0,best=0,run=0,cur=true;
   for(const w of ws){const f=halFull(w,sid);if(f===null)continue;if(f){run++;if(cur)n=run}else{cur=false;run=0}best=Math.max(best,run)}
   return MEMO[k]={n,best}}
@@ -3437,7 +3487,7 @@ function weekBrief(s,ev,wcd){
 function vGalaxy(){
   const R=ranked(),s=sess(),m=M(),see=canSee(),lead=R[0],started=lead&&lead.win>0,lw=lastW();
   const all=ST(),tot=see?r1(all.reduce((a,x)=>a+sTotal(x.id),0)):0,avg=all.length?r1(tot/all.length):0;
-  const act=see?all.filter(x=>Object.keys(wScore(lw,x.id)).length).length:0,bn=S.ben.filter(b=>!b.hide&&weekOfDate(b.at)===curWeek()).length;
+  const act=see?all.filter(x=>rec(lw,x.id)).length:0,bn=S.ben.filter(b=>!b.hide&&weekOfDate(b.at)===curWeek()).length;
   const tk=tickerItems(R)
   if(!tk.length)tk.push('تظهر أخبار السباق هنا عند توفرها.')
   const tkh=tk.map(x=>`<span>${x}</span>`).join('');
@@ -3507,7 +3557,7 @@ function shipTrip(){
  clearTimeout(tripTimer)
  const s=sess(),st=s&&!s.va&&!isStaff()&&s.sid&&sOf(s.sid),sc=$('.studentFlight .flScene');if(!st||!sc||!canSee()||M().hide)return null
  const x=ranked().find(r=>r.id===s.g);if(!x)return null
- const key=JSON.stringify(['majarra-ship',M().name,M().start,st.id]),to=r1(x.win),weeks=released().filter(w=>ST().some(y=>Object.keys(wScore(w,y.id)).length)).length
+ const key=JSON.stringify(['majarra-ship',M().name,M().start,st.id]),to=r1(x.win),weeks=released().filter(w=>ST().some(y=>rec(w,y.id))).length
  const old=LS.get(key),save=()=>LS.set(key,{g:s.g,km:to,w:weeks}),same=trip&&trip.key===key&&trip.g===s.g
  // البداية والنقص يُحفظان بعد أن تستقر البيانات، فلا يُحسب التحميل الناقص تقدّمًا.
  if(!same&&(!old||old.g!==s.g||to<old.km)){if(!old||old.g!==s.g||weeks>=old.w)tripTimer=setTimeout(()=>{if($('.studentFlight')&&canSee())save()},6000);return null}
@@ -3558,7 +3608,7 @@ function starsHTML(lite){
    ${s&&s.sid?(()=>{const i=L.findIndex(x=>x.s.id===s.sid);return i>=0?`<div class="mu" style="font-size:13px;margin-top:10px">${progressText(s.sid)} · <a href="#me" style="color:#9ff1e6">رحلتي</a></div>`:''})():''}</div>
    <div class="card"><div class="mu" style="font-size:13px">🔥 شعلة الحلقة · أسابيع متتالية بحضور كامل</div>${FL.length?`<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${FL.map(x=>`<div class="nm" style="justify-content:space-between;padding:8px 10px;border-radius:12px;background:#ff7a2a12"><span class="nm"><span class="av" style="--c:${x.g?x.g.c:'#888'}">${esc(ini(x.s.n))}</span>${esc(x.s.n)}</span>${flame(x.s.id)}</div>`).join('')}</div>`:'<p class="mu" style="font-size:13px;margin:10px 0 0">احضر الحلقة كاملة أسبوعين ورا بعض وتشتعل شعلتك 🔥</p>'}</div></div>`}
 
-function lastW(){const cw=curWeek(),R2=released().filter(w=>w<=cw);return [...R2].reverse().find(w=>ST().some(x=>Object.keys(wScore(w,x.id)).length))||R2[R2.length-1]||1}
+function lastW(){const cw=curWeek(),R2=released().filter(w=>w<=cw);return [...R2].reverse().find(w=>ST().some(x=>rec(w,x.id)))||R2[R2.length-1]||1}
 /* الأخبار: تفضيل يدوي ('on' | 'off') يغلب. بدون تفضيل: تتوقف لمن فعّل «تقليل الحركة» وتتحرك لغيره */
 const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const tkPref=()=>{const v=LS.get('majrah-tk');return v==='on'||v==='off'?v:null};
@@ -4115,8 +4165,7 @@ function vMe(){
  const tot=see?sTotal(st.id):0,fl=see?streakOf(st.id).n:0
  const fresh=!ws.some(w=>Object.keys(wScore(w,st.id)).length||sWeek(w,st.id))
  // عند النشر الفوري نستخدم أحدث أسبوع فيه رصد، لا أحدث رسالة.
- const approved=+M().upTo?ws[ws.length-1]:ws.slice().reverse().find(w=>
-   ST().some(a=>Object.keys(wX(w,a.id)).length)||BON().some(b=>!b.void&&+b.w===w))
+ const approved=+M().upTo?ws[ws.length-1]:ws.slice().reverse().find(weekHas)
  const approvedData=approved?wX(approved,st.id):{}
  const msg=Object.hasOwn(MSG_T,approvedData._msg)?MSG_T[approvedData._msg]:''
  return `${s.va&&isStaff()?'<div class="vabar">معاينة الطالب '+esc(st.n)+'<button data-act="vaexit">رجوع للإدارة</button></div>':''}
@@ -5197,7 +5246,8 @@ async function qrAll(){const it=items().find(i=>i.k===qrK);if(!it)return;const v
    رابط سري لكل طالب: term.html#p/<token> يقرأ نسخة من تقريره فقط (term_parent)
    ===================================================================== */
 /* أعمال المدير الخلفية: أرشفة الفوائد، تثبيت حدود الرتب، ومزامنة صلاحيات المشرفين مع القواعد */
-let tickAt=0;
+let tickAt=0,pubAt=0;
+function pubTick(){if(Date.now()-pubAt>3000){pubAt=Date.now();pubSync()}}
 function adminTick(){if(!isAdmin()||!S.ready||!S.raw.meta||Date.now()-tickAt<15000)return;tickAt=Date.now();
   if(!+S.raw.meta.rkMax)Store.merge('meta',{rkMax:termMax()}).catch(()=>{});
   benArchive();moveBonus();syncScope();rescueFreeze();dropStale()}
@@ -5337,7 +5387,7 @@ const wName=w=>wLabel(w).split(' (')[0],bare=n=>esc(String(n).replace(/^(مرك�
 const STAR='<svg class="st" aria-hidden="true" viewBox="-10 -10 20 20"><path fill="var(--gold)" d="M0-10Q1-1 10 0Q1 1 0 10Q-1 1-10 0Q-1-1 0-10Z"/></svg>'
 // السباق: مسافة كل مكوك بعد كل أسبوع، من الأول إلى الأخير، والكاميرا تتبعهم.
 function raceScene(to){
- const ws=released().filter(w=>w<=to),on=ws.filter(w=>ST().some(x=>Object.keys(wScore(w,x.id)).length))
+ const ws=released().filter(w=>w<=to),on=ws.filter(w=>ST().some(x=>rec(w,x.id)))
  const last=ws.filter(w=>w<=(on[on.length-1]||0)),R=ranked(ws),D=DEST()
  const F=[R.map(()=>0),...on.map(w=>{const now=last.filter(x=>x<=w);return R.map(x=>gStats(x.id,now).win)})]
  F[F.length-1]=R.map(x=>x.win)
@@ -5570,7 +5620,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(PENDING&&!(document.
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-go][tabindex]')){e.preventDefault();go(e.target.dataset.go)}});
 
 /* عدّادات المزادات + الاعتماد التلقائي */
-setInterval(()=>{$$('[data-clock]').forEach(c=>c.textContent=clockTxt());$$('[data-cd]').forEach(c=>{const ms=+c.dataset.cd-Date.now();c.textContent=tLeft(ms);c.classList.toggle('hot',ms<36e5)});autoResolve();adminTick()},1000);
+setInterval(()=>{$$('[data-clock]').forEach(c=>c.textContent=clockTxt());$$('[data-cd]').forEach(c=>{const ms=+c.dataset.cd-Date.now();c.textContent=tLeft(ms);c.classList.toggle('hot',ms<36e5)});autoResolve();adminTick();pubTick()},1000);
 
 sky($('#sky'));
 /* الانطلاقة. الأثقل (خريطة المجرة) ينتظر لحظة ثبات الشعار، فلا يتجمّد شيء أثناء الحركة. */
